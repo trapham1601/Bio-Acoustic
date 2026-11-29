@@ -32,7 +32,7 @@ Chỉ khi cần nghe qua thiết bị mặc định của Windows, thêm `--audi
 
 Ba mô hình ONNX xuất từ checkpoint gốc nằm trong thư mục kiểm thử, cùng dấu SHA-256 của mô hình và prompt. Rust kiểm tra các dấu này trước khi mở hồ sơ.
 
-Hồ sơ này gọi YOLO26m, YOLO26s-depth và YOLOE-26s bằng ONNX Runtime CUDA. Tài nguyên ONNX phải khớp checksum prompt được cấu hình trước khi chạy. Phiên chạy trả khoảng cách mét ước lượng ở trường `estimated_m_unverified`. Các phép thử phát lại và báo cáo riêng được lưu ngoài repository.
+Hồ sơ này gọi YOLO26m, YOLO26s-depth và YOLOE-26s bằng ONNX Runtime CUDA. Rust kiểm tra checksum của 17 prompt gốc trong ONNX receipt; gói prompt hiện tại giữ nguyên 17 vector đó rồi thêm bốn lớp cho Python. ONNX Rust vẫn là mô hình tĩnh 17 lớp, nên bốn lớp thêm chưa được detector Rust nhận diện cho tới khi xuất lại ONNX. Phiên chạy trả khoảng cách mét ước lượng ở trường `estimated_m_unverified`. Các phép thử phát lại và báo cáo riêng được lưu ngoài repository.
 
 ## Dựng và chạy trên Pi
 

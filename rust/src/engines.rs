@@ -24,6 +24,29 @@ fn sha256(path: &Path) -> Result<String> {
     Ok(format!("{:x}", hash.finalize()))
 }
 
+fn compatible_prompt_extension<'a>(receipt: &'a Value, active_hash: &str) -> Option<&'a Value> {
+    let base_hash = receipt["prompts_sha256"].as_str()?;
+    receipt["prompt_bundle_extensions"].as_array()?.iter().find(|extension| {
+        let Some(base_count) = extension["base_prompt_count"].as_u64() else { return false; };
+        let Some(bundle_count) = extension["bundle_prompt_count"].as_u64() else { return false; };
+        let Some(appended) = extension["appended_prompts"].as_array() else { return false; };
+        let Some(prefix_hash) = extension["prefix_embeddings_sha256"].as_str() else { return false; };
+        extension["sha256"].as_str() == Some(active_hash)
+            && extension["base_sha256"].as_str() == Some(base_hash)
+            && !appended.is_empty()
+            && appended.iter().all(Value::is_string)
+            && prefix_hash.len() == 64
+            && prefix_hash.bytes().all(|byte| byte.is_ascii_hexdigit())
+            && u64::try_from(appended.len()).ok()
+                .and_then(|extra| base_count.checked_add(extra)) == Some(bundle_count)
+    })
+}
+
+fn prompt_hash_matches(receipt: &Value, active_hash: &str) -> bool {
+    receipt["prompts_sha256"].as_str() == Some(active_hash)
+        || compatible_prompt_extension(receipt, active_hash).is_some()
+}
+
 pub fn validate(profile: &Profile, exports: Option<&Path>) -> Result<()> {
     let Some(exports) = exports else { return profile.ensure_vision_supported(); };
     ensure!(cfg!(windows), "Windows P10 exports require a Windows CUDA runtime");
@@ -53,9 +76,65 @@ pub fn validate(profile: &Profile, exports: Option<&Path>) -> Result<()> {
     ensure!(Path::new(surface).file_name().and_then(|s| s.to_str()) == Some("yoloe-26s-seg.pt")
             && Path::new(prompts).file_name().and_then(|s| s.to_str()) == Some("p10_balanced_prompts.npz"),
             "the prompted model does not match the balanced P10 exports");
-    ensure!(source_manifest["models"]["yoloe-26s-seg"]["prompts_sha256"].as_str()
-            == Some(sha256(&root.join("p10_balanced_prompts.npz"))?.as_str()), "prompt embedding hash mismatch");
+    let yoloe_receipt = &source_manifest["models"]["yoloe-26s-seg"];
+    let active_prompt_hash = sha256(&root.join("p10_balanced_prompts.npz"))?;
+    ensure!(prompt_hash_matches(yoloe_receipt, &active_prompt_hash), "prompt embedding hash mismatch");
+
+    let exported_labels: Vec<String> = serde_json::from_reader(
+        File::open(exports.join("yoloe-26s-seg.labels.json"))?
+    )?;
+    let receipt_labels: Vec<String> = serde_json::from_value(yoloe_receipt["prompt_names"].clone())
+        .context("missing YOLOE export prompt names")?;
+    ensure!(exported_labels == receipt_labels, "YOLOE labels do not match the export receipt");
+    let balanced_manifest: Value = serde_json::from_reader(File::open(root.join("p10_balanced_manifest.json"))?)?;
+    let base_prompts: Vec<String> = serde_json::from_value(balanced_manifest["prompts"].clone())
+        .context("missing balanced base prompts")?;
+    ensure!(exported_labels == base_prompts, "YOLOE labels do not match the balanced base prompts");
+    if let Some(extension) = compatible_prompt_extension(yoloe_receipt, &active_prompt_hash) {
+        ensure!(exported_labels.len() as u64 == extension["base_prompt_count"].as_u64().unwrap_or_default(),
+                "YOLOE static export prompt count does not match its verified base");
+    }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{compatible_prompt_extension, prompt_hash_matches};
+    use serde_json::json;
+
+    #[test]
+    fn accepts_exact_export_prompt_pack() {
+        let receipt = json!({"prompts_sha256":"base"});
+        assert!(prompt_hash_matches(&receipt, "base"));
+        assert!(compatible_prompt_extension(&receipt, "base").is_none());
+    }
+
+    #[test]
+    fn accepts_only_receipted_append_only_prompt_pack() {
+        let receipt = json!({"prompts_sha256":"base","prompt_bundle_extensions":[{
+            "sha256":"extended","base_sha256":"base","base_prompt_count":17,"bundle_prompt_count":21,
+            "appended_prompts":["doorbell","electric kettle","vacuum cleaner","washing machine"],
+            "prefix_embeddings_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }]});
+        assert!(prompt_hash_matches(&receipt, "extended"));
+        assert!(!prompt_hash_matches(&receipt, "unlisted"));
+    }
+
+    #[test]
+    fn rejects_extension_with_wrong_base_or_count() {
+        let wrong_base = json!({"prompts_sha256":"base","prompt_bundle_extensions":[{
+            "sha256":"extended","base_sha256":"other","base_prompt_count":17,"bundle_prompt_count":21,
+            "appended_prompts":["doorbell","electric kettle","vacuum cleaner","washing machine"],
+            "prefix_embeddings_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }]});
+        let wrong_count = json!({"prompts_sha256":"base","prompt_bundle_extensions":[{
+            "sha256":"extended","base_sha256":"base","base_prompt_count":17,"bundle_prompt_count":20,
+            "appended_prompts":["doorbell","electric kettle","vacuum cleaner","washing machine"],
+            "prefix_embeddings_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }]});
+        assert!(!prompt_hash_matches(&wrong_base, "extended"));
+        assert!(!prompt_hash_matches(&wrong_count, "extended"));
+    }
 }
 
 pub enum Detector {
