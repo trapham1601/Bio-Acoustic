@@ -32,17 +32,6 @@ target/
 **/rust/bin/piper-windows/
 **/rust/bin/piper-x64/
 
-# AI Models
-*.onnx
-*.pt
-*.pth
-*.safetensors
-*.gguf
-*.tflite
-*.ckpt
-*.engine
-*.h5
-
 # Runtime binaries
 *.dll
 *.so
