@@ -13,8 +13,15 @@ START_WINDOWS.cmd --device cuda to require a working CUDA device. To choose CPU
 wheels on a fresh installation even on an NVIDIA machine, run
 `set BIO_ACOUSTIC_INSTALL_DEVICE=cpu` then SETUP_WINDOWS.cmd in CMD.
 All three checkpoints, cached prompts, Vietnamese voice, SOFA and audio recordings
-are retained. CPU mode disables CUDA streams and caps inference sizes/rates;
-camera settings, hazard logic and freshness limits stay unchanged. Slow inference
+are retained. CPU mode disables CUDA streams, serializes model inference with a FIFO gate,
+limits torch threads and caps sizes/rates based on physical RAM and Windows commit
+headroom. Presets: ultralite, lite, balanced, performance. Override with
+--device cpu --cpu-profile ultralite. These are unverified heuristics, not RAM
+guarantees. All three models stay resident; serial execution reduces overlapping
+working allocations, not model weights. Low commit headroom is reported and severe
+OOM fails closed. CPU auto camera starts with DirectShow 640x480 YUY2 and tries
+other resolutions when needed. Explicit camera arguments win. Strict benchmark
+configuration, hazard logic and freshness limits remain unchanged. Slow inference
 can cause stale or unavailable cues. CPU mode is NOT validated for navigation.
 Do not use this prototype as a substitute for a cane or validated mobility aid.
 Direct bioacoustic.live invocations without --device keep the strict config

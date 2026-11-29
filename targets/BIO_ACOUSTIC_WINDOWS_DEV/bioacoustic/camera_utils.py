@@ -111,8 +111,11 @@ def recovery_camera_profiles(config):
     profiles = []
     seen = set()
 
-    def add(device, backend, fourcc):
+    def add(device, backend, fourcc, width=None, height=None, fps=None):
         candidate = dict(original, device=int(device), backend=backend, fourcc=fourcc)
+        if width is not None:
+            candidate.update(width=width, height=height, target_fps=fps,
+                             minimum_usable_fps=min(original.get('minimum_usable_fps',5), max(5,fps-5)))
         key = (candidate['device'], candidate['backend'], candidate['fourcc'],
                candidate['width'], candidate['height'], candidate.get('target_fps', 30))
         if key not in seen:
@@ -134,6 +137,11 @@ def recovery_camera_profiles(config):
         add(device, 'msmf', 'YUY2')
         add(device, 'dshow', '')
         add(device, 'msmf', '')
+    if original.get('adaptive_modes') and backend in ('dshow', 'msmf', 'auto'):
+        for width, height, fps in ((640,480,30),(640,480,15),(1280,720,30)):
+            add(device,'dshow','YUY2',width,height,fps)
+            add(device,'dshow','MJPG',width,height,fps)
+            add(device,'msmf','MJPG',width,height,fps)
     for other in original.get('fallback_devices', [1, 2]):
         other = int(other)
         if other == device or other < 0:

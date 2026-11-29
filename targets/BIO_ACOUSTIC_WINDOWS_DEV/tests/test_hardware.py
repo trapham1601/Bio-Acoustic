@@ -1,5 +1,7 @@
 import unittest
-from bioacoustic.hardware import configure_device
+from bioacoustic.hardware import configure_device, choose_cpu_profile, GIB, InferenceGate
+import threading
+from bioacoustic.camera_utils import recovery_camera_profiles
 
 
 def sample():
@@ -41,6 +43,41 @@ class HardwareTest(unittest.TestCase):
         self.assertEqual(cfg["detector"], original["detector"])
         self.assertEqual(cfg["depth"], original["depth"])
         self.assertEqual(cfg["surfaces"], original["surfaces"])
+
+    def test_memory_tiers(self):
+        for total, free, commit, name in [(4,2,5,"ultralite"),(8,3,8,"lite"),
+                                           (16,8,10,"balanced"),(32,20,24,"performance"),
+                                           (32,20,1,"ultralite")]:
+            self.assertEqual(choose_cpu_profile(dict(total_ram=total*GIB,
+                available_ram=free*GIB,available_commit=commit*GIB)), name)
+
+    def test_camera_auto_and_manual(self):
+        original=sample()
+        original["platform"]="windows"
+        original["camera"].update(height=720, backend="msmf", fourcc="MJPG", auto_recover=True)
+        cfg,_=configure_device(original,"cpu",memory={},cpu_profile="ultralite")
+        self.assertEqual((cfg["camera"]["width"],cfg["camera"]["height"]), (640,480))
+        self.assertEqual(cfg["camera"]["backend"],"dshow")
+        self.assertEqual(cfg["detector"]["imgsz"],256)
+        self.assertTrue(cfg["inference"]["serial_inference"])
+        self.assertTrue(any(p["width"]==1280 for p in recovery_camera_profiles(cfg["camera"])))
+        original["camera"]["auto_recover"]=False
+        manual,_=configure_device(original,"cpu",memory={})
+        self.assertEqual(manual["camera"],original["camera"])
+
+    def test_gate_stop_and_exception(self):
+        gate=InferenceGate()
+        stop=threading.Event()
+        with self.assertRaises(ValueError):
+            with gate.hold(stop) as admitted:
+                self.assertTrue(admitted)
+                raise ValueError("example")
+        with gate.hold(stop) as admitted:
+            self.assertTrue(admitted)
+            cancelled=threading.Event()
+            cancelled.set()
+            with gate.hold(cancelled) as allowed:
+                self.assertFalse(allowed)
 
     def test_cpu_does_not_probe(self):
         def unexpected():

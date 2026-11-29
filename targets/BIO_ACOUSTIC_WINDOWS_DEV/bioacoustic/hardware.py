@@ -1,5 +1,104 @@
 """Select an explicit runtime device without weakening the strict benchmark profile."""
 from copy import deepcopy
+from contextlib import contextmanager
+from collections import deque
+import os
+import threading
+
+GIB = 1024**3
+CPU_PROFILES = {
+    "ultralite": (256, 320, 256, 3., 1., .5, 1),
+    "lite": (320, 384, 320, 5., 1.5, .7, 2),
+    "balanced": (416, 512, 416, 8., 2., 1., 3),
+    "performance": (512, 640, 512, 12., 3., 1.2, 4),
+}
+
+
+def memory_status():
+    if os.name != "nt":
+        return {}
+    import ctypes
+    from ctypes import wintypes
+    class Status(ctypes.Structure):
+        _fields_ = [("length", wintypes.DWORD), ("load", wintypes.DWORD)] + [
+            (name, ctypes.c_uint64) for name in
+            ("total_phys", "avail_phys", "total_pagefile", "avail_pagefile",
+             "total_virtual", "avail_virtual", "avail_extended_virtual")]
+    status = Status()
+    status.length = ctypes.sizeof(status)
+    fn = ctypes.windll.kernel32.GlobalMemoryStatusEx
+    fn.argtypes = [ctypes.POINTER(Status)]
+    fn.restype = wintypes.BOOL
+    if not fn(ctypes.byref(status)):
+        return {}
+    return {"total_ram": status.total_phys, "available_ram": status.avail_phys,
+            "available_commit": status.avail_pagefile, "commit_limit": status.total_pagefile}
+
+
+def choose_cpu_profile(memory):
+    total = memory.get("total_ram", 8*GIB)
+    free = memory.get("available_ram", 4*GIB)
+    commit = memory.get("available_commit", 8*GIB)
+    if total < 6*GIB or free < 1.5*GIB or commit < 3*GIB:
+        return "ultralite"
+    if total < 12*GIB or free < 4*GIB or commit < 6*GIB:
+        return "lite"
+    if total < 24*GIB or free < 10*GIB or commit < 12*GIB:
+        return "balanced"
+    return "performance"
+
+
+def prepare_cpu(cfg):
+    inference = cfg["inference"]
+    memory = memory_status()
+    print("CPU_PROFILE", inference["cpu_profile"], "MEMORY_BYTES", memory, flush=True)
+    commit = memory.get("available_commit")
+    if commit is not None and commit < 768*1024**2:
+        raise RuntimeError("CPU_MEMORY_LOW: Windows commit headroom below 768 MiB. Close apps, enable system-managed paging, reboot.")
+    if commit is not None and commit < 3*GIB:
+        print("CPU_MEMORY_WARNING: three models may not fit.", flush=True)
+    threads = inference["cpu_threads"]
+    for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ[key] = str(threads)
+    import torch
+    torch.set_num_threads(threads)
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        print("CPU_THREAD_WARNING: interop pool already initialized", flush=True)
+    import cv2
+    cv2.setNumThreads(1)
+
+
+class InferenceGate:
+    """FIFO, stop-aware admission; CPU model working allocations do not overlap."""
+    def __init__(self):
+        self.condition = threading.Condition()
+        self.queue = deque()
+        self.busy = False
+
+    @contextmanager
+    def hold(self, stop):
+        token = object()
+        with self.condition:
+            self.queue.append(token)
+            while self.busy or self.queue[0] is not token:
+                if stop.is_set():
+                    break
+                self.condition.wait(.05)
+            admitted = not stop.is_set()
+            self.queue.remove(token)
+            if admitted:
+                self.busy = True
+            self.condition.notify_all()
+        try:
+            yield admitted
+        finally:
+            if admitted:
+                with self.condition:
+                    self.busy = False
+                    self.condition.notify_all()
+
 
 
 def cuda_probe():
@@ -15,7 +114,9 @@ def cuda_probe():
         return False, str(exc)
 
 
-def configure_device(config, requested="auto", probe=None):
+def configure_device(config, requested="auto", probe=None, *, cpu_profile="auto", memory=None):
+    if cpu_profile not in ("auto", *CPU_PROFILES):
+        raise ValueError("Unknown CPU profile: "+str(cpu_profile))
     if requested not in ("auto", "cpu", "cuda"):
         raise ValueError("Unknown device mode: " + str(requested))
     cfg = deepcopy(config)
@@ -31,19 +132,28 @@ def configure_device(config, requested="auto", probe=None):
     inference["provider_preference"] = (["CUDAExecutionProvider", "CPUExecutionProvider"]
                                         if gpu else ["CPUExecutionProvider"])
     inference["runtime_device"] = "cuda" if gpu else "cpu"
+    camera = cfg.get("camera", {})
+    if cfg.get("platform") == "windows" and camera.get("auto_recover"):
+        camera["adaptive_modes"] = True
+        if not gpu:
+            camera.update(backend="dshow", fourcc="YUY2", width=640, height=480,
+                          target_fps=30, minimum_usable_fps=10)
     if not gpu:
-        # Same checkpoints; only reduce inference input/rate, not camera or safety freshness.
-        for name, cap in (("detector", 416), ("depth", 512), ("surfaces", 416)):
-            group = cfg.get(name)
+        memory = memory_status() if memory is None else memory
+        name = choose_cpu_profile(memory) if cpu_profile == "auto" else cpu_profile
+        det, depth, surf, dhz, phz, shz, threads = CPU_PROFILES[name]
+        inference.update(cpu_profile=name, cpu_threads=min(threads, os.cpu_count() or 1),
+                         serial_inference=True, memory=memory)
+        for group_name, cap, rate in (("detector", det, dhz), ("depth", depth, phz),
+                                      ("surfaces", surf, shz)):
+            group = cfg.get(group_name)
             if not group:
                 continue
             group["device"] = "cpu"
             group["single_frame_cuda"] = False
+            group["cpu_threads"] = inference["cpu_threads"]
             if "imgsz" in group:
                 group["imgsz"] = min(int(group["imgsz"]), cap)
-        for name, cap in (("depth", 2.0), ("surfaces", 0.7)):
-            group = cfg.get(name, {})
-            if "update_hz" in group:
-                group["update_hz"] = min(float(group["update_hz"]), cap)
-        cfg["profile"] = str(cfg.get("profile", "WINDOWS")) + "_CPU_EXPERIMENTAL"
+            group["update_hz"] = min(float(group.get("update_hz", rate)), rate)
+        cfg["profile"] = str(cfg.get("profile", "WINDOWS")) + "_CPU_" + name.upper()
     return cfg, reason

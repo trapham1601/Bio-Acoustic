@@ -1,5 +1,6 @@
 """Capture/detection/depth workers with latest-only buffers and diagnostic stats."""
 from dataclasses import dataclass
+from contextlib import nullcontext
 import threading
 import time
 from collections import deque
@@ -148,7 +149,7 @@ class CameraCapture:
                 "frame_size_mismatch":self.frame_size_mismatch,
                 "observed_capture_fps":round(self.observed_capture_fps,2)
                     if self.observed_capture_fps is not None else None,
-                "minimum_usable_fps":self.cfg.get("minimum_usable_fps", 5),
+                "minimum_usable_fps":(self.active_profile or self.cfg).get("minimum_usable_fps", 5),
                 "strict_frame_size":bool(self.cfg.get("strict_frame_size",False)),
                 "usable_frame_seen":self.usable_frame_seen}
 
@@ -238,7 +239,7 @@ class CameraCapture:
                 self.meter.record(duration)
                 dark_streak = dark_streak+1 if health['suspected_blank_or_dark'] else 0
                 mismatch_streak = mismatch_streak+1 if self.frame_size_mismatch else 0
-                min_fps=float(self.cfg.get('minimum_usable_fps',5))
+                min_fps=float(profile.get('minimum_usable_fps',5))
                 low_fps=(len(self.frame_timestamps)>=8 and
                          self.observed_capture_fps is not None and
                          self.observed_capture_fps < min_fps)
@@ -316,8 +317,9 @@ class CameraCapture:
         self.thread=None
 
 class DetectorWorker:
-    def __init__(self,camera,detector):
+    def __init__(self,camera,detector,*,gate=None,update_hz=None):
         self.camera=camera;self.detector=detector
+        self.gate=gate;self.update_hz=update_hz
         self.latest=LatestBuffer();self.meter=StageMeter(budget_s=1 / 30)
         self.stop_flag=threading.Event();self.thread=None
         self.last_error=None
@@ -330,8 +332,10 @@ class DetectorWorker:
         self.thread.start()
 
     def _run(self):
-        prev=0
+        prev=0;last_at=0
         while not self.stop_flag.is_set():
+            if self.update_hz and time.monotonic()-last_at < 1/self.update_hz:
+                self.stop_flag.wait(.01);continue
             frame = self.camera.latest.wait_for(
                 lambda item: item is not None and item.sequence != prev, timeout=0.1)
             if frame is None or self.stop_flag.is_set():
@@ -339,7 +343,16 @@ class DetectorWorker:
             skipped=max(0,frame.sequence-prev-1) if prev else 0
             prev=frame.sequence
             start=time.perf_counter()
-            try: detections=tuple(self.detector.detect(frame.image_bgr))
+            try:
+                with (self.gate.hold(self.stop_flag) if self.gate else nullcontext(True)) as run:
+                    if not run:return
+                    if self.gate:
+                        newest=self.camera.latest.get()
+                        if newest is None:continue
+                        skipped+=max(0,newest.sequence-prev)
+                        frame=newest;prev=frame.sequence
+                    last_at=time.monotonic()
+                    detections=tuple(self.detector.detect(frame.image_bgr))
             except Exception as exc:
                 if not self.stop_flag.is_set():
                     self.last_error=str(exc)
@@ -365,8 +378,8 @@ class DetectorWorker:
         self.thread=None
 
 class DepthWorker:
-    def __init__(self,camera,depth_model,update_hz=5):
-        self.camera=camera;self.depth=depth_model
+    def __init__(self,camera,depth_model,update_hz=5,*,gate=None):
+        self.camera=camera;self.depth=depth_model;self.gate=gate
         self.latest=LatestBuffer();self.meter=StageMeter()
         self.update_hz=float(update_hz)
         self.stop_flag=threading.Event();self.thread=None
@@ -393,11 +406,17 @@ class DepthWorker:
                 import numpy as np
                 from .modern_models import metric_to_closeness
                 metric_map=None
-                if hasattr(self.depth,'infer_metric'):
-                    metric_map=self.depth.infer_metric(frame.image_bgr)
-                    relative=metric_to_closeness(metric_map)
-                else:
-                    relative=self.depth.infer(frame.image_bgr)
+                with (self.gate.hold(self.stop_flag) if self.gate else nullcontext(True)) as run:
+                    if not run:return
+                    if self.gate:
+                        newest=self.camera.latest.get()
+                        if newest is None:continue
+                        frame=newest;last_seq=frame.sequence;last_time=time.monotonic()
+                    if hasattr(self.depth,'infer_metric'):
+                        metric_map=self.depth.infer_metric(frame.image_bgr)
+                        relative=metric_to_closeness(metric_map)
+                    else:
+                        relative=self.depth.infer(frame.image_bgr)
                 if not np.isfinite(relative).any():
                     raise RuntimeError("Depth map has no valid ordering")
             except Exception as exc:
@@ -435,8 +454,8 @@ class SurfaceResult:
 
 class SurfaceWorker:
     """Independent slow semantic recognition; latest-frame only, never blocks camera."""
-    def __init__(self,camera,model,update_hz=1.5):
-        self.camera=camera;self.model=model;self.update_hz=float(update_hz)
+    def __init__(self,camera,model,update_hz=1.5,*,gate=None):
+        self.camera=camera;self.model=model;self.update_hz=float(update_hz);self.gate=gate
         if self.update_hz<=0:raise ValueError('surface update_hz must be positive')
         self.latest=LatestBuffer();self.meter=StageMeter()
         self.stop_flag=threading.Event();self.thread=None;self.last_error=None
@@ -455,14 +474,24 @@ class SurfaceWorker:
             last_seq=frame.sequence;last_at=now
             started=time.monotonic()
             try:
-                regions=tuple(self.model.detect_surfaces(frame.image_bgr))
+                with (self.gate.hold(self.stop_flag) if self.gate else nullcontext(True)) as run:
+                    if not run:return
+                    if self.gate:
+                        newest=self.camera.latest.get()
+                        if newest is None:continue
+                        frame=newest;last_seq=frame.sequence;last_at=time.monotonic()
+                    regions=tuple(self.model.detect_surfaces(frame.image_bgr))
             except Exception as exc:
                 self.last_error=str(exc);print('Surface worker stopped:',exc,flush=True);return
+            if self.stop_flag.is_set():return
             elapsed=(time.monotonic()-started)*1000
             self.meter.record(elapsed/1000)
             self.latest.put(SurfaceResult(frame.sequence,frame.timestamp_ns,regions,elapsed))
 
-    def close(self):
+    def request_stop(self):
         self.stop_flag.set()
+
+    def close(self):
+        self.request_stop()
         if self.thread:self.thread.join(timeout=3)
         self.thread=None
