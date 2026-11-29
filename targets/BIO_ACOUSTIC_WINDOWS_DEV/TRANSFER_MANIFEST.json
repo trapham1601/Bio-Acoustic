@@ -2,11 +2,11 @@
   "kind": "WINDOWS_DEVELOPMENT_TRANSFER",
   "release_gate": "BLOCKED",
   "storage_limit_bytes": 120000000000,
-  "storage_bytes_before_manifest": 199472258,
+  "storage_bytes_before_manifest": 199947690,
   "files": {
     "README_DEV.md": {
-      "bytes": 2629,
-      "sha256": "8bb74ec33a647c362a6591d001b1a5f6fa25449c1858f59a4bd66b00d8622b26"
+      "bytes": 2775,
+      "sha256": "81afa0cfede4e65584105c4bcbdbaf7bd44ba022635c1e92df691decd7ba3e88"
     },
     "SETUP_WINDOWS.cmd": {
       "bytes": 941,
@@ -513,8 +513,8 @@
       "sha256": "bb94f84cd87257d3a8d6e350860a5f89f60037c575a49b34c43f864aab8e274b"
     },
     "assets/real_sounds/CATALOG_CREDITS.md": {
-      "bytes": 26382,
-      "sha256": "f9c6dd5bcb05c739edfcc457aeed9b62b195c97d2091f5982c1c5681962cba91"
+      "bytes": 27441,
+      "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
     },
     "assets/real_sounds/LICENSES_AND_SOURCES.md": {
       "bytes": 1431,
@@ -901,8 +901,8 @@
       "sha256": "1f2468d9d71402fb3fd44159c9a16e8cdadcc00cd11bc403eabba051e005d488"
     },
     "assets/real_sounds/catalog_everyday.json": {
-      "bytes": 4045,
-      "sha256": "ec3cbb2cd42119517d4974601bb0f2021bdc61c8d92eac64b9fb722a6c292323"
+      "bytes": 9358,
+      "sha256": "ba1039d2826a9171c9db23a25217f664dcc0fdcd28d8756b7aa8deb22a513a01"
     },
     "assets/real_sounds/catalog_goods_sports_food.json": {
       "bytes": 35807,
@@ -1017,12 +1017,12 @@
       "sha256": "9b54b9d13c73c6f181bfa7e5e6f0eee69b4791fd4d0258b6d59a00611e2d5634"
     },
     "bioacoustic/modern_surfaces.py": {
-      "bytes": 6561,
-      "sha256": "4de1e6286803a2509e976df69783763f80b4de9200827a2da1f4bd6132a2c4fe"
+      "bytes": 6699,
+      "sha256": "369ac6b33842403d2b5fd73c52db1c054a4f8061dcf1840ab392fe9897518bf1"
     },
     "bioacoustic/narration.py": {
-      "bytes": 9954,
-      "sha256": "503f924807713b2a52ac09afc4b2984cbeb7cf9289f422058df680cb2d864f7e"
+      "bytes": 10116,
+      "sha256": "9f1846f05055bc6a648f894a121f862d2fb94afb1b385356462f156f10624444"
     },
     "bioacoustic/onnx_cpu.py": {
       "bytes": 1078,
@@ -1085,8 +1085,8 @@
       "sha256": "8464cb9b42a2407bcc4814c19a07e33b5f96dee5bd9aa4d9f0befe3b441dcd2b"
     },
     "models/p10_balanced_prompts.npz": {
-      "bytes": 33344,
-      "sha256": "ec04921ccdc98247881fad6088f02e09bb9b03c4dbe08c33af6167541e425ccf"
+      "bytes": 40982,
+      "sha256": "b234dc20bb791a7b5969496cb18caaedc230244815eb3d2df58ceb22f393cea0"
     },
     "models/vi_VN-vais1000-medium.onnx": {
       "bytes": 63201294,
@@ -1123,6 +1123,22 @@
     "tools/target_acceptance.py": {
       "bytes": 19012,
       "sha256": "6f24a89e42b7411d1dd8c324f893112eef9268970176476986a3e8fd0ff5e6fc"
+    },
+    "assets/real_sounds/catalog/everyday_doorbell.wav": {
+      "bytes": 115244,
+      "sha256": "713475397acc1d0fff9c9791d1c2d9bd141da84e19ca2c793ef517ca7439bda2"
+    },
+    "assets/real_sounds/catalog/everyday_kettle.wav": {
+      "bytes": 115244,
+      "sha256": "f3b9a707b6fdf8636ac35a6facec53335655772435461682a2d566103e62751c"
+    },
+    "assets/real_sounds/catalog/everyday_vacuum_cleaner.wav": {
+      "bytes": 115244,
+      "sha256": "cc31e8ccdb14acc3b9e06056c9a35352bb9967d6a0bf62ff5d80328f9101d12f"
+    },
+    "assets/real_sounds/catalog/everyday_washing_machine.wav": {
+      "bytes": 115244,
+      "sha256": "e6c216eceba83c5435d7b6e4c96b4c9ebe386ee9d81344d66f0eeb5ff860e716"
     }
   },
   "native_dependency_installation": "NOT_TESTED_ON_CLEAN_WINDOWS"

@@ -101,6 +101,10 @@ describe source files, processing decisions and hashes.
 | warning contact | `wood_knock.wav` | [Knocking_on_wood_or_door.ogg](https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg) by stephan | [Public domain by author (PDSounds)](https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg#Licensing) | Wood contact used by the separate warning system |
 | wine glass | `catalog/home_wine_glass.wav` | [wine-glasses-clinking](https://freesound.org/people/BogumilaMerc/sounds/835833/) by BogumilaMerc | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Two thin wine glasses clinking |
 | zebra | `catalog/zebra.wav` | [Zebras - Grant's Zebra Braying](https://freesound.org/people/TheKingOfGeeks360/sounds/850661/) by TheKingOfGeeks360 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Three short brays from a recorded Grant's zebra. |
+| doorbell | `catalog/everyday_doorbell.wav` | [Doorbell](https://freesound.org/people/Froey_/sounds/834128/) by Froey_ | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | An old-style household doorbell ringing inside a home. |
+| electric kettle | `catalog/everyday_kettle.wav` | [Electric kettle - NT4](https://freesound.org/people/Sadiquecat/sounds/875108/) by Sadiquecat | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Close recording of an electric kettle boiling water. |
+| vacuum cleaner | `catalog/everyday_vacuum_cleaner.wav` | [Vacuum cleaner](https://freesound.org/people/STERREDEVRESSE/sounds/393429/) by STERREDEVRESSE | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | A vacuum cleaner running over carpet and bumping furniture. |
+| washing machine | `catalog/everyday_washing_machine.wav` | [Washing Machine Spin Cycle.aif](https://freesound.org/people/timgormly/sounds/151279/) by timgormly | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Recorded washing machine spin cycle. |
 
 ## Earlier recordings retained in the package
 

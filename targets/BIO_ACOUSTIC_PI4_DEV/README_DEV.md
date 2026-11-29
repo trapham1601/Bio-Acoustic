@@ -44,6 +44,11 @@ including refrigerator and bottle. Fan, shoe rack and semantic wall or corner
 coverage are incomplete in this CPU target. The acceptance manifest requires a
 detector rate of at least 30 FPS.
 
+The Pi package includes the new doorbell, electric kettle, vacuum cleaner and
+washing-machine recordings in its sound catalog. The current Pi COCO detector
+does not identify those four classes, so their cues cannot auto-trigger in this
+profile yet. Windows YOLOE has those four prompts enabled.
+
 Recognized objects with a local recording start a short spatial cue at detection.
 The mixer keeps two simultaneous cues and discards outdated pending events.
 Each cue plays once while that track remains in view. Recording credits are in

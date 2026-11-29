@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-29",
+  "scope": "Pi4 Python catalog asset integrity, simulated semantic identity and software mixer rendering only. No Pi hardware, physical playback or live object detection claim.",
+  "simulated_semantic_region_mapping": "PASS",
+  "vietnamese_name_mapping": "PASS",
+  "pi4_profile_audio_mixer_injected_labels": {
+    "doorbell": {
+      "peak_first_block": 0.0537758,
+      "sample_rate": 48000,
+      "duration_ms": 1044.0,
+      "file": "everyday_doorbell.wav"
+    },
+    "electric kettle": {
+      "peak_first_block": 0.1173399,
+      "sample_rate": 48000,
+      "duration_ms": 552.0,
+      "file": "everyday_kettle.wav"
+    },
+    "vacuum cleaner": {
+      "peak_first_block": 0.0532252,
+      "sample_rate": 48000,
+      "duration_ms": 1200.0,
+      "file": "everyday_vacuum_cleaner.wav"
+    },
+    "washing machine": {
+      "peak_first_block": 0.031395,
+      "sample_rate": 48000,
+      "duration_ms": 1200.0,
+      "file": "everyday_washing_machine.wav"
+    }
+  },
+  "pi4_yoloe_checkpoint": "NOT_INSTALLED",
+  "pi4_new_object_detection": "NOT_SUPPORTED_BY_CURRENT_COCO_80_MODEL",
+  "pi4_audio_output_hardware": "NOT_TESTED"
+}

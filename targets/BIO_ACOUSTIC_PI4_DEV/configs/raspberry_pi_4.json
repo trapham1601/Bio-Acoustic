@@ -110,7 +110,11 @@
     "semantic_wall_segmentation": false,
     "unsupported_identity_classes": [
       "fan",
-      "shoe rack"
+      "shoe rack",
+      "doorbell",
+      "electric kettle",
+      "vacuum cleaner",
+      "washing machine"
     ],
     "metric_distance_calibrated": false,
     "readiness": "NOT_TESTED_ON_PI4",

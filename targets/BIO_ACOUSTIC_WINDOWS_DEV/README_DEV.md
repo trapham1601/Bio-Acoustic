@@ -18,7 +18,9 @@ Object cues use recorded footsteps, engines, horns, fan air, wooden contact,
 refrigerator compressor hum, and the sound of water moving in a plastic bottle.
 audio.volume is the master level. audio.recording_gain controls object recordings.
 At most three object sources play concurrently. YOLOE labels including fan and
-shoe rack can trigger a cue on their first eligible semantic result.
+shoe rack can trigger a cue on their first eligible semantic result. New YOLOE
+labels for doorbell, electric kettle, vacuum cleaner and washing machine use
+short CC0 field-recording excerpts and Vietnamese names.
 
 Recognized objects with a local recording start a short spatial cue at detection.
 The mixer keeps only a few simultaneous cues and discards outdated pending events.

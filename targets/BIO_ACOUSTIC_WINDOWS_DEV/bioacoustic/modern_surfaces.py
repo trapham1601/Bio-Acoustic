@@ -9,9 +9,10 @@ from .modern_models import _existing_model,_numpy,_model_predict
 
 PROMPTS=('wall','corner of wall','door','glass door','staircase','step','backpack',
          'person','chair','table','pole','bollard','bicycle','dog','vehicle',
-         'electric fan','shoe rack')
+         'electric fan','shoe rack','doorbell','electric kettle','vacuum cleaner',
+         'washing machine')
 STATIC_OBSTACLE_NAMES={'backpack','chair','table','bicycle','vehicle','fan','shoe rack'}
-SUPPORT_NAMES={'dog','person'} | STATIC_OBSTACLE_NAMES
+SUPPORT_NAMES={'dog','person','doorbell','electric kettle','vacuum cleaner','washing machine'} | STATIC_OBSTACLE_NAMES
 THIN_OBSTACLE_NAMES={'corner of wall','pole','bollard'}
 OBSTACLE_NAMES_VI={
     'wall':'tường','corner of wall':'góc tường','door':'cửa',
