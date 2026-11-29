@@ -5,14 +5,15 @@ use crate::{
     depth::DepthMap,
     detector::{Bounds, COCO_LABELS, Detection, bbox_iou},
     engines::Engines,
-    hazard::{HazardMonitor, HazardState, RelativeSample, observe_depth},
+    hazard::{corridor_candidate as depth_corridor_candidate, Direction, HazardMonitor, HazardState, RelativeSample, observe_depth},
     live_audio::OutputHandle,
     narration::{
-        AlertSpeechPolicy, AnnouncementPolicy, DistanceBand, HazardObservation, ObjectSpeechPolicy,
+        AlertSpeechPolicy, AnnouncementPolicy, CorridorSpeechPolicy, DistanceBand, HazardObservation, ObjectSpeechPolicy,
         SpeechObservation,
     },
     semantic::{cue_label, metric_hypothesis, obstacle_name},
     spatial::render_object_cue,
+    windows_models::Region,
 };
 use anyhow::{Context, Result, anyhow, ensure};
 use image::RgbImage;
@@ -52,12 +53,37 @@ struct SemanticOutput {
     captured_at: Instant,
     camera_epoch: u64,
     hint: Option<(&'static str, &'static str)>,
+    paired_walls: bool,
     detections: Vec<Detection>,
 }
 
 type SemanticSlot = Arc<Mutex<Option<Arc<SemanticOutput>>>>;
 const SUPPLEMENTARY_CLASS_OFFSET: i32 = COCO_LABELS.len() as i32;
 const LIVE_RESULT_MAX_AGE: Duration = Duration::from_millis(750);
+
+fn semantic_paired_walls(regions: &[Region]) -> bool {
+    let mut left_inner=0.0_f32;
+    let mut right_inner=1.0_f32;
+    let mut left_seen=false;
+    let mut right_seen=false;
+    for item in regions {
+        if !matches!(item.class_name.as_str(), "wall" | "corner of wall")
+            || item.confidence < 0.48 || item.mask_fraction_of_image < 0.02
+            || item.box_xyxy[3]-item.box_xyxy[1] < 0.22 {
+            continue;
+        }
+        let center=(item.box_xyxy[0]+item.box_xyxy[2])*0.5;
+        if item.walkway_direction==Some("LEFT") && center < 0.48 {
+            left_inner=left_inner.max(item.box_xyxy[2]);
+            left_seen=true;
+        } else if item.walkway_direction==Some("RIGHT") && center > 0.52 {
+            right_inner=right_inner.min(item.box_xyxy[0]);
+            right_seen=true;
+        }
+    }
+    left_seen && right_seen && right_inner-left_inner > 0.08
+        && right_inner-left_inner < 0.90
+}
 
 fn merge_detections(detections: &mut Vec<Detection>, supplementary: &[Detection]) {
     for candidate in supplementary {
@@ -209,6 +235,8 @@ pub fn run(
     let depth_result = DepthSlot::default();
     let detector_result = DetectorSlot::default();
     let semantic_result = SemanticSlot::default();
+    let sensor_samples: Arc<Mutex<Option<crate::sensors::SensorSample>>> =
+        Arc::new(Mutex::new(None));
     let semantic_age = Duration::from_secs_f64(
         profile.surfaces.get("max_age_s").and_then(Value::as_f64)
             .filter(|value| value.is_finite() && *value > 0.0 && *value <= 10.0).unwrap_or(2.0)
@@ -224,6 +252,47 @@ pub fn run(
         "speech":if playback.is_some() { "native_output" } else { "candidates_only" },
         "cue_output":cue_dir.map(|dir| dir.display().to_string())})
     );
+
+    #[cfg(target_os = "linux")]
+    let sensor_thread = if profile.sensors.enabled {
+        let sensor_slot=Arc::clone(&sensor_samples);
+        let sensor_stop=Arc::clone(&stop);
+        let bus_number=profile.sensors.i2c_bus;
+        let poll_period=Duration::from_secs_f64(1.0/profile.sensors.poll_hz);
+        let sensor_stale_after=Duration::from_secs_f64(profile.sensors.stale_after_s);
+        Some(thread::spawn(move || {
+            use crate::sensors::LinuxSensorSampler;
+            let origin=Instant::now();
+            match LinuxSensorSampler::open(bus_number) {
+                Ok((mut sampler,errors)) => {
+                    sampler.set_stale_after(sensor_stale_after);
+                    println!("{}",json!({"event":"pi_corridor_sensors",
+                        "state":if errors.is_empty(){"READY"}else{"PARTIAL"},
+                        "errors":errors,"mounting_calibrated":"CONFIGURED_SEPARATELY"}));
+                    let mut next=Instant::now();
+                    while !sensor_stop.load(Ordering::Relaxed) {
+                        let sample=sampler.sample(origin.elapsed());
+                        *sensor_slot.lock().expect("sensor slot")=Some(sample);
+                        next+=poll_period;
+                        let now=Instant::now();
+                        if next<=now { next=now+poll_period; }
+                        thread::sleep(next.saturating_duration_since(Instant::now()));
+                    }
+                    if let Err(error)=sampler.close() {
+                        eprintln!("{}",json!({"event":"pi_corridor_sensor_close_error","error":error.to_string()}));
+                    }
+                }
+                Err(error) => {
+                    eprintln!("{}",json!({"event":"pi_corridor_sensors","state":"UNAVAILABLE",
+                        "error":error.to_string()}));
+                }
+            }
+        }))
+    } else {
+        None
+    };
+    #[cfg(not(target_os = "linux"))]
+    let sensor_thread: Option<thread::JoinHandle<()>> = None;
 
     let cam_thread = {
         let (latest, stop, usable) = (latest.clone(), stop.clone(), usable.clone());
@@ -308,6 +377,8 @@ pub fn run(
         let depth_result = depth_result.clone();
         let detector_result = detector_result.clone();
         let semantic_result = semantic_result.clone();
+        let sensor_samples=Arc::clone(&sensor_samples);
+        let sensor_config=profile.sensors.clone();
         let min_camera_fps = profile.camera.minimum_usable_fps;
         let depth_enabled = profile.depth.enabled;
         let depth_gap = Duration::from_millis(profile.depth.max_frame_gap_ms);
@@ -319,9 +390,13 @@ pub fn run(
                 profile.audio.speech_stable_s,
             )
         });
+        let mut corridor_speech=profile.audio.speech_enabled.then(|| {
+            CorridorSpeechPolicy::new(1.5,60.0,2.5)
+        });
         thread::spawn(move || {
             let mut hazard = HazardMonitor::new(depth_gap);
             let mut last_event = None;
+            let mut previous_orientation: Option<([f64; 4], f64)> = None;
             while !stop.load(Ordering::Relaxed) {
                 let now = started.elapsed();
                 if seconds > 0 && now >= Duration::from_secs(seconds) {
@@ -351,21 +426,72 @@ pub fn run(
                 let depth = depth_result.lock().expect("depth slot").clone();
                 let now = started.elapsed();
                 let state = hazard.update(now, epoch, depth.as_ref().map(|value| value.sample));
-                let hint = semantic_result.lock().expect("semantic slot").as_ref()
-                    .filter(|output| {
-                        epoch == Some(output.camera_epoch) && output.captured_at.elapsed() <= semantic_age
-                    })
-                    .and_then(|output| output.hint);
+                let semantic=semantic_result.lock().expect("semantic slot").clone()
+                    .filter(|output|epoch==Some(output.camera_epoch)
+                        && output.captured_at.elapsed()<=semantic_age);
+                let sensor_sample=sensor_samples.lock().expect("sensor slot").clone();
+                let mut orientation_rate=None;
+                if let Some(sample)=sensor_sample.as_ref() {
+                    if sensor_config.mounting_calibrated && sample.bno055.calibrated {
+                        if let (Some(q),Some((previous,previous_at)))=
+                            (sample.bno055.quaternion_driver_order,previous_orientation)
+                        {
+                            let dt=sample.acquired_monotonic_s-previous_at;
+                            if dt>0.0 {
+                                let dot=q.iter().zip(previous).map(|(a,b)|a*b).sum::<f64>().abs();
+                                let qn=q.iter().map(|v|v*v).sum::<f64>().sqrt();
+                                let pn=previous.iter().map(|v|v*v).sum::<f64>().sqrt();
+                                if qn>1e-6 && pn>1e-6 {
+                                    orientation_rate=Some(2.0*(dot/(qn*pn)).clamp(-1.0,1.0)
+                                        .acos().to_degrees()/dt);
+                                }
+                            }
+                        }
+                    }
+                    if let Some(q)=sample.bno055.quaternion_driver_order {
+                        if previous_orientation.is_none_or(|(_,at)|sample.acquired_monotonic_s>at) {
+                            previous_orientation=Some((q,sample.acquired_monotonic_s));
+                        }
+                    }
+                }
+                let semantic_corridor=semantic.as_ref().is_some_and(|output|output.paired_walls);
+                let relative_corridor=sensor_config.enabled && camera_health=="READY"
+                    && state!=HazardState::DepthUnavailable
+                    && depth.as_ref().is_some_and(|value|
+                        depth_corridor_candidate(&value.map,orientation_rate));
+                let corridor_candidate=semantic_corridor||relative_corridor;
+                let hint=semantic.as_ref().and_then(|output|output.hint).filter(|(name,direction)|{
+                    !(semantic_corridor && *direction!="FRONT"
+                        && matches!(*name,"wall"|"corner of wall"))
+                });
                 let prefer_semantic = hint.is_some_and(|(_, direction)|
                     direction == "FRONT" || state.direction() != "FRONT");
                 let metric = depth.as_ref().is_some_and(|value| value.estimated_meters.is_some());
-                let (status, direction, source, label) = if prefer_semantic {
+                let mut effective_state=state;
+                if corridor_candidate && matches!(effective_state,
+                    HazardState::Possible(Direction::Left|Direction::Right)
+                    |HazardState::RecentHold(Direction::Left|Direction::Right)) {
+                    effective_state=HazardState::Uncertain;
+                }
+                let tof_front=sensor_config.enabled && sensor_config.mounting_calibrated
+                    && sensor_config.use_tof_for_front_warning
+                    && sensor_sample.as_ref().is_some_and(|sample|{
+                        matches!(sample.vl53l1x.state,crate::sensors::SensorState::Ready
+                            |crate::sensors::SensorState::Cached)
+                            && sample.vl53l1x.distance_m.is_some_and(|distance|
+                                distance>0.0 && distance<=sensor_config.front_tof_warning_m)
+                            && sample.vl53l1x.age_s.is_some_and(|age|
+                                age<=sensor_config.stale_after_s)
+                    });
+                let (status, direction, source, label) = if tof_front {
+                    ("POSSIBLE_OBSTRUCTION","FRONT","VL53L1X_CALIBRATED_MOUNT","near range")
+                } else if prefer_semantic {
                     let (name, direction) = hint.expect("selected semantic evidence");
                     ("POSSIBLE_OBSTRUCTION", direction, "SEGMENTATION_UNVERIFIED", name)
-                } else if state.status() == "POSSIBLE_OBSTRUCTION" && metric {
-                    (state.status(), state.direction(), "METRIC_DEPTH_UNVERIFIED", "surface")
+                } else if effective_state.status() == "POSSIBLE_OBSTRUCTION" && metric {
+                    (effective_state.status(), effective_state.direction(), "METRIC_DEPTH_UNVERIFIED", "surface")
                 } else {
-                    (state.status(), state.direction(), state.source(), state.label())
+                    (effective_state.status(), effective_state.direction(), effective_state.source(), effective_state.label())
                 };
                 let det = *detector_result.lock().expect("detector slot");
                 let health = match (camera_health, epoch) {
@@ -381,17 +507,19 @@ pub fn run(
                     }
                     (_, _) => camera_health,
                 };
-                let key = (status, direction, source, label, health);
+                let key = (status, direction, source, label, health, corridor_candidate);
                 if last_event != Some(key) {
                     println!(
                         "{}",
                         json!({"event":"hazard","t_s":now.as_secs_f64(),
                         "status":status,"direction":direction,"source":source,
-                        "label":label,"device_health":health})
+                        "label":label,"device_health":health,
+                        "corridor_candidate":corridor_candidate,
+                        "corridor_sensor_sample":sensor_sample})
                     );
                     last_event = Some(key);
                 }
-                if let Some(text) = warnings.as_mut().and_then(|policy| {
+                let warning_text=warnings.as_mut().and_then(|policy| {
                     policy.candidate(
                         HazardObservation {
                             status,
@@ -401,7 +529,11 @@ pub fn run(
                         health,
                         now.as_secs_f64(),
                     )
-                }) {
+                });
+                let corridor_text=corridor_speech.as_mut()
+                    .and_then(|policy|policy.candidate(
+                        corridor_candidate,now.as_secs_f64(),semantic_corridor));
+                if let Some(text)=warning_text {
                     let playback_queued = playback.as_ref().map(|output| {
                         output.speech(text.clone(), Instant::now() + Duration::from_secs(3), true)
                     });
@@ -410,6 +542,12 @@ pub fn run(
                         json!({"event":"speech_candidate","kind":"warning",
                         "t_s":now.as_secs_f64(),"text":text,"playback_queued":playback_queued})
                     );
+                } else if let Some(text)=corridor_text {
+                    let playback_queued=playback.as_ref().map(|output| {
+                        output.speech(text.clone(),Instant::now()+Duration::from_secs(6),false)
+                    });
+                    println!("{}",json!({"event":"speech_candidate","kind":"corridor",
+                        "t_s":now.as_secs_f64(),"text":text,"playback_queued":playback_queued}));
                 }
                 thread::sleep(Duration::from_millis(40));
             }
@@ -493,13 +631,18 @@ pub fn run(
                         let epoch = latest.value.lock().expect("capture slot").as_ref().map(|sample| sample.epoch);
                         let fresh = epoch == Some(frame.epoch) && frame.at.elapsed() <= semantic_age;
                         if fresh {
-                            let hint = regions.iter().filter_map(|item| {
+                            let paired_walls=semantic_paired_walls(&regions);
+                            let mut hint = regions.iter().filter_map(|item| {
                                 let name = obstacle_name(&item.class_name)?;
                                 let direction = item.walkway_direction?;
                                 let priority = item.walkway_occupancy? * item.confidence;
                                 Some((name, direction, priority))
                             }).max_by(|a, b| (a.1 == "FRONT").cmp(&(b.1 == "FRONT"))
                                 .then_with(|| a.2.total_cmp(&b.2))).map(|(name, direction, _)| (name, direction));
+                            if paired_walls && hint.is_some_and(|(name,direction)|
+                                direction!="FRONT" && matches!(name,"wall"|"corner of wall")) {
+                                hint=None;
+                            }
                             let detections = regions.iter().filter_map(|item| {
                                 Some(Detection {
                                     class_id: SUPPLEMENTARY_CLASS_OFFSET + i32::try_from(item.class_id).ok()?,
@@ -512,11 +655,13 @@ pub fn run(
                                 captured_at: frame.at,
                                 camera_epoch: frame.epoch,
                                 hint,
+                                paired_walls,
                                 detections,
                             }));
                         }
                         println!("{}", json!({"event":"semantic_regions","frame":sequence,
                             "frame_age_s":frame.at.elapsed().as_secs_f64(),"fresh":fresh,
+                            "paired_walls_candidate":if fresh {semantic_paired_walls(&regions)} else {false},
                             "regions":regions}));
                     }
                     Err(error) if !stop.load(Ordering::Relaxed) => {
@@ -743,6 +888,17 @@ pub fn run(
     let elapsed = started.elapsed().as_secs_f64();
     stop.store(true, Ordering::Relaxed);
     let clean = bail_workers(cam_thread, depth_thread, deadline_thread);
+    if let Some(worker)=sensor_thread {
+        let sensor_deadline=Instant::now()+Duration::from_secs(2);
+        while !worker.is_finished() && Instant::now()<sensor_deadline {
+            thread::sleep(Duration::from_millis(20));
+        }
+        if worker.is_finished() {
+            worker.join().map_err(|_|anyhow!("Pi sensor worker panicked"))?;
+        } else {
+            eprintln!("{}",json!({"event":"pi_corridor_sensor_shutdown","state":"JOIN_TIMEOUT"}));
+        }
+    }
     let clean_semantic = semantic_thread.map(|worker| {
         worker.join().map_err(|_| anyhow!("YOLOE worker panicked"))?
     }).transpose();

@@ -474,6 +474,44 @@ impl AlertSpeechPolicy {
     }
 }
 
+/// Sparse corridor notice with temporal confirmation and brief dropout grace.
+#[derive(Debug)]
+pub struct CorridorSpeechPolicy {
+    stable_s: f64,
+    repeat_s: f64,
+    dropout_s: f64,
+    first_seen_s: Option<f64>,
+    last_seen_s: Option<f64>,
+    last_spoken_s: f64,
+}
+
+impl CorridorSpeechPolicy {
+    pub fn new(stable_s: f64, repeat_s: f64, dropout_s: f64) -> Self {
+        Self { stable_s, repeat_s, dropout_s, first_seen_s: None,
+            last_seen_s: None, last_spoken_s: f64::NEG_INFINITY }
+    }
+
+    pub fn candidate(&mut self, present: bool, now_s: f64, semantic_walls: bool) -> Option<String> {
+        if present {
+            self.first_seen_s.get_or_insert(now_s);
+            self.last_seen_s=Some(now_s);
+        } else if self.last_seen_s.is_none_or(|last| now_s-last>self.dropout_s) {
+            self.first_seen_s=None;
+            self.last_seen_s=None;
+            self.last_spoken_s=f64::NEG_INFINITY;
+            return None;
+        }
+        let first=self.first_seen_s?;
+        if now_s-first<self.stable_s || now_s-self.last_spoken_s<self.repeat_s {
+            return None;
+        }
+        self.last_spoken_s=now_s;
+        let sides=if semantic_walls {"Hai bên có vẻ là tường"}
+            else {"Hai bên có vẻ có bề mặt gần"};
+        Some(format!("{sides}; lối đi có thể hẹp. Chưa đo được bề rộng, hãy đi chậm và kiểm tra bằng gậy."))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

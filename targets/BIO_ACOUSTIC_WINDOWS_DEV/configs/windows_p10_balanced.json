@@ -96,5 +96,11 @@
     "repeat_s": 4,
     "imgsz": 640,
     "single_frame_cuda": true
+  },
+  "corridor_assist": {
+    "mode": "camera_only_semantic_paired_walls",
+    "speech_stable_s": 1.5,
+    "speech_repeat_s": 60,
+    "dropout_grace_s": 2.5
   }
 }

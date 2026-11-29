@@ -11,7 +11,7 @@ from .config import read_config
 from .tracking import IoUTracker
 from .scene import SceneManager
 from .semantic_objects import SemanticObjectScene
-from .narration import AnnouncementPolicy, AlertSpeechPolicy, ObjectSpeechPolicy
+from .narration import AnnouncementPolicy, AlertSpeechPolicy, ObjectSpeechPolicy, CorridorSpeechPolicy
 from .hrtf import SofaHRTF
 from .audio import SpatialAudioMixer,AudioOutput,TTSWorker,find_output_device
 from .detector import YoloDetector
@@ -20,12 +20,13 @@ from .runtime import CameraCapture,DetectorWorker,DepthWorker,StageMeter
 from .alerts import HealthState
 from .measurements import measurement_record
 from .visualization import draw_detection_measurements, draw_path_diagnostic, make_depth_thumbnail
-from .path_obstruction import PathObstructionMonitor, path_speech
+from .path_obstruction import PathObstructionMonitor, path_speech, corridor_hypothesis
 from .modern_models import build_detector, build_metric_depth
 from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses, surface_speech)
 from .range_debug import estimate_object_geometry
 from .cross_model_review import review_conflicting_labels
 from .hazard_reliability import decide_hazard, VisualHazardLatch
+from .corridor_sensors import PiCorridorSensorWorker, calibrated_front_tof_assessment
 
 
 def _latest_for_generation(worker, generation):
@@ -115,11 +116,20 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         cooldown_s=cfg["audio"].get("speech_cooldown_s",25.0),
         repeat_s=cfg["audio"].get("speech_repeat_s",90.0),
         stable_s=cfg["audio"].get("speech_stable_s",1.5))
+    corridor_speech=CorridorSpeechPolicy(
+        stable_s=cfg.get('corridor_assist',{}).get('speech_stable_s',1.5),
+        repeat_s=cfg.get('corridor_assist',{}).get('speech_repeat_s',60.0),
+        dropout_s=cfg.get('corridor_assist',{}).get('dropout_grace_s',2.5))
+    sensor_cfg=cfg.get('sensors',{})
+    pi_sensors=PiCorridorSensorWorker(sensor_cfg)
     path_monitor=PathObstructionMonitor(required_frames=2)
     hazard_latch=VisualHazardLatch(hold_s=2.0)
     last_path_sequence=-1
+    last_corridor_sequence=-1
     last_semantic_sequence=-1
     semantic_depth_matched=False
+    corridor_candidate=False
+    corridor_observation=None
     cached_semantic_alert=None
     last_perception_key=None
     current_assessment=None
@@ -177,6 +187,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             print("AUDIO_STARTUP_SIGNAL_SENT",output.diagnostics(),flush=True)
         tts.start()
         cam.start()
+        pi_sensors.start()
         det_worker.start()
         if dep_worker:
             dep_worker.start()
@@ -312,6 +323,26 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 and 0<=depth_age<=cfg["depth"].get("max_frame_gap_ms",1200)/1000)
             metric_fresh=bool(fresh_depth and path_depth.metric_map_m is not None)
             relative_fresh=fresh_depth and not metric_fresh
+            sensor_snapshot=pi_sensors.snapshot()
+            corridor_candidate=False
+            if relative_fresh and path_depth is not None:
+                imu=sensor_snapshot.get('bno055',{}) if sensor_snapshot else {}
+                stable_imu=(sensor_snapshot.get('mounting_calibrated',False)
+                            and imu.get('calibrated',False))
+                orientation_rate=(sensor_snapshot.get('angular_rate_dps')
+                                 if stable_imu else None)
+                corridor_observation=corridor_hypothesis(
+                    path_depth.map_01,orientation_rate_dps=orientation_rate,
+                    max_orientation_rate_dps=float(
+                        cfg.get('corridor_assist',{}).get('max_orientation_rate_dps',18.0)))
+                corridor_candidate=(corridor_observation.status==
+                                    'PAIRED_SIDE_SURFACES_CANDIDATE')
+                if (corridor_candidate and path_depth.sequence!=last_corridor_sequence):
+                    print('CORRIDOR_HYPOTHESIS',json.dumps(
+                        corridor_observation.__dict__,ensure_ascii=False),flush=True)
+                    last_corridor_sequence=path_depth.sequence
+            else:
+                corridor_observation=None
             if relative_fresh and path_depth.sequence!=last_path_sequence:
                 last_path_sequence=path_depth.sequence
                 path_monitor.update(path_depth.map_01)
@@ -339,14 +370,16 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             perception_key=(camera_reliable,
                             sr.sequence if fresh_semantic else None,
                             semantic_depth_matched if fresh_semantic else False,
-                            path_depth.sequence if fresh_depth else None)
+                            path_depth.sequence if fresh_depth else None,
+                            corridor_candidate)
             if perception_key!=last_perception_key:
                 current_assessment=decide_hazard(
                     camera_reliable=camera_reliable,semantic=semantic_alert,
                     semantic_fresh=fresh_semantic,
                     metric_map=path_depth.metric_map_m if metric_fresh else None,
                     metric_fresh=metric_fresh,relative=path_monitor.current,
-                    relative_fresh=relative_fresh)
+                    relative_fresh=relative_fresh,
+                    corridor_candidate=corridor_candidate)
                 source=current_assessment.source
                 if source=='SEGMENTATION_UNVERIFIED':
                     assessment_observed_at=sr.timestamp_ns/1e9
@@ -357,6 +390,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 last_perception_key=perception_key
 
             assessment=hazard_latch.update(current_assessment,perception_now,assessment_observed_at)
+            assessment=calibrated_front_tof_assessment(
+                assessment,sensor_snapshot,sensor_cfg)
             mixer.set_visual_hazard(assessment.status,assessment.direction)
             speech_key=(assessment.status,assessment.direction,assessment.label)
             current_key=(*speech_key,assessment.source)
@@ -367,19 +402,22 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             if tts.enabled:
                 prior_speech_key=alert_speech.pending_key
                 phrase=alert_speech.candidate(assessment,system_state,perception_now)
+                corridor_phrase=corridor_speech.candidate(corridor_candidate,perception_now)
                 if prior_speech_key != alert_speech.pending_key:
                     cancel=getattr(tts,"cancel",None)
                     if cancel is not None:
                         cancel(-952)
                 if phrase is not None:
                     tts.announce_urgent(-952,phrase)
+                elif corridor_phrase is not None:
+                    tts.announce(-953,corridor_phrase)
                 elif speech_mode == "descriptions" and new_scene and identity_ready:
                     for track_id, description in narrator.candidates(objects):
                         tts.announce(track_id, description)
                 if object_speech is not None:
                     if new_scene or not identity_ready:
                         object_speech.observe(objects if identity_ready else (), perception_now)
-                    identity = object_speech.candidate(perception_now) if identity_ready and phrase is None else None
+                    identity = object_speech.candidate(perception_now) if identity_ready and phrase is None and corridor_phrase is None else None
                     if identity is not None and tts.announce_identity(*identity):
                         label, name = identity
                         object_speech.mark_announced(label, perception_now)
@@ -426,6 +464,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     if semantic_alert is not None and semantic_alert.status=='POSSIBLE_OBSTRUCTION':
                         cv2.putText(image,'POSSIBLE '+semantic_alert.label.upper()+' '+semantic_alert.direction,
                                     (8,105),cv2.FONT_HERSHEY_SIMPLEX,.6,(0,60,255),2)
+                    if corridor_candidate:
+                        cv2.putText(image,'SIDE SURFACES - WIDTH UNKNOWN',
+                                    (8,128),cv2.FONT_HERSHEY_SIMPLEX,.55,(0,180,255),2)
                     if metric_debug and frame is not None and not dark:
                         estimated_by_id={item['id']:item for item in metric_debug}
                         for obj in objects:
@@ -491,6 +532,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                       "audio":output.diagnostics() if output else "DISABLED",
                       "mixer":mixer.diagnostic(),"tts":tts.diagnostics(),
                       "path_observation":path_monitor.current.__dict__,
+                      "corridor_candidate":corridor_candidate,
+                      "corridor_observation":corridor_observation.__dict__ if corridor_observation else None,
+                      "corridor_sensors":sensor_snapshot,
                       "surface":surface_worker.meter.snapshot() if surface_worker else 'DISABLED',
                       "surface_alert":semantic_alert.__dict__ if semantic_alert else None,
                       "visual_hazard":assessment.__dict__}
@@ -501,6 +545,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         final_camera_stats = cam.meter.snapshot()
         final_camera_status = cam.status()
         with ExitStack() as shutdown:
+            shutdown.callback(pi_sensors.close)
             for worker in (det_worker, dep_worker, surface_worker):
                 if worker is not None:
                     shutdown.callback(worker.close)

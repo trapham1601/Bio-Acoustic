@@ -36,6 +36,74 @@ class SurfaceAlert:
     label:str
     estimated_surface_m:object=None
     source:str='OPEN_VOCAB_UNVERIFIED'
+    corridor_candidate:bool=False
+
+@dataclass(frozen=True)
+class CorridorObservation:
+    """Image-space paired-wall hypothesis; never a physical width estimate."""
+    status:str
+    gap_top_ratio:object=None
+    gap_bottom_ratio:object=None
+    confidence:float=0.0
+    source:str='YOLOE_PAIRED_WALLS_UNVERIFIED'
+
+
+def detect_paired_wall_corridor(regions, min_conf=.48):
+    """Find two persistent wall masks whose image-space gap widens downward.
+
+    Uses only camera segmentation. It cannot measure real corridor width, map
+    the floor, see transparent/missed walls, or certify traversability.
+    """
+    walls=[]
+    for region in regions or ():
+        if (region.label not in ('wall','corner of wall') or
+                not np.isfinite(region.confidence) or region.confidence < min_conf):
+            continue
+        mask=np.asarray(region.mask,dtype=bool)
+        if mask.ndim != 2 or min(mask.shape) < 32:
+            continue
+        walls.append((mask,float(region.confidence)))
+    if not walls:
+        return CorridorObservation('UNKNOWN')
+    shape=walls[0][0].shape
+    if any(mask.shape != shape for mask,_ in walls):
+        return CorridorObservation('UNKNOWN')
+    h,w=shape
+    union=np.zeros((h,w),dtype=bool)
+    for mask,_ in walls:
+        union |= mask
+    gaps=[]
+    for y_ratio in (.42,.52,.62,.72,.82):
+        y=int(h*y_ratio)
+        half=max(2,int(h*.012))
+        band=union[max(0,y-half):min(h,y+half+1)]
+        left=band[:,int(w*.04):int(w*.50)]
+        right=band[:,int(w*.50):int(w*.96)]
+        if (left.size == 0 or right.size == 0 or
+                np.mean(left)<.035 or np.mean(right)<.035):
+            continue
+        left_x=np.flatnonzero(np.any(left,axis=0))
+        right_x=np.flatnonzero(np.any(right,axis=0))
+        if left_x.size == 0 or right_x.size == 0:
+            continue
+        left_inner=int(w*.04)+int(left_x[-1])
+        right_inner=int(w*.50)+int(right_x[0])
+        gap=(right_inner-left_inner)/w
+        if .08 < gap < .94:
+            gaps.append((y_ratio,gap))
+    if len(gaps)<3:
+        return CorridorObservation('UNKNOWN')
+    top=[gap for y,gap in gaps if y<=.62]
+    bottom=[gap for y,gap in gaps if y>=.62]
+    if not top or not bottom:
+        return CorridorObservation('UNKNOWN')
+    gap_top=float(np.median(top));gap_bottom=float(np.median(bottom))
+    # A perspective corridor normally opens toward the camera. Require a
+    # repeatable image-space trend to reduce false pairs from isolated objects.
+    if gap_bottom-gap_top < .025:
+        return CorridorObservation('UNKNOWN')
+    confidence=float(np.mean([score for _,score in walls]))
+    return CorridorObservation('PAIRED_WALLS_CANDIDATE',gap_top,gap_bottom,confidence)
 
 
 class YOLOESurfaceModel:
@@ -134,6 +202,19 @@ def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
                   occupancy*r.confidence)
         valid.append((priority,SurfaceAlert('POSSIBLE_OBSTRUCTION',direction,r.label,
                                           estimate,'YOLOE_SEGMENTATION_UNVERIFIED')))
+    corridor=detect_paired_wall_corridor(regions,min_conf=max(.48,min_conf))
+    paired=corridor.status=='PAIRED_WALLS_CANDIDATE'
+    if valid:
+        best=max(valid,key=lambda t:t[0])[1]
+        # Preserve any front obstruction and non-wall side obstruction. Paired
+        # walls explain a side-only wall cue, which should be announced once as
+        # a corridor hypothesis instead of as two independent hazards.
+        if best.direction=='FRONT' or best.label not in ('wall','corner of wall'):
+            return SurfaceAlert(best.status,best.direction,best.label,
+                                best.estimated_surface_m,best.source,paired)
+    if paired:
+        return SurfaceAlert(corridor.status,'BOTH','wall pair',None,
+                            corridor.source,True)
     return max(valid,key=lambda t:t[0])[1] if valid else SurfaceAlert('UNKNOWN','UNKNOWN','unknown')
 
 

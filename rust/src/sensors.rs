@@ -155,7 +155,7 @@ pub enum SensorState {
     Error,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Clone)]
 pub struct RangeReading {
     pub state: SensorState,
     pub distance_m: Option<f64>,
@@ -165,7 +165,7 @@ pub struct RangeReading {
     pub error: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Clone)]
 pub struct Orientation {
     pub state: SensorState,
     pub euler_degrees_driver_order: Option<[f64; 3]>,
@@ -176,7 +176,7 @@ pub struct Orientation {
     pub error: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Clone)]
 pub struct SensorSample {
     pub acquired_monotonic_s: f64,
     pub vl53l1x: RangeReading,
@@ -229,6 +229,10 @@ impl<B: RegisterBus> SensorSampler<B> {
             },
             errors,
         )
+    }
+
+    pub fn set_stale_after(&mut self, stale_after: Duration) {
+        self.stale_after=stale_after;
     }
 
     pub fn sample(&mut self, acquired_at: Duration) -> SensorSample {
@@ -485,6 +489,32 @@ mod linux {
                 message(address, I2C_M_RD, buffer)?,
             ])
         }
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub struct LinuxSensorSampler {
+    sampler: SensorSampler<linux::I2cDev>,
+}
+
+#[cfg(target_os = "linux")]
+impl LinuxSensorSampler {
+    pub fn open(bus: u8) -> io::Result<(Self, std::collections::BTreeMap<&'static str, String>)> {
+        let device=linux::I2cDev::open(bus)?;
+        let (sampler,errors)=SensorSampler::open(device);
+        Ok((Self { sampler },errors))
+    }
+
+    pub fn sample(&mut self, acquired_at: Duration) -> SensorSample {
+        self.sampler.sample(acquired_at)
+    }
+
+    pub fn set_stale_after(&mut self, stale_after: Duration) {
+        self.sampler.set_stale_after(stale_after);
+    }
+
+    pub fn close(&mut self) -> io::Result<()> {
+        self.sampler.close()
     }
 }
 

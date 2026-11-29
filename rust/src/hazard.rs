@@ -92,6 +92,52 @@ pub fn observe_depth(map: &DepthMap) -> PathObservation {
     largest.map_or(PathObservation::Unknown, PathObservation::NoIndication)
 }
 
+/// Camera depth cue for two side surfaces around a farther center.
+/// Relative depth has no units and cannot establish free space or width.
+pub fn corridor_candidate(map: &DepthMap, orientation_rate_dps: Option<f64>) -> bool {
+    if map.width < 32
+        || map.height < 32
+        || map.width.checked_mul(map.height) != Some(map.closeness.len())
+        || orientation_rate_dps.is_some_and(|rate| !rate.is_finite() || rate > 18.0)
+    {
+        return false;
+    }
+    let valid: Vec<_> = map.closeness.iter().copied().filter(|value| value.is_finite()).collect();
+    if valid.len() < map.closeness.len() * 85 / 100
+        || valid.iter().any(|value| !(0.0..=1.0).contains(value))
+    {
+        return false;
+    }
+    let mut ordered = valid;
+    if percentile(&mut ordered, 0.95) - percentile(&mut ordered, 0.05) < 0.1 {
+        return false;
+    }
+    let median = |x0: f32, x1: f32, y0: f32, y1: f32| -> Option<f32> {
+        let xa = (map.width as f32 * x0) as usize;
+        let xb = (map.width as f32 * x1) as usize;
+        let ya = (map.height as f32 * y0) as usize;
+        let yb = (map.height as f32 * y1) as usize;
+        let mut values = Vec::with_capacity((xb.saturating_sub(xa)) * (yb.saturating_sub(ya)));
+        for row in ya..yb {
+            values.extend(map.closeness[row * map.width + xa..row * map.width + xb]
+                .iter().copied().filter(|value| value.is_finite()));
+        }
+        (values.len() >= 8).then(|| percentile(&mut values, 0.5))
+    };
+    let mut supported = 0;
+    for (top, bottom) in [(0.27, 0.39), (0.40, 0.52), (0.53, 0.65)] {
+        let Some(left) = median(0.08, 0.36, top, bottom) else { continue };
+        let Some(center) = median(0.40, 0.60, top, bottom) else { continue };
+        let Some(right) = median(0.64, 0.92, top, bottom) else { continue };
+        if left - center >= 0.08 && right - center >= 0.08
+            && left >= 0.58 && right >= 0.58 && center < 0.92
+        {
+            supported += 1;
+        }
+    }
+    supported >= 2
+}
+
 fn percentile(values: &mut [f32], quantile: f64) -> f32 {
     let position = (values.len() - 1) as f64 * quantile;
     let rank = position.floor() as usize;

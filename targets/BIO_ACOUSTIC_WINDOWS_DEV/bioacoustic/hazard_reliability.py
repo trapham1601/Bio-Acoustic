@@ -47,7 +47,7 @@ def metric_near_surface_hypothesis(depth_m, *, threshold_m=1.5,
 
 def decide_hazard(*, camera_reliable, semantic=None, metric_map=None,
                   relative=None, semantic_fresh=False, metric_fresh=False,
-                  relative_fresh=False):
+                  relative_fresh=False, corridor_candidate=False):
     """Never returns a SAFE/CLEAR outcome, including for empty model outputs."""
     if not camera_reliable:
         return HazardAssessment('PERCEPTION_UNAVAILABLE',source='CAMERA')
@@ -58,9 +58,12 @@ def decide_hazard(*, camera_reliable, semantic=None, metric_map=None,
                                            'SEGMENTATION_UNVERIFIED',semantic.label))
     if metric_fresh:
         est=metric_near_surface_hypothesis(metric_map)
-        if est.status=='POSSIBLE_OBSTRUCTION':
+        if (est.status=='POSSIBLE_OBSTRUCTION' and
+                not (corridor_candidate and est.direction in ('LEFT','RIGHT'))):
             candidates.append(est)
-    if relative_fresh and relative is not None and getattr(relative,'status',None)=='POSSIBLE_OBSTRUCTION':
+    if (relative_fresh and relative is not None and
+            getattr(relative,'status',None)=='POSSIBLE_OBSTRUCTION' and
+            not (corridor_candidate and relative.direction in ('LEFT','RIGHT'))):
         candidates.append(HazardAssessment('POSSIBLE_OBSTRUCTION',relative.direction,
                                            'RELATIVE_DEPTH_UNCALIBRATED','surface'))
     if candidates:

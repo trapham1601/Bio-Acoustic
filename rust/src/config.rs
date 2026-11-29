@@ -173,6 +173,37 @@ pub struct SceneConfig {
     pub depth_mid: f32,
 }
 
+fn sensor_bus_default() -> u8 { 1 }
+fn sensor_poll_default() -> f64 { 10.0 }
+fn sensor_stale_default() -> f64 { 0.5 }
+fn front_range_default() -> f64 { 0.9 }
+
+#[derive(Deserialize, Debug, Clone)]
+#[serde(default)]
+pub struct SensorsConfig {
+    pub enabled: bool,
+    pub i2c_bus: u8,
+    pub mounting_calibrated: bool,
+    pub poll_hz: f64,
+    pub stale_after_s: f64,
+    pub use_tof_for_front_warning: bool,
+    pub front_tof_warning_m: f64,
+}
+
+impl Default for SensorsConfig {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            i2c_bus: sensor_bus_default(),
+            mounting_calibrated: false,
+            poll_hz: sensor_poll_default(),
+            stale_after_s: sensor_stale_default(),
+            use_tof_for_front_warning: true,
+            front_tof_warning_m: front_range_default(),
+        }
+    }
+}
+
 #[derive(Deserialize, Debug)]
 pub struct Profile {
     #[serde(default)]
@@ -190,6 +221,8 @@ pub struct Profile {
     pub hrtf: HrtfConfig,
     #[serde(default)]
     pub surfaces: Value,
+    #[serde(default)]
+    pub sensors: SensorsConfig,
 }
 
 impl Profile {
@@ -262,6 +295,16 @@ impl Profile {
             .into_iter()
             .all(|seconds| seconds.is_finite() && seconds >= 0.0),
             "Speech intervals must be finite and nonnegative"
+        );
+        ensure!(
+            self.sensors.i2c_bus <= 7
+                && self.sensors.poll_hz.is_finite()
+                && (1.0..=25.0).contains(&self.sensors.poll_hz)
+                && self.sensors.stale_after_s.is_finite()
+                && (0.1..=2.0).contains(&self.sensors.stale_after_s)
+                && self.sensors.front_tof_warning_m.is_finite()
+                && (0.1..=4.0).contains(&self.sensors.front_tof_warning_m),
+            "Invalid corridor sensor configuration"
         );
         ensure!(
             self.tracker.min_hits > 0

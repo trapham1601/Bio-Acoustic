@@ -11,7 +11,7 @@ from .config import read_config
 from .tracking import IoUTracker
 from .scene import SceneManager
 from .semantic_objects import SemanticObjectScene
-from .narration import AnnouncementPolicy, AlertSpeechPolicy, ObjectSpeechPolicy
+from .narration import AnnouncementPolicy, AlertSpeechPolicy, ObjectSpeechPolicy, CorridorSpeechPolicy
 from .hrtf import SofaHRTF
 from .audio import SpatialAudioMixer,AudioOutput,TTSWorker,find_output_device
 from .detector import YoloDetector
@@ -113,9 +113,15 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         cooldown_s=cfg["audio"].get("speech_cooldown_s",25.0),
         repeat_s=cfg["audio"].get("speech_repeat_s",90.0),
         stable_s=cfg["audio"].get("speech_stable_s",1.5))
+    corridor_cfg=cfg.get('corridor_assist',{})
+    corridor_speech=CorridorSpeechPolicy(
+        stable_s=corridor_cfg.get('speech_stable_s',1.5),
+        repeat_s=corridor_cfg.get('speech_repeat_s',60.0),
+        dropout_s=corridor_cfg.get('dropout_grace_s',2.5))
     path_monitor=PathObstructionMonitor(required_frames=2)
     hazard_latch=VisualHazardLatch(hold_s=2.0)
     last_path_sequence=-1
+    last_corridor_sequence=-1
     last_semantic_sequence=-1
     semantic_depth_matched=False
     cached_semantic_alert=None
@@ -337,22 +343,31 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                         sr.regions,path_depth.metric_map_m if matching_metric else None)
                     last_semantic_sequence=sr.sequence
                     semantic_depth_matched=matching_metric
-                    if cached_semantic_alert.status=='POSSIBLE_OBSTRUCTION':
+                    if cached_semantic_alert.status in ('POSSIBLE_OBSTRUCTION',
+                                                         'PAIRED_WALLS_CANDIDATE'):
                         print('SURFACE_HYPOTHESIS',json.dumps(cached_semantic_alert.__dict__,
                               ensure_ascii=False),flush=True)
                 semantic_alert=cached_semantic_alert
+            corridor_candidate=bool(fresh_semantic and semantic_alert is not None and
+                                    semantic_alert.corridor_candidate)
+            if (corridor_candidate and sr.sequence!=last_corridor_sequence):
+                print('CORRIDOR_HYPOTHESIS',json.dumps(semantic_alert.__dict__,
+                      ensure_ascii=False),flush=True)
+                last_corridor_sequence=sr.sequence
 
             perception_key=(camera_reliable,
                             sr.sequence if fresh_semantic else None,
                             semantic_depth_matched if fresh_semantic else False,
-                            path_depth.sequence if fresh_depth else None)
+                            path_depth.sequence if fresh_depth else None,
+                            corridor_candidate)
             if perception_key!=last_perception_key:
                 current_assessment=decide_hazard(
                     camera_reliable=camera_reliable,semantic=semantic_alert,
                     semantic_fresh=fresh_semantic,
                     metric_map=path_depth.metric_map_m if metric_fresh else None,
                     metric_fresh=metric_fresh,relative=path_monitor.current,
-                    relative_fresh=relative_fresh)
+                    relative_fresh=relative_fresh,
+                    corridor_candidate=corridor_candidate)
                 source=current_assessment.source
                 if source=='SEGMENTATION_UNVERIFIED':
                     assessment_observed_at=sr.timestamp_ns/1e9
@@ -373,16 +388,20 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             if tts.enabled:
                 prior_speech_key=alert_speech.pending_key
                 phrase=alert_speech.candidate(assessment,system_state,perception_now)
+                corridor_phrase=corridor_speech.candidate(
+                    corridor_candidate,perception_now,semantic_walls=True)
                 if prior_speech_key != alert_speech.pending_key:
                     cancel=getattr(tts,"cancel",None)
                     if cancel is not None:
                         cancel(-952)
                 if phrase is not None:
                     tts.announce_urgent(-952,phrase)
+                elif corridor_phrase is not None:
+                    tts.announce(-953,corridor_phrase)
                 if object_speech is not None:
                     if new_scene or not identity_ready:
                         object_speech.observe(objects if identity_ready else (), perception_now)
-                    identity = object_speech.candidate(perception_now) if identity_ready and phrase is None else None
+                    identity = object_speech.candidate(perception_now) if identity_ready and phrase is None and corridor_phrase is None else None
                     if identity is not None and tts.announce_identity(*identity):
                         label, name = identity
                         object_speech.mark_announced(label, perception_now)
@@ -429,6 +448,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     if semantic_alert is not None and semantic_alert.status=='POSSIBLE_OBSTRUCTION':
                         cv2.putText(image,'POSSIBLE '+semantic_alert.label.upper()+' '+semantic_alert.direction,
                                     (8,105),cv2.FONT_HERSHEY_SIMPLEX,.6,(0,60,255),2)
+                    if corridor_candidate:
+                        cv2.putText(image,'PAIRED WALLS - WIDTH UNKNOWN',
+                                    (8,128),cv2.FONT_HERSHEY_SIMPLEX,.55,(0,180,255),2)
                     if metric_debug and frame is not None and not dark:
                         estimated_by_id={item['id']:item for item in metric_debug}
                         for obj in objects:
@@ -499,6 +521,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                       "path_observation":path_monitor.current.__dict__,
                       "surface":surface_worker.meter.snapshot() if surface_worker else 'DISABLED',
                       "surface_alert":semantic_alert.__dict__ if semantic_alert else None,
+                      "corridor_candidate":corridor_candidate,
                       "visual_hazard":assessment.__dict__}
                 print("PERFORMANCE_MONITOR",json.dumps(info,ensure_ascii=False))
                 last_report=now

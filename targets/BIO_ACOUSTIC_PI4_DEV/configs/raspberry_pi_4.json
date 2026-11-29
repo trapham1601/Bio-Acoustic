@@ -87,10 +87,22 @@
     "recording_gain": 12.0
   },
   "sensors": {
+    "enabled": true,
     "i2c_bus": 1,
     "vl53l1x_address": "0x29",
     "bno055_address": "0x28",
-    "mounting_calibrated": false
+    "mounting_calibrated": false,
+    "poll_hz": 10,
+    "stale_after_s": 0.5,
+    "use_tof_for_front_warning": true,
+    "front_tof_warning_m": 0.9
+  },
+  "corridor_assist": {
+    "mode": "relative_depth_plus_optional_imu_and_front_tof",
+    "speech_stable_s": 1.5,
+    "speech_repeat_s": 60,
+    "dropout_grace_s": 2.5,
+    "max_orientation_rate_dps": 18
   },
   "acceptance": {
     "camera_fps": 30,
@@ -108,6 +120,9 @@
     "detector": "YOLOv8n ONNX COCO 80 labels",
     "depth": "Depth Anything V2 Small relative depth only",
     "semantic_wall_segmentation": false,
+    "corridor_hypothesis": "relative_depth_left_right_surfaces_unverified",
+    "forward_range_sensor": "VL53L1X_single_spot_requires_mount_calibration",
+    "side_clearance_measurement": false,
     "unsupported_identity_classes": [
       "fan",
       "shoe rack",

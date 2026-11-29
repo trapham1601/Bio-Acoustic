@@ -204,3 +204,34 @@ class AlertSpeechPolicy:
         self.last_announced_at = now
         self.last_by_key[key] = now
         return phrase
+
+
+class CorridorSpeechPolicy:
+    """Announce a persistent paired-wall candidate sparsely, with dropout grace."""
+    def __init__(self, stable_s=1.5, repeat_s=60.0, dropout_s=2.5):
+        self.stable_s=float(stable_s)
+        self.repeat_s=float(repeat_s)
+        self.dropout_s=float(dropout_s)
+        self.first_seen=None
+        self.last_seen=None
+        self.last_spoken=float('-inf')
+
+    def candidate(self, present, now, semantic_walls=False):
+        now=float(now)
+        if present:
+            if self.first_seen is None:
+                self.first_seen=now
+            self.last_seen=now
+        elif self.last_seen is None or now-self.last_seen>self.dropout_s:
+            self.first_seen=None
+            self.last_seen=None
+            self.last_spoken=float('-inf')
+            return None
+        if (self.first_seen is None or now-self.first_seen<self.stable_s or
+                now-self.last_spoken<self.repeat_s):
+            return None
+        self.last_spoken=now
+        sides=('Hai bên có vẻ là tường' if semantic_walls
+               else 'Hai bên có vẻ có bề mặt gần')
+        return (f'{sides}; lối đi có thể hẹp. '
+                'Chưa đo được bề rộng, hãy đi chậm và kiểm tra bằng gậy.')

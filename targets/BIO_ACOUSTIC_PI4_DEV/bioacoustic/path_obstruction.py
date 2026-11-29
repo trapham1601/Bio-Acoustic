@@ -17,6 +17,64 @@ class PathObservation:
     source: str = 'RELATIVE_DEPTH_UNCALIBRATED'
 
 
+@dataclass(frozen=True)
+class CorridorObservation:
+    status: str               # PAIRED_SIDE_SURFACES_CANDIDATE, UNKNOWN
+    left_contrast: Optional[float]
+    right_contrast: Optional[float]
+    supporting_bands: int = 0
+    source: str = 'RELATIVE_DEPTH_UNCALIBRATED'
+
+
+def corridor_hypothesis(depth_map, *, orientation_rate_dps=None,
+                        max_orientation_rate_dps=18.0):
+    """Look for near-looking surfaces on both sides and a farther centre.
+
+    This is a perspective cue only; relative depth has no metric units and
+    cannot prove that the centre is free or calculate corridor width.
+    """
+    if depth_map is None:
+        return CorridorObservation('UNKNOWN', None, None)
+    a=np.asarray(depth_map,dtype=np.float32)
+    if a.ndim!=2 or min(a.shape)<32:
+        return CorridorObservation('UNKNOWN',None,None)
+    finite=np.isfinite(a)
+    if float(np.mean(finite))<.85:
+        return CorridorObservation('UNKNOWN',None,None)
+    values=a[finite]
+    if (not np.all((values>=-1e-5)&(values<=1+1e-5)) or
+            float(np.percentile(values,95)-np.percentile(values,5))<.1):
+        return CorridorObservation('UNKNOWN',None,None)
+    if orientation_rate_dps is not None:
+        if (not np.isfinite(orientation_rate_dps) or
+                float(orientation_rate_dps)>max_orientation_rate_dps):
+            return CorridorObservation('UNKNOWN',None,None)
+    h,w=a.shape
+    contrasts=[]
+    for y0,y1 in ((.27,.39),(.40,.52),(.53,.65)):
+        ya,yb=int(h*y0),int(h*y1)
+        left=a[ya:yb,int(w*.08):int(w*.36)]
+        centre=a[ya:yb,int(w*.40):int(w*.60)]
+        right=a[ya:yb,int(w*.64):int(w*.92)]
+        if min(left.size,centre.size,right.size)==0:
+            continue
+        if min(float(np.mean(np.isfinite(tile))) for tile in (left,centre,right))<.85:
+            continue
+        left_near=float(np.nanmedian(left));centre_near=float(np.nanmedian(centre))
+        right_near=float(np.nanmedian(right))
+        contrasts.append((left_near-centre_near,right_near-centre_near,
+                          left_near,right_near,centre_near))
+    if len(contrasts)<2:
+        return CorridorObservation('UNKNOWN',None,None)
+    supporting=[row for row in contrasts
+                if row[0]>=.08 and row[1]>=.08 and row[2]>=.58 and row[3]>=.58 and row[4]<.92]
+    left=float(np.median([row[0] for row in contrasts]))
+    right=float(np.median([row[1] for row in contrasts]))
+    if len(supporting)<2:
+        return CorridorObservation('UNKNOWN',left,right,len(supporting))
+    return CorridorObservation('PAIRED_SIDE_SURFACES_CANDIDATE',left,right,len(supporting))
+
+
 def depth_obstruction_hypothesis(depth_map, *, high_closeness=0.72,
                                  min_fraction=0.58, min_valid_ratio=0.85):
     """Inspect upper/mid camera regions for a large apparently near surface.
