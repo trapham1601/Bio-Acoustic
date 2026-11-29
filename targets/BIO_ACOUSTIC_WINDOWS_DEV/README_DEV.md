@@ -1,11 +1,36 @@
 # BIO ACOUSTIC Windows development target
 
-This target runs locally on 64-bit Windows with Python 3.11 and an NVIDIA CUDA GPU.
-RTX 3060 was the tested GPU. Open START_WINDOWS.cmd to run the app. When
-the environment is missing or incomplete, the launcher invokes SETUP_WINDOWS.cmd
-first. That first-time setup uses Python 3.11, PyPI and the official PyTorch CUDA126
-index. With setup complete, the app starts directly and runs locally with the included
-models, cached prompts, Vietnamese voice, SOFA and licensed audio recordings.
+This target runs locally on 64-bit Windows with Python 3.11. RTX 3060 was the
+tested GPU for the original CUDA profile. START_WINDOWS.cmd now selects CUDA if a
+small real torch operation succeeds; otherwise it selects experimental CPU mode.
+First-time setup detects NVIDIA via nvidia-smi and installs the matching PyTorch
+CUDA126 or CPU wheels, upgrades pip, and uses PyPI for shared dependencies.
+Existing complete CUDA environments can run CPU inference without downloading
+another torch wheel.
+
+Use START_WINDOWS.cmd --device cpu to explicitly test CPU mode, or
+START_WINDOWS.cmd --device cuda to require a working CUDA device. To choose CPU
+wheels on a fresh installation even on an NVIDIA machine, run
+`set BIO_ACOUSTIC_INSTALL_DEVICE=cpu` then SETUP_WINDOWS.cmd in CMD.
+All three checkpoints, cached prompts, Vietnamese voice, SOFA and audio recordings
+are retained. CPU mode disables CUDA streams, serializes model inference with a FIFO gate,
+limits torch threads and caps sizes/rates based on physical RAM and Windows commit
+headroom. Presets: ultralite, lite, balanced, performance. Override with
+--device cpu --cpu-profile ultralite. These are unverified heuristics, not RAM
+guarantees. All three models stay resident; serial execution reduces overlapping
+working allocations, not model weights. Low commit headroom is reported and severe
+OOM fails closed. CPU auto camera starts with DirectShow 640x480 YUY2 and tries
+other resolutions when needed. Explicit camera arguments win. Strict benchmark
+configuration, hazard logic and freshness limits remain unchanged. Slow inference
+can cause stale or unavailable cues. CPU mode is NOT validated for navigation.
+Do not use this prototype as a substitute for a cane or validated mobility aid.
+Direct bioacoustic.live invocations without --device keep the strict config
+contract for existing acceptance runs. No automatic switch after a model starts
+is attempted, and AMD/Intel GPU acceleration is not included.
+
+Run `.venv\Scripts\python.exe -m unittest discover -s tests -p test_hardware.py`
+to check the device selection logic without a real GPU. Real Windows model,
+camera, audio and latency tests are still required.
 
 Use START_WINDOWS.cmd --list-audio-devices to inspect output devices and
 START_WINDOWS.cmd --audio-device INDEX to select stereo headphones. The default

@@ -35,6 +35,11 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     # input_width, input_height). Never evaluate the unused backend's arguments.
     from .config import validate_backend_contract
     validate_backend_contract(cfg)
+    gate=None
+    if cfg.get('inference',{}).get('serial_inference'):
+        from .hardware import InferenceGate, prepare_cpu
+        prepare_cpu(cfg)
+        gate=InferenceGate()
     cam=CameraCapture(cfg["camera"])
     dc=cfg["detector"]
     need_cuda=bool(cfg.get('inference',{}).get('require_cuda',False))
@@ -119,8 +124,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     assessment_observed_at=None
     tracker=IoUTracker(**cfg["tracker"])
     scene_mgr=SceneManager(**cfg["scene"])
-    det_worker=DetectorWorker(cam,detector)
-    dep_worker=DepthWorker(cam,depth,cfg["depth"].get("update_hz",5)) if depth else None
+    det_worker=DetectorWorker(cam,detector,gate=gate,update_hz=dc.get('update_hz') if gate else None)
+    dep_worker=DepthWorker(cam,depth,cfg["depth"].get("update_hz",5),gate=gate) if depth else None
     scene_meter=StageMeter()
     preview_meter=StageMeter()
     surface_cfg=cfg.get('surfaces',{})
@@ -140,7 +145,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             imgsz=surface_cfg.get('imgsz',640),apply_prompts=False,
             prompt_embeddings=surface_cfg.get('prompt_embeddings'),
             single_frame_cuda=surface_cfg.get('single_frame_cuda',False))
-        surface_worker=SurfaceWorker(cam,surface_model,surface_cfg.get('update_hz',1.5))
+        surface_worker=SurfaceWorker(cam,surface_model,surface_cfg.get('update_hz',1.5),gate=gate)
         print('Surface model provider:',surface_model.provider,flush=True)
     last_hazard_key=None
     health_state=HealthState(stale_after_s=1.2,dark_after_s=2.0)
@@ -285,7 +290,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             enough_camera_frames = cam.meter.processed() >= 8
             observed_fps=frame_status.get("observed_capture_fps")
             slow_camera=(enough_camera_frames and observed_fps is not None and
-                         observed_fps<float(cfg["camera"].get("minimum_usable_fps",5)))
+                         observed_fps<float(frame_status.get("minimum_usable_fps",5)))
             if frame_status.get("frame_size_mismatch"):
                 dark=True  # wrong-size pixels cannot be trusted by downstream perception
             system_state,changed=health_state.update(now,cam.last_frame_received_at,
@@ -458,15 +463,18 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     hz=hz if hz is not None else 0.0
                     cv2.putText(image,f"CAMERA {hz:.1f}/{cfg['camera']['target_fps']} FPS | DETECTOR {det_worker.meter.recent_hz():.1f} FPS",
                                 (8,44),cv2.FONT_HERSHEY_SIMPLEX,0.54,(255,220,0),2)
+                    if cfg.get("inference", {}).get("runtime_device") == "cpu":
+                        cv2.putText(image,"CPU EXPERIMENTAL - NOT VALIDATED FOR NAVIGATION",
+                                    (8,64),cv2.FONT_HERSHEY_SIMPLEX,.46,(0,165,255),1)
                     if frame_status.get("frame_size_mismatch"):
-                        message="WRONG FRAME SIZE: REQUIRE 1280x720"
+                        message="WRONG FRAME SIZE: CHECK ACTIVE CAMERA MODE"
                     elif frame_status.get("frame_health") and frame_status["frame_health"].get("suspected_blank_or_dark"):
                         message="CAMERA RETURNS ALL-BLACK FRAMES: CHECK PRIVACY / DEVICE"
                     elif frame is None:
-                        message="WAITING FOR VALID 1280x720 FRAMES: CHECK DEVICE / USB"
+                        message="WAITING FOR VALID FRAMES: CHECK DEVICE / USB"
                     elif depth is not None and system_state=="DEPTH_STALE":
                         message="DEPTH STALE: DIRECTIONAL OBJECT CUES ONLY; DISTANCE UNKNOWN"
-                    elif enough_camera_frames and 0<hz<cfg["camera"].get("minimum_usable_fps",5):
+                    elif enough_camera_frames and 0<hz<frame_status.get("minimum_usable_fps",5):
                         message="LOW CAPTURE FPS: CHECK USB PORT / CAMERA MODE"
                     else:
                         message=None
@@ -521,6 +529,9 @@ def main():
     root=Path(__file__).resolve().parent.parent
     p=argparse.ArgumentParser()
     p.add_argument("--config",default=str(root/"configs"/("windows_spatial_audio_30fps.json" if platform.system()=="Windows" else "raspberry_pi_4.json")))
+    p.add_argument("--device", choices=("auto", "cpu", "cuda"),
+                   help="Override inference device; auto probes CUDA, then uses experimental CPU mode")
+    p.add_argument("--cpu-profile", choices=("auto","ultralite","lite","balanced","performance"), default="auto")
     p.add_argument("--headless",action="store_true")
     p.add_argument("--camera-device",type=int,help="Override camera ID from config")
     p.add_argument("--camera-backend",choices=["auto","dshow","msmf","v4l2"],help="Override camera backend")
@@ -583,8 +594,21 @@ def main():
         from .singleton import SingleInstance,AlreadyRunning
         try:
             with SingleInstance():
+                if args.device is not None:
+                    from .hardware import configure_device
+                    cfg, reason = configure_device(cfg, args.device, cpu_profile=args.cpu_profile)
+                    selected = cfg["inference"]["runtime_device"]
+                    print("AI_DEVICE", selected.upper(), reason, flush=True)
+                    if selected == "cpu":
+                        print("CPU EXPERIMENTAL: slower perception; not validated for navigation.", flush=True)
                 execute(cfg,args.headless,args.no_audio,args.seconds)
         except AlreadyRunning as exc:
             p.error(str(exc))
+        except RuntimeError as exc:
+            if any(s in str(exc).lower() for s in ("not enough memory","out of memory","cpu_memory_low","defaultcpuallocator")):
+                from .hardware import memory_status
+                print("MEMORY_FAILURE", memory_status(), flush=True)
+                print("Try --device cpu --cpu-profile ultralite; close apps and enable system-managed paging. All three models remain required.", flush=True)
+            raise
 
 if __name__=="__main__":main()

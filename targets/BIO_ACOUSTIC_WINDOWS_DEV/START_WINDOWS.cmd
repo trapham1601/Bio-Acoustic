@@ -4,6 +4,9 @@ title BIO-ACOUSTIC 2.0 Windows
 pushd "%~dp0"
 if errorlevel 1 exit /b 2
 
+if /i "%~1"=="--device" if /i "%~2"=="cpu" set "BIO_ACOUSTIC_INSTALL_DEVICE=cpu"
+if /i "%~1"=="--device" if /i "%~2"=="cuda" set "BIO_ACOUSTIC_INSTALL_DEVICE=cuda"
+set "PYTHONFAULTHANDLER=1"
 call :runtime_ready
 if not errorlevel 1 goto launch
 
@@ -16,8 +19,8 @@ set "bio_status=%errorlevel%"
 if not "%bio_status%"=="0" goto setup_failed
 
 :launch
-echo Opening BIO-ACOUSTIC Windows...
-".venv\Scripts\python.exe" -B -m bioacoustic.live --config configs/windows_p10_balanced.json %*
+echo Opening BIO-ACOUSTIC Windows Universal - adaptive CPU/CUDA...
+".venv\Scripts\python.exe" -B -m bioacoustic.live --config configs/windows_p10_balanced.json --device auto %*
 set "bio_status=%errorlevel%"
 if "%bio_status%"=="0" goto done
 echo BIO-ACOUSTIC stopped with exit code %bio_status%.
