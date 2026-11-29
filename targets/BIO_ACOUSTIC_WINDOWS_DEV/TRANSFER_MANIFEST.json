@@ -5,8 +5,8 @@
   "storage_bytes_before_manifest": 199947690,
   "files": {
     "README_DEV.md": {
-      "bytes": 2950,
-      "sha256": "12b2d0f9bd6a17715b738c26fee9a73dd694614d130306eb365d784c3b69b7ac"
+      "bytes": 2904,
+      "sha256": "4219aba7f1c8035edd221cbabfb6b4f4dd75a54d7357d3a2a644e5ce6d78a0e4"
     },
     "SETUP_WINDOWS.cmd": {
       "bytes": 941,
@@ -953,8 +953,8 @@
       "sha256": "af9e0db8823aebf8845ccfefac48578d926d66d8005fb2abe51250b7746bdacf"
     },
     "bioacoustic/audio.py": {
-      "bytes": 36356,
-      "sha256": "b6d01d81b01778db1ac275c4d40fd1788f5b1acc3fa6f754a5ab8c6e72cec611"
+      "bytes": 35588,
+      "sha256": "b2a7bd2a704581971b3c70ecc7445cbe2d1dc50d0769f0509884a14364b4f8de"
     },
     "bioacoustic/audio_demo.py": {
       "bytes": 4415,
@@ -1041,8 +1041,8 @@
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9971,
-      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
+      "bytes": 9770,
+      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
     },
     "bioacoustic/runtime.py": {
       "bytes": 21023,
@@ -1077,8 +1077,8 @@
       "sha256": "d566e141e1f9eb5ac8366582c51d4a896d0bdf1c2d1c830803652a4f5dcd1ef8"
     },
     "configs/windows_p10_balanced.json": {
-      "bytes": 2428,
-      "sha256": "4064fad827a751dc2254b8642550c4531f714132ff9db1b8c217d44d9ce7e144"
+      "bytes": 2328,
+      "sha256": "4a18caf492504a80c73db2ca3e44aeb93f042f3d53f6f05c78058f10eda9915f"
     },
     "models/p10_balanced_manifest.json": {
       "bytes": 916,

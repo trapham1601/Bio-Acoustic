@@ -1078,8 +1078,8 @@
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9971,
-      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
+      "bytes": 9770,
+      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
     },
     "bioacoustic/report_paths.py": {
       "bytes": 483,
