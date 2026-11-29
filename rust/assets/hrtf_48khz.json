@@ -1,0 +1,9 @@
+{
+  "source": "assets/hrtf.sofa",
+  "source_sha256": "4a2da746a91298a80f544ddc542911915d06d2e97500c583878e88bc201ad3bf",
+  "derived_sha256": "10000c985a924fa4751e729c841446495e55f2268d353468c13413c34c5ce609",
+  "sample_rate": 48000,
+  "positions": 1550,
+  "taps_per_ear": 256,
+  "format": "BIOHRTF1, 3 little-endian u32 [sample_rate, position_count, taps]; then float32 [az, el, left..., right...] per position"
+}

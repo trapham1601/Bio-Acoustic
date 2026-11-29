@@ -1,0 +1,320 @@
+use anyhow::{Context, Result, bail, ensure};
+use serde::Deserialize;
+use serde_json::Value;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
+
+fn default_backend() -> String {
+    "auto".into()
+}
+fn yolo_backend() -> String {
+    "yolov8_onnx".into()
+}
+fn depth_backend() -> String {
+    "onnx_v2".into()
+}
+fn depth_family() -> String {
+    "depth_anything_v2_small".into()
+}
+fn fps_default() -> u32 {
+    30
+}
+fn retry_default() -> f64 {
+    4.0
+}
+fn depth_hz() -> f64 {
+    2.0
+}
+fn depth_size() -> u32 {
+    518
+}
+fn default_true() -> bool {
+    true
+}
+fn class_margin() -> f32 {
+    0.45
+}
+fn depth_max_gap() -> u64 {
+    1200
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct CameraConfig {
+    #[serde(default = "default_backend")]
+    pub backend: String,
+    #[serde(default)]
+    pub device: u32,
+    pub width: u32,
+    pub height: u32,
+    #[serde(default = "fps_default")]
+    pub target_fps: u32,
+    #[serde(default)]
+    pub fourcc: String,
+    #[serde(default)]
+    pub strict_frame_size: bool,
+    #[serde(default)]
+    pub auto_recover: bool,
+    #[serde(default)]
+    pub fallback_devices: Vec<u32>,
+    #[serde(default = "retry_default")]
+    pub recovery_retry_s: f64,
+    #[serde(default)]
+    pub minimum_usable_fps: f64,
+}
+
+#[derive(Deserialize, Debug, Clone, Default)]
+pub struct InferenceConfig {
+    #[serde(default)]
+    pub provider_preference: Vec<String>,
+    #[serde(default)]
+    pub require_cuda: bool,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct DetectorConfig {
+    #[serde(default = "yolo_backend")]
+    pub backend: String,
+    pub model: PathBuf,
+    pub confidence: f32,
+    #[serde(default = "class_margin")]
+    pub iou: f32,
+    #[serde(default)]
+    pub input_width: u32,
+    #[serde(default)]
+    pub input_height: u32,
+    pub cpu_threads: Option<usize>,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct DepthConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default = "depth_backend")]
+    pub backend: String,
+    #[serde(default)]
+    pub model: PathBuf,
+    #[serde(default = "depth_family")]
+    pub model_family: String,
+    #[serde(default = "depth_size")]
+    pub input_width: u32,
+    #[serde(default = "depth_size")]
+    pub input_height: u32,
+    #[serde(default = "depth_hz")]
+    pub update_hz: f64,
+    #[serde(default = "default_true")]
+    pub near_is_large: bool,
+    #[serde(default = "depth_max_gap")]
+    pub max_frame_gap_ms: u64,
+    pub cpu_threads: Option<usize>,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct HrtfConfig {
+    pub file: PathBuf,
+}
+
+fn speech_cooldown_s() -> f64 {
+    25.0
+}
+fn speech_repeat_s() -> f64 {
+    90.0
+}
+fn speech_stable_s() -> f64 {
+    1.5
+}
+
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SpeechMode {
+    #[default]
+    AlertsOnly,
+    ObjectsAndAlerts,
+    Descriptions,
+}
+
+fn speech_output_gain() -> f32 { 0.28 }
+
+#[derive(Deserialize, Debug)]
+pub struct AudioConfig {
+    pub channels: u32,
+    pub sample_rate: u32,
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub speech_enabled: bool,
+    #[serde(default = "speech_output_gain")]
+    pub volume: f32,
+    #[serde(default)]
+    pub speech_mode: SpeechMode,
+    #[serde(default = "speech_cooldown_s")]
+    pub speech_cooldown_s: f64,
+    #[serde(default = "speech_repeat_s")]
+    pub speech_repeat_s: f64,
+    #[serde(default = "speech_stable_s")]
+    pub speech_stable_s: f64,
+    pub real_sounds_dir: Option<PathBuf>,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct TrackerConfig {
+    pub max_age_frames: u64,
+    pub min_hits: u64,
+    pub iou_threshold: f32,
+    pub smooth: f32,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct SceneConfig {
+    pub horizontal_fov_deg: f32,
+    pub vertical_fov_deg: f32,
+    pub depth_near: f32,
+    pub depth_mid: f32,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct Profile {
+    #[serde(default)]
+    pub platform: String,
+    #[serde(default)]
+    pub profile: String,
+    pub camera: CameraConfig,
+    #[serde(default)]
+    pub inference: InferenceConfig,
+    pub detector: DetectorConfig,
+    pub depth: DepthConfig,
+    pub tracker: TrackerConfig,
+    pub scene: SceneConfig,
+    pub audio: AudioConfig,
+    pub hrtf: HrtfConfig,
+    #[serde(default)]
+    pub surfaces: Value,
+}
+
+impl Profile {
+    pub fn load(path: &Path, project_root: &Path) -> Result<Self> {
+        let data = fs::read(path).with_context(|| format!("Open profile {}", path.display()))?;
+        let mut profile: Self = serde_json::from_slice(&data)
+            .with_context(|| format!("Parse profile {}", path.display()))?;
+        profile.detector.model = project_root.join(&profile.detector.model);
+        if !profile.depth.model.as_os_str().is_empty() {
+            profile.depth.model = project_root.join(&profile.depth.model);
+        }
+        profile.hrtf.file = project_root.join(&profile.hrtf.file);
+        if let Some(dir) = profile.audio.real_sounds_dir.as_mut() {
+            *dir = project_root.join(&dir);
+        }
+        profile.validate()?;
+        Ok(profile)
+    }
+
+    fn validate(&self) -> Result<()> {
+        let cam = &self.camera;
+        ensure!(
+            cam.width > 0 && cam.height > 0 && (1..=240).contains(&cam.target_fps),
+            "Invalid camera dimensions or capture frame rate"
+        );
+        ensure!(
+            cam.recovery_retry_s.is_finite() && (0.05..=60.0).contains(&cam.recovery_retry_s),
+            "Camera retry must be between 0.05 and 60 seconds"
+        );
+        ensure!(
+            cam.minimum_usable_fps.is_finite() && (0.0..=240.0).contains(&cam.minimum_usable_fps),
+            "Invalid minimum camera frame rate"
+        );
+        ensure!(
+            ["auto", "dshow", "msmf", "v4l2"].contains(&cam.backend.as_str()),
+            "Unsupported camera backend {}",
+            cam.backend
+        );
+        ensure!(
+            cam.fourcc.is_empty() || cam.fourcc.is_ascii() && cam.fourcc.len() == 4,
+            "Camera FOURCC must contain four ASCII characters"
+        );
+        let detector = &self.detector;
+        ensure!(
+            ["yolov8_onnx", "ultralytics"].contains(&detector.backend.as_str()),
+            "Unsupported detector backend {}",
+            detector.backend
+        );
+        ensure!(
+            detector.confidence > 0.0
+                && detector.confidence <= 1.0
+                && detector.iou > 0.0
+                && detector.iou <= 1.0,
+            "Invalid detector thresholds"
+        );
+        ensure!(
+            detector.cpu_threads != Some(0) && self.depth.cpu_threads != Some(0),
+            "CPU threads must be positive"
+        );
+        ensure!(
+            self.audio.channels == 2 && self.audio.sample_rate >= 8000,
+            "Expected stereo output and an audio sample rate of at least 8 kHz"
+        );
+        ensure!(
+            [
+                self.audio.speech_cooldown_s,
+                self.audio.speech_repeat_s,
+                self.audio.speech_stable_s,
+            ]
+            .into_iter()
+            .all(|seconds| seconds.is_finite() && seconds >= 0.0),
+            "Speech intervals must be finite and nonnegative"
+        );
+        ensure!(
+            self.tracker.min_hits > 0
+                && (0.0..=1.0).contains(&self.tracker.iou_threshold)
+                && (0.0..=1.0).contains(&self.tracker.smooth),
+            "Invalid tracker configuration"
+        );
+        ensure!(
+            (0.0..180.0).contains(&self.scene.horizontal_fov_deg)
+                && self.scene.horizontal_fov_deg > 0.0
+                && (0.0..180.0).contains(&self.scene.vertical_fov_deg)
+                && self.scene.vertical_fov_deg > 0.0
+                && (0.0..=1.0).contains(&self.scene.depth_mid)
+                && (self.scene.depth_mid..=1.0).contains(&self.scene.depth_near),
+            "Invalid scene calibration"
+        );
+        for path in [&detector.model, &self.hrtf.file] {
+            ensure!(path.is_file(), "Required asset missing: {}", path.display());
+        }
+        let depth = &self.depth;
+        if depth.enabled {
+            ensure!(
+                depth.update_hz.is_finite() && (0.01..=240.0).contains(&depth.update_hz),
+                "Invalid depth update rate"
+            );
+            ensure!(
+                depth.model.is_file() || depth.backend == "da3_metric" && depth.model.is_dir(),
+                "Required depth asset missing: {}",
+                depth.model.display()
+            );
+        }
+        Ok(())
+    }
+
+    pub fn ensure_vision_supported(&self) -> Result<()> {
+        if self.detector.backend != "yolov8_onnx" {
+            bail!(
+                "Native Rust inference currently supports YOLOv8 ONNX, requested {}",
+                self.detector.backend
+            );
+        }
+        if self.depth.enabled
+            && (self.depth.backend != "onnx_v2"
+                || self.depth.model_family != "depth_anything_v2_small")
+        {
+            bail!(
+                "Native Rust depth requires Depth Anything V2 Small ONNX, requested {}",
+                self.depth.backend
+            );
+        }
+        if self.surfaces.get("enabled").and_then(Value::as_bool) == Some(true) {
+            bail!("The requested semantic surface backend is not implemented in the Rust build");
+        }
+        Ok(())
+    }
+}

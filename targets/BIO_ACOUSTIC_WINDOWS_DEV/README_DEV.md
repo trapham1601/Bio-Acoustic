@@ -38,6 +38,9 @@ with at least three seconds between object announcements.
 A class becomes eligible again after it has been absent for four seconds. Stale
 names expire, stable warnings take priority, and the post-speech pause is 1.35
 seconds. START_WINDOWS.cmd --speech-mode alerts_only limits speech to warnings.
+Accepted utterances are spoken serially to completion. A stable warning moves
+ahead of waiting object names but never interrupts the sentence already playing;
+the shared audio stream lowers object cues while speech is active.
 
 Run .venv\Scripts\python.exe tools\target_acceptance.py run --target windows
 --out reports\windows_soak for the declared engineering evidence. A detector

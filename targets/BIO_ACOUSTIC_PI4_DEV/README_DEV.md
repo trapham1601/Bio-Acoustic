@@ -64,6 +64,9 @@ presence is named once, with at least three seconds between object announcements
 absent for four seconds. Stale names expire, stable warnings take priority and
 the post-speech pause is 1.35 seconds. Run
 bash scripts/start_pi4.sh --speech-mode alerts_only to limit speech to warnings.
+Accepted utterances are spoken serially to completion. A stable warning moves
+ahead of waiting object names but never interrupts the sentence already playing;
+the shared audio stream lowers object cues while speech is active.
 
 Use BNO055 at I2C address 0x28 and VL53L1X at 0x29. The preflight identifies
 the sensors. After enabling I2C bus 1, install optional sensor drivers with
@@ -84,7 +87,6 @@ transfer tree with release gate BLOCKED.
 `bash rust/CAI_NUT_MO_RUST_PI4.sh` bằng tài khoản desktop. Nút chung
 **BIO-ACOUSTIC Pi 4** vẫn cho chọn cả hai bản.
 Dùng `bash 01_MO_RUST_PI4.sh --check` để kiểm tra tệp và hồ sơ.
-Rust chạy với ONNX Runtime ARM64 và 122 câu tiếng Việt đã tạo sẵn. Bộ cài
+Rust ARM64 hiện được biên dịch release với V4L2 bật và mục tiêu CPU Cortex-A72 cho Pi 4. Rust chạy với ONNX Runtime ARM64 và 122 câu tiếng Việt đã tạo sẵn. Bộ cài
 kèm Piper native ARM64 để tổng hợp các câu ngoài bộ nhớ. Câu quá hạn bị bỏ qua.
 Phép đo trên Pi 4 thật, tích hợp cảm biến và 720p30 vẫn chờ nghiệm thu.
-

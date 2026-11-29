@@ -7,7 +7,7 @@
     "linux_shell_lf": "PASS",
     "target_hardware": "NOT_TESTED",
     "native_dependencies": "Install with scripts/setup_pi4.sh on the Pi",
-    "rust_target_hardware": "NOT_TESTED",
+    "rust_target_hardware": "NOT_TESTED_PI4_OFFLINE",
     "unified_launcher_fixture": "PASS",
     "pi_python_audio_regression_amd64": "PASS_55",
     "piper_native_arm64_alsa_virtual": "PASS",
@@ -28,9 +28,18 @@
     "pi_audit_arm64_uncached_vietnamese_pcm": "PASS",
     "pi_audit_arm64_emulation_preflight": "QEMU_BLOCKED_AS_EXPECTED",
     "pi_audit_arm64_replay_recovery": "PASS_104_SECONDS",
-    "pi_audit_arm64_final_runtime_replay": "PASS_45_SECONDS"
+    "pi_audit_arm64_final_runtime_replay": "PASS_45_SECONDS",
+    "rust_arm64_full_feature_release_build": "PASS_CROSS_BUILD_V4L2_CORTEX_A72",
+    "rust_arm64_elf_architecture": "PASS_ELF64_AARCH64_DYNAMIC_GLIBC",
+    "rust_windows_host_unit_tests": "PASS_25_OF_25",
+    "windows_python_tts_queue_contract_simulation": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
+    "pi_python_tts_queue_contract_simulation_on_windows_host": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
+    "configured_speech_pause": "PASS_1.35S_IN_BOTH_PROFILES",
+    "rust_pi4_runtime_hardware": "NOT_TESTED_PI4_OFFLINE",
+    "rust_pi4_audio_camera_hardware": "NOT_TESTED_PI4_OFFLINE",
+    "rust_pi4_emulated_executable_runtime": "NOT_TESTED"
   },
-  "storage_bytes_before_manifest": 275046717,
+  "storage_bytes_before_manifest": 275105317,
   "storage_limit_bytes": 120000000000,
   "files": {
     "00_MO_BIO_ACOUSTIC_PI4.desktop": {
@@ -46,8 +55,8 @@
       "sha256": "147f78b3739d0189d0daa8044783d967d94dd8770e084dbc869a3df33fb708ed"
     },
     "README_DEV.md": {
-      "bytes": 5650,
-      "sha256": "cbd4a3a0985c084eaa06a50f81d8d992591d2179f57625cba4aa0ef9da54a9ad"
+      "bytes": 5981,
+      "sha256": "04a06d11e761dce49fbc95a2d639adfa7c3f3d987fede85105381dcde4acc04f"
     },
     "assets/hrtf.sofa": {
       "bytes": 2949808,
@@ -986,8 +995,8 @@
       "sha256": "af9e0db8823aebf8845ccfefac48578d926d66d8005fb2abe51250b7746bdacf"
     },
     "bioacoustic/audio.py": {
-      "bytes": 38668,
-      "sha256": "1f1baac15ec2bd89defce0136a813d6ccb906da1b8ebc3410eba088cdd0d8117"
+      "bytes": 39484,
+      "sha256": "9961e6c5d9ea5b0acdd9d5cc8916036b299e07131b0bb104535edf89d8517092"
     },
     "bioacoustic/audio_demo.py": {
       "bytes": 4415,
@@ -1078,8 +1087,8 @@
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9770,
-      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
+      "bytes": 9971,
+      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
     },
     "bioacoustic/report_paths.py": {
       "bytes": 483,
@@ -1154,8 +1163,8 @@
       "sha256": "b98b72007533118feae30b6f31371fbbda6fbb67208907d09bd73c4f94800e4a"
     },
     "rust/bin/bioacoustic-rust-pi4-aarch64": {
-      "bytes": 5748144,
-      "sha256": "9427484cba9948b58ee21c15c685edf6f42e75710d488cb227295ace111d0575"
+      "bytes": 5803400,
+      "sha256": "1045681102a80400c36e9ecdc2c1458337de4e9bea04ae1dad261a3368735b87"
     },
     "rust/bin/piper-aarch64/ESPEAK_NG_COPYING.txt": {
       "bytes": 35147,

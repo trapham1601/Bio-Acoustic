@@ -439,8 +439,21 @@ def find_output_device(preferred_name, sample_rate):
     return None
 
 
+@dataclass
+class _SpeechPlayback:
+    samples: np.ndarray
+    play_before: float
+    stop_flag: threading.Event
+    started_at: float | None = None
+    last_progress_at: float | None = None
+    delivered_frames: int = 0
+    cancelled: bool = False
+
+
 class AudioOutput:
-    """Hardware audio adapter; callback ONLY dequeues ready samples or outputs silence."""
+    """Render object cues and finish queued speech through one audio stream."""
+
+    SPEECH_STALL_SECONDS = 2.0
     def __init__(self,mixer,queue_depth=None,device=None):
         self.mixer=mixer
         if queue_depth is None:
@@ -458,32 +471,80 @@ class AudioOutput:
         self.peak_callback_sample=0.0
         self.last_prepare_error=None
         self.last_nonzero_callback_at=None
+        self.last_callback_at=None
+        self.speech_callbacks=0
+        self._speech=None
 
     def diagnostics(self):
         return {"callbacks":self.callbacks,"nonzero_callbacks":self.audible_callbacks,
                 "peak_callback_sample":round(self.peak_callback_sample,6),
                 "underruns":self.underruns,"device_status_events":self.device_status_events,
                 "worker_error":self.last_prepare_error,
+                "speech_callbacks":self.speech_callbacks,
                 "seconds_since_nonzero_callback":round(time.monotonic()-self.last_nonzero_callback_at,2)
                     if self.last_nonzero_callback_at is not None else None,
                 "stream_active":bool(self.stream is not None and self.stream.active)}
 
     def _callback(self,outdata,frames,time_info,status):
+        now=time.monotonic()
+        self.last_callback_at=now
         self.callbacks+=1
         if status: self.device_status_events+=1
         try:
             block=self.blocks.get_nowait()
-            if len(block)!=frames:
-                outdata.fill(0);self.underruns+=1
-            else:
-                outdata[:]=block
-                peak=float(np.max(np.abs(block)))
-                self.peak_callback_sample=max(self.peak_callback_sample,peak)
-                if peak>1e-6:
-                    self.audible_callbacks+=1
-                    self.last_nonzero_callback_at=time.monotonic()
         except queue.Empty:
-            outdata.fill(0);self.underruns+=1
+            block=None
+        if block is None or len(block)!=frames:
+            outdata.fill(0)
+            self.underruns+=1
+        else:
+            outdata[:]=block
+
+        playback=self._speech
+        if (playback is not None and not playback.cancelled and not playback.stop_flag.is_set()
+                and (playback.started_at is not None or now<playback.play_before)):
+            offset=playback.delivered_frames
+            count=min(frames,len(playback.samples)-offset)
+            if count>0:
+                speech=outdata[:count]
+                speech*=0.12
+                speech+=playback.samples[offset:offset+count]
+                np.clip(speech,-0.8,0.8,out=speech)
+                if playback.started_at is None:
+                    playback.started_at=now
+                playback.last_progress_at=now
+                playback.delivered_frames+=count
+                self.speech_callbacks+=1
+
+        peak=float(np.max(np.abs(outdata)))
+        self.peak_callback_sample=max(self.peak_callback_sample,peak)
+        if peak>1e-6:
+            self.audible_callbacks+=1
+            self.last_nonzero_callback_at=now
+
+    def play_speech(self,samples,play_before,stop_flag):
+        """Deliver every speech frame on the shared stream before returning."""
+        if stop_flag.is_set() or time.monotonic()>=play_before:
+            return None
+        if not self.running or self._speech is not None:
+            raise RuntimeError("Shared audio output is not ready for speech")
+        playback=_SpeechPlayback(samples,play_before,stop_flag)
+        self._speech=playback
+        try:
+            while self.running and not stop_flag.is_set():
+                if playback.delivered_frames==len(samples):
+                    return playback.started_at
+                now=time.monotonic()
+                if playback.started_at is None:
+                    if now>=play_before:
+                        return None
+                elif now-(playback.last_progress_at or playback.started_at)>self.SPEECH_STALL_SECONDS:
+                    raise RuntimeError("Shared audio stream stopped accepting speech samples")
+                stop_flag.wait(0.01)
+            return None
+        finally:
+            playback.cancelled=True
+            self._speech=None
 
     def _prepare(self):
         try:
@@ -555,14 +616,14 @@ class _IdentityText(_QueuedText):
 class TTSWorker:
     """Serialized speech with bounded recent requests and a pause after speech."""
 
-    def __init__(self, enabled=False, max_pending=2, min_interval_s=2.5):
+    def __init__(self, enabled=False, max_pending=8, min_interval_s=2.5):
         self.enabled=enabled
-        self.requests=queue.Queue(maxsize=max_pending)
+        self.requests=queue.Queue(maxsize=max(1, int(max_pending)))
         self.stop_flag=threading.Event()
         self.thread=None
         self.min_interval=float(min_interval_s)
         self.min_silence_s=8.0
-        self.max_request_age_s=6.0
+        self.synthesis_timeout_s=12.0
         self.last_spoken=float("-inf")
         self.last_by_id={}
         self.initialized=threading.Event()
@@ -570,10 +631,12 @@ class TTSWorker:
         self.voice_name=None
         self.spoken_count=0
         self.expired_count=0
+        self.dropped_count=0
         self.speech_error=None
         self.device=None
         self.sample_rate=48000
         self.volume=0.35
+        self.playback=None
         self._request_lock=threading.Lock()
         self._speaking=False
         self.identity_spoken_count=0
@@ -585,6 +648,8 @@ class TTSWorker:
                 "selected_voice":self.voice_name,"spoken_count":self.spoken_count,
                 "last_error":self.speech_error,"queued":self.requests.qsize(),
                 "expired_requests":self.expired_count,
+                "dropped_requests":self.dropped_count,"speaking":self._speaking,
+                "queue_capacity":self.requests.maxsize,
                 "identity_spoken_count":self.identity_spoken_count,
                 "last_identity_submit_to_output_ms":self.identity_start_ms,
                 "minimum_silence_s":self.min_silence_s}
@@ -594,14 +659,18 @@ class TTSWorker:
             self.thread=threading.Thread(target=self._run,name="tts-serialized",daemon=True)
             self.thread.start()
 
-    def _enqueue(self, track_id, text, urgent):
+    def _enqueue(self, track_id, text, urgent, identity=False):
         if not self.enabled:
-            return
+            return False
+        text = str(text).strip()
+        if not text:
+            return False
         now = time.monotonic()
         with self._request_lock:
             if now-self.last_by_id.get(track_id, float("-inf")) < self.min_interval:
-                return
+                return False
             pending = []
+            duplicate = False
             while True:
                 try:
                     item = self.requests.get_nowait()
@@ -609,45 +678,57 @@ class TTSWorker:
                     break
                 if item is None:
                     continue
-                if now-getattr(item, "created_at", now) > self.max_request_age_s:
-                    self.expired_count += 1
+                same_track = getattr(item, "track_id", None) == track_id
+                same_text = str(item) == text
+                if same_text:
+                    duplicate = True
+                if same_track and urgent and isinstance(item, _UrgentText) and not same_text:
+                    self.dropped_count += 1
                     continue
-                if getattr(item, "track_id", None) == track_id or str(item) == str(text):
-                    continue
-                if not urgent or isinstance(item, _UrgentText):
-                    pending.append(item)
+                pending.append(item)
+            if duplicate:
+                for item in pending:
+                    self.requests.put_nowait(item)
+                return True
             if len(self.last_by_id) > 256:
                 self.last_by_id = {key: value for key, value in self.last_by_id.items()
                                    if now-value < 120}
+            if len(pending) >= self.requests.maxsize:
+                if urgent:
+                    replace_index = next((index for index in range(len(pending)-1, -1, -1)
+                                          if not isinstance(pending[index], _UrgentText)), None)
+                    if replace_index is None:
+                        self.dropped_count += 1
+                        for item in pending:
+                            self.requests.put_nowait(item)
+                        return False
+                    pending.pop(replace_index)
+                    self.dropped_count += 1
+                else:
+                    self.dropped_count += 1
+                    for item in pending:
+                        self.requests.put_nowait(item)
+                    return False
             self.last_by_id[track_id] = now
             if urgent:
-                current = _UrgentText(str(text), track_id, now)
+                current = _UrgentText(text, track_id, now)
                 pending.insert(0, current)
-            elif not any(isinstance(item, _UrgentText) for item in pending):
-                pending.append(_QueuedText(str(text), track_id, now))
-            pending = pending[:self.requests.maxsize] if urgent else pending[-self.requests.maxsize:]
+            elif identity:
+                pending.append(_IdentityText(text, track_id, now))
+            else:
+                pending.append(_QueuedText(text, track_id, now))
             for item in pending:
-                try:
-                    self.requests.put_nowait(item)
-                except queue.Full:
-                    break
+                self.requests.put_nowait(item)
+            return True
 
     def announce(self, track_id, text):
-        self._enqueue(track_id, text, urgent=False)
+        return self._enqueue(track_id, text, urgent=False)
 
     def announce_urgent(self, track_id, text):
-        self._enqueue(track_id, text, urgent=True)
+        return self._enqueue(track_id, text, urgent=True)
 
     def announce_identity(self, label, text):
-        if not self.enabled:
-            return False
-        with self._request_lock:
-            now = time.monotonic()
-            if (self._speaking or not self.requests.empty()
-                    or now - self.last_spoken < self.min_silence_s):
-                return False
-            self.requests.put_nowait(_IdentityText(text, label, now))
-            return True
+        return self._enqueue(label, text, urgent=False, identity=True)
 
     def cancel(self, track_id):
         with self._request_lock:
@@ -679,15 +760,11 @@ class TTSWorker:
                 else:
                     if item is None:
                         return None
-                    age_limit = self.max_request_age_s
-                    if isinstance(item, _IdentityText):
-                        age_limit = min(age_limit, 1.0)
-                    item.play_before = item.created_at + age_limit
-                    if time.monotonic() >= item.play_before:
-                        self.expired_count += 1
-                    else:
-                        self._speaking = True
-                        return item
+                    # Accepted requests stay in FIFO until spoken. Queue wait time
+                    # does not consume Piper's time to finish synthesis.
+                    item.play_before = time.monotonic() + self.synthesis_timeout_s
+                    self._speaking = True
+                    return item
             self.stop_flag.wait(.02)
         return None
 
@@ -695,8 +772,11 @@ class TTSWorker:
         try:
             import sys
             from . import piper_tts
-            if piper_tts.is_installed():
-                engine = piper_tts.PiperSpeech(self.device, self.sample_rate, self.volume, self.stop_flag)
+            if piper_tts.is_installed() or (
+                    self.playback is not None and piper_tts.has_phrase_cache()):
+                options = {"playback":self.playback} if self.playback is not None else {}
+                engine = piper_tts.PiperSpeech(
+                    self.device, self.sample_rate, self.volume, self.stop_flag, **options)
                 speak, stop = engine.speak, engine.close
                 self.voice_name = "Piper vi_VN-vais1000-medium"
             else:

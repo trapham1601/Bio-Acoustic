@@ -91,7 +91,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     output=None if no_audio else AudioOutput(mixer,device=audio_device)
     if output is None:
         print("Audio disabled:","--no-audio" if no_audio else "audio.enabled=false in config",flush=True)
-    tts=TTSWorker(enabled=cfg["audio"].get("speech_enabled",False))
+    tts=TTSWorker(enabled=output is not None and cfg["audio"].get("speech_enabled",False))
+    if tts.enabled:
+        tts.playback=output.play_speech
     tts.device=audio_device
     tts.sample_rate=cfg["audio"]["sample_rate"]
     tts.volume=cfg["audio"].get("volume",0.35)

@@ -1,0 +1,26 @@
+[package]
+name = "bioacoustic-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+
+[features]
+default = ["native-camera"]
+native-camera = ["dep:nokhwa"]
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+ctrlc = "3.5"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "load-dynamic", "cuda"] }
+ort-sys = { version = "=2.0.0-rc.10", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+nokhwa = { version = "=0.10.11", default-features = false, features = ["input-msmf", "output-threaded"], optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nokhwa = { version = "=0.10.11", default-features = false, features = ["input-v4l", "output-threaded"], optional = true }

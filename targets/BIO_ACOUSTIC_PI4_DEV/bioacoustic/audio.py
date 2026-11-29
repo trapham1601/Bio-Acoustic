@@ -5,7 +5,9 @@ or recreate the physical sounds the objects make. Output is NOT a navigation aid
 """
 from contextlib import suppress
 from dataclasses import dataclass
+import platform
 import queue
+import sys
 import threading
 import time
 import numpy as np
@@ -509,7 +511,7 @@ class AudioOutput:
             if count > 0:
                 # Ready speech can continue even if spatial rendering missed this block.
                 speech = outdata[:count]
-                speech *= 0.55
+                speech *= 0.12
                 speech += playback.samples[offset:offset + count]
                 np.clip(speech, -0.8, 0.8, out=speech)
                 if playback.started_at is None:
@@ -624,14 +626,14 @@ class _IdentityText(_QueuedText):
 class TTSWorker:
     """Serialized speech with bounded recent requests and a pause after speech."""
 
-    def __init__(self, enabled=False, max_pending=2, min_interval_s=2.5):
+    def __init__(self, enabled=False, max_pending=8, min_interval_s=2.5):
         self.enabled=enabled
-        self.requests=queue.Queue(maxsize=max_pending)
+        self.requests=queue.Queue(maxsize=max(1, int(max_pending)))
         self.stop_flag=threading.Event()
         self.thread=None
         self.min_interval=float(min_interval_s)
         self.min_silence_s=8.0
-        self.max_request_age_s=6.0
+        self.synthesis_timeout_s=150.0 if sys.platform == "linux" and platform.machine().lower() in ("aarch64", "arm64") else 12.0
         self.last_spoken=float("-inf")
         self.last_by_id={}
         self.initialized=threading.Event()
@@ -639,6 +641,7 @@ class TTSWorker:
         self.voice_name=None
         self.spoken_count=0
         self.expired_count=0
+        self.dropped_count=0
         self.speech_error=None
         self.device=None
         self.sample_rate=48000
@@ -655,6 +658,8 @@ class TTSWorker:
                 "selected_voice":self.voice_name,"spoken_count":self.spoken_count,
                 "last_error":self.speech_error,"queued":self.requests.qsize(),
                 "expired_requests":self.expired_count,
+                "dropped_requests":self.dropped_count,"speaking":self._speaking,
+                "queue_capacity":self.requests.maxsize,
                 "identity_spoken_count":self.identity_spoken_count,
                 "last_identity_submit_to_output_ms":self.identity_start_ms,
                 "minimum_silence_s":self.min_silence_s}
@@ -664,14 +669,18 @@ class TTSWorker:
             self.thread=threading.Thread(target=self._run,name="tts-serialized",daemon=True)
             self.thread.start()
 
-    def _enqueue(self, track_id, text, urgent):
+    def _enqueue(self, track_id, text, urgent, identity=False):
         if not self.enabled:
-            return
+            return False
+        text = str(text).strip()
+        if not text:
+            return False
         now = time.monotonic()
         with self._request_lock:
             if now-self.last_by_id.get(track_id, float("-inf")) < self.min_interval:
-                return
+                return False
             pending = []
+            duplicate = False
             while True:
                 try:
                     item = self.requests.get_nowait()
@@ -679,45 +688,57 @@ class TTSWorker:
                     break
                 if item is None:
                     continue
-                if now-getattr(item, "created_at", now) > self.max_request_age_s:
-                    self.expired_count += 1
+                same_track = getattr(item, "track_id", None) == track_id
+                same_text = str(item) == text
+                if same_text:
+                    duplicate = True
+                if same_track and urgent and isinstance(item, _UrgentText) and not same_text:
+                    self.dropped_count += 1
                     continue
-                if getattr(item, "track_id", None) == track_id or str(item) == str(text):
-                    continue
-                if not urgent or isinstance(item, _UrgentText):
-                    pending.append(item)
+                pending.append(item)
+            if duplicate:
+                for item in pending:
+                    self.requests.put_nowait(item)
+                return True
             if len(self.last_by_id) > 256:
                 self.last_by_id = {key: value for key, value in self.last_by_id.items()
                                    if now-value < 120}
+            if len(pending) >= self.requests.maxsize:
+                if urgent:
+                    replace_index = next((index for index in range(len(pending)-1, -1, -1)
+                                          if not isinstance(pending[index], _UrgentText)), None)
+                    if replace_index is None:
+                        self.dropped_count += 1
+                        for item in pending:
+                            self.requests.put_nowait(item)
+                        return False
+                    pending.pop(replace_index)
+                    self.dropped_count += 1
+                else:
+                    self.dropped_count += 1
+                    for item in pending:
+                        self.requests.put_nowait(item)
+                    return False
             self.last_by_id[track_id] = now
             if urgent:
-                current = _UrgentText(str(text), track_id, now)
+                current = _UrgentText(text, track_id, now)
                 pending.insert(0, current)
-            elif not any(isinstance(item, _UrgentText) for item in pending):
-                pending.append(_QueuedText(str(text), track_id, now))
-            pending = pending[:self.requests.maxsize] if urgent else pending[-self.requests.maxsize:]
+            elif identity:
+                pending.append(_IdentityText(text, track_id, now))
+            else:
+                pending.append(_QueuedText(text, track_id, now))
             for item in pending:
-                try:
-                    self.requests.put_nowait(item)
-                except queue.Full:
-                    break
+                self.requests.put_nowait(item)
+            return True
 
     def announce(self, track_id, text):
-        self._enqueue(track_id, text, urgent=False)
+        return self._enqueue(track_id, text, urgent=False)
 
     def announce_urgent(self, track_id, text):
-        self._enqueue(track_id, text, urgent=True)
+        return self._enqueue(track_id, text, urgent=True)
 
     def announce_identity(self, label, text):
-        if not self.enabled:
-            return False
-        with self._request_lock:
-            now = time.monotonic()
-            if (self._speaking or not self.requests.empty()
-                    or now - self.last_spoken < self.min_silence_s):
-                return False
-            self.requests.put_nowait(_IdentityText(text, label, now))
-            return True
+        return self._enqueue(label, text, urgent=False, identity=True)
 
     def cancel(self, track_id):
         with self._request_lock:
@@ -749,15 +770,11 @@ class TTSWorker:
                 else:
                     if item is None:
                         return None
-                    age_limit = self.max_request_age_s
-                    if isinstance(item, _IdentityText):
-                        age_limit = min(age_limit, 1.0)
-                    item.play_before = item.created_at + age_limit
-                    if time.monotonic() >= item.play_before:
-                        self.expired_count += 1
-                    else:
-                        self._speaking = True
-                        return item
+                    # Accepted requests stay in FIFO until spoken. Queue wait time
+                    # does not consume Piper's time to finish synthesis.
+                    item.play_before = time.monotonic() + self.synthesis_timeout_s
+                    self._speaking = True
+                    return item
             self.stop_flag.wait(.02)
         return None
 

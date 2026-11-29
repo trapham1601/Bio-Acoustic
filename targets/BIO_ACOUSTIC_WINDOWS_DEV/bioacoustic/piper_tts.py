@@ -39,18 +39,19 @@ def startup_timeout_s():
 class PiperSpeech:
     """Keep the ONNX voice loaded, and play speech on the configured audio device."""
 
-    def __init__(self, device, sample_rate, volume, stop_flag):
-        import sounddevice as sd
-
+    def __init__(self, device, sample_rate, volume, stop_flag, playback=None):
         self.device = device
+        self.playback = playback
         self.sample_rate = int(sample_rate)
         self.volume = min(0.35, max(0.0, float(volume)))
         self.stop_flag = stop_flag
         self.process = None
         self.reader = None
         self.last_output_at = None
-        sd.check_output_settings(device=device, channels=2, dtype="float32",
-                                 samplerate=self.sample_rate)
+        if playback is None:
+            import sounddevice as sd
+            sd.check_output_settings(device=device, channels=2, dtype="float32",
+                                     samplerate=self.sample_rate)
         self._start_process()
 
     def _start_process(self):
@@ -142,7 +143,8 @@ class PiperSpeech:
         try:
             self.process.stdin.write(request)
             self.process.stdin.flush()
-            response = self._response(150.0 if _is_linux_arm64() else 8.0)
+            response = self._response(min(150.0 if _is_linux_arm64() else 12.0,
+                                          max(0.0, play_before - time.monotonic())))
         except OSError:
             self.close()
             raise
@@ -153,7 +155,6 @@ class PiperSpeech:
     def speak(self, text):
         import numpy as np
         from scipy.signal import resample_poly
-        import sounddevice as sd
 
         play_before = getattr(text, "play_before", float("inf"))
         if time.monotonic() >= play_before or self.stop_flag.is_set():
@@ -175,6 +176,13 @@ class PiperSpeech:
         stereo = np.repeat(audio[:, None], repeats=2, axis=1)
         if time.monotonic() >= play_before or self.stop_flag.is_set():
             return False
+        if self.playback is not None:
+            output_at = self.playback(stereo, play_before, self.stop_flag)
+            if output_at is None:
+                return False
+            self.last_output_at = output_at
+            return True
+        import sounddevice as sd
         with sd.OutputStream(device=self.device, channels=2, samplerate=self.sample_rate,
                              dtype="float32") as stream:
             output_at = time.monotonic()
