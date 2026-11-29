@@ -52,4 +52,25 @@ Chạy `cargo test --manifest-path rust/Cargo.toml` để kiểm thử unit trê
 
 ## Pi 4 ARM64 đã dựng
 
+Generic Rust detector profiles using `yolov8_onnx` can load a custom detect
+model with an ordered JSON label array beside it as `<model-stem>.labels.json`.
+Export the raw YOLO head (not end-to-end NMS output) so its class dimension
+matches the sidecar. The P10 CUDA export profile remains pinned to its original
+model and prompt hashes. The shipped Pi ARM64 executable must be rebuilt from
+the updated Rust source before it can use this custom-label support.
+
 Bản đi kèm trong `targets/BIO_ACOUSTIC_PI4_DEV` được dựng release cho `aarch64-unknown-linux-gnu`, bật V4L2 và biên dịch mục tiêu CPU Cortex-A72. ELF đã được kiểm tra kiến trúc và linker động. Đây là xác minh biên dịch; khởi chạy, âm thanh ALSA, camera và thông lượng trên Pi thật vẫn chưa kiểm tra.
+
+## Hỗ trợ hành lang hai bên
+
+Mã nguồn Rust dùng YOLOE phân đoạn trên Windows để ghép giả thuyết tường hai
+bên từ các vùng ảnh. Trên Linux Pi, depth tương đối tìm mẫu hai bên gần hơn
+vùng giữa; BNO055 chỉ lọc khi cấu hình xác nhận gắn cứng cùng camera và cảm
+biến đã hiệu chuẩn. VL53L1X chỉ bổ sung cảnh báo phía trước khi còn dữ liệu mới
+và cấu hình vị trí lắp đã được xác nhận. Cả hai nền tảng chỉ nói lối có thể
+hẹp; không tính bề rộng hay xác nhận đường đi an toàn.
+
+Mã nguồn đã được cập nhật nhưng binary ARM64 đóng gói sẵn chưa được dựng lại
+trong thay đổi này. Cần dựng lại binary từ thư mục rust trước khi dùng tính
+năng hành lang trong ứng dụng Rust đã đóng gói. Chưa kiểm tra biên dịch hoặc
+chạy phần cứng cho các thay đổi này.

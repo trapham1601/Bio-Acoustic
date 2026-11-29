@@ -4,6 +4,7 @@ Supports conventional YOLOv8 output [1, 84, 8400] / [1, 8400, 84].
 """
 from math import isfinite
 from pathlib import Path
+import json
 import numpy as np
 from .geometry import bbox_iou
 from .tracking import Detection
@@ -31,6 +32,7 @@ class YoloDetector(CancellableOnnxModel):
         self.path = Path(model_path)
         if not self.path.is_file():
             raise FileNotFoundError(f"Detector ONNX model missing: {self.path}")
+        self.labels = self._load_labels(self.path)
         if require_cuda and hasattr(ort,"preload_dlls"):
             try: ort.preload_dlls()
             except Exception as exc:
@@ -66,6 +68,41 @@ class YoloDetector(CancellableOnnxModel):
         self.confidence=float(confidence)
         self.iou=float(iou)
 
+    @staticmethod
+    def _load_labels(model_path):
+        """Load class names exported beside a custom ONNX model.
+
+        Custom training writes ``<model-stem>.labels.json`` as an ordered
+        string array. The bundled Pi model keeps the original COCO class order.
+        """
+        sidecar = Path(model_path).with_suffix(".labels.json")
+        if not sidecar.is_file():
+            return tuple(COCO_LABELS)
+        try:
+            payload = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise ValueError(f"Cannot read detector label sidecar {sidecar}: {exc}") from exc
+        if isinstance(payload, dict):
+            payload = payload.get("names", payload)
+        if isinstance(payload, dict):
+            try:
+                keys = sorted(payload, key=lambda value: int(value))
+                if [int(key) for key in keys] != list(range(len(keys))):
+                    raise ValueError("detector label IDs must be contiguous from zero")
+                labels = [payload[key] for key in keys]
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Invalid detector label IDs in {sidecar}: {exc}") from exc
+        elif isinstance(payload, list):
+            labels = payload
+        else:
+            raise ValueError(f"Detector labels in {sidecar} must be an array or names map")
+        if not labels or any(not isinstance(label, str) or not label.strip() for label in labels):
+            raise ValueError(f"Detector labels in {sidecar} must be non-empty strings")
+        labels = tuple(label.strip() for label in labels)
+        if len(set(labels)) != len(labels):
+            raise ValueError(f"Detector labels in {sidecar} contain duplicates")
+        return labels
+
     def detect(self, image_bgr):
         import cv2
         height,width = image_bgr.shape[:2]
@@ -84,10 +121,14 @@ class YoloDetector(CancellableOnnxModel):
         if pred.ndim == 3: pred = pred[0]
         if pred.ndim != 2:
             raise ValueError(f"Unsupported YOLO output {pred.shape}")
-        if pred.shape[0] == 4 + len(COCO_LABELS) and pred.shape[1] != 4 + len(COCO_LABELS):
+        columns = 4 + len(self.labels)
+        if pred.shape[0] == columns and pred.shape[1] != columns:
             pred = pred.T
-        if pred.shape[1] != 4 + len(COCO_LABELS):
-            raise ValueError(f"Expected YOLOv8 COCO [N,84], got {pred.shape}; incompatible model export")
+        if pred.shape[1] != columns:
+            raise ValueError(
+                f"Expected raw YOLO output with {len(self.labels)} classes "
+                f"([N,{columns}] or [{columns},N]), got {pred.shape}; incompatible model export"
+            )
         accepted = np.max(pred[:, 4:], axis=1) >= self.confidence
         rows = pred[accepted]
         if not len(rows):
@@ -114,6 +155,6 @@ class YoloDetector(CancellableOnnxModel):
         output=[]
         for i in keep:
             raw_id,second=class_ids[i]
-            label, trusted=cautious_label(COCO_LABELS[raw_id],values[i],second)
+            label, trusted=cautious_label(self.labels[raw_id],values[i],second)
             output.append(Detection(tuple(boxes[i]),raw_id if trusted else -1,label,values[i]))
         return output

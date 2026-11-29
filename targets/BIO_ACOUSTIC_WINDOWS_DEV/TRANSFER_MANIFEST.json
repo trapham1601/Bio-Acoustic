@@ -2,19 +2,23 @@
   "kind": "WINDOWS_DEVELOPMENT_TRANSFER",
   "release_gate": "BLOCKED",
   "storage_limit_bytes": 120000000000,
-  "storage_bytes_before_manifest": 199951205,
+  "storage_bytes_before_manifest": 214989288,
   "files": {
     "README_DEV.md": {
-      "bytes": 3130,
-      "sha256": "96511a7f77691da2b1ef674a929e76a99996b21253f5d462520cd467902c17e3"
+      "bytes": 5527,
+      "sha256": "4f483f5c94cc59f7aca4acd098251cdb6e9a922197f6ed22ef6e7319e164de33"
     },
     "SETUP_WINDOWS.cmd": {
-      "bytes": 920,
-      "sha256": "9954bbe7300a96628128e0fe2c5941ff99ca2ece522efae9e6adceb93af75d1a"
+      "bytes": 1015,
+      "sha256": "83677ebf1174225ce01c6b1d0481df504644d2aef3b7b6072d2720623bbe21ba"
     },
     "START_WINDOWS.cmd": {
-      "bytes": 1439,
-      "sha256": "21008480c8bf1b852461c7852f3fec4182b9722ee46a1d1e8247f411b8fa4c7f"
+      "bytes": 1480,
+      "sha256": "61474a2274d1127b1fcbdcc3ed09ffe413a418076238e19f04c92fb337f9612a"
+    },
+    "START_WINDOWS_CHOOSE_CAMERA.cmd": {
+      "bytes": 178,
+      "sha256": "7c844b97858ca47a082477a47e9d0ad0c5045943a746a08e71b639132cfcfb1b"
     },
     "assets/hrtf.sofa": {
       "bytes": 2949808,
@@ -509,28 +513,28 @@
       "sha256": "25a31d7a240c768f4c0a3e0cf4a4245dbe52538107ec1fad7051f8f40ddc9a0a"
     },
     "assets/piper_phrase_cache/manifest.json": {
-      "bytes": 27158,
-      "sha256": "d798982dc96531be3c72bfaf3b48865709ea3a9c6e70276265424246dd98a80d"
+      "bytes": 27775,
+      "sha256": "bb94f84cd87257d3a8d6e350860a5f89f60037c575a49b34c43f864aab8e274b"
     },
     "assets/real_sounds/CATALOG_CREDITS.md": {
       "bytes": 27441,
       "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
     },
     "assets/real_sounds/LICENSES_AND_SOURCES.md": {
-      "bytes": 1422,
-      "sha256": "dab9a123849aac930cc9ebf91c33c02f8f7f6b4d26384f7834019e4d785a9669"
+      "bytes": 1431,
+      "sha256": "22b738da202a1d8df437085cee7626dbd2b7a43f902bf3d344763557be199b76"
     },
     "assets/real_sounds/OBJECT_SOUND_PROVENANCE.json": {
-      "bytes": 6412,
-      "sha256": "fc2d67a4a981eca329465577e511833a81f2801721ad6b878d05f8086efe5b17"
+      "bytes": 6542,
+      "sha256": "f215ce3798b8a43ead62b6d23176463b3774ad4e29cab9cb77ff822ced0be449"
     },
     "assets/real_sounds/SOUND_INSTALL_REPORT.json": {
-      "bytes": 267,
-      "sha256": "1dadefd28f7bd4b49e43a8059713be0b9a81da22bda18112789bb796637dde89"
+      "bytes": 275,
+      "sha256": "ed64353bc102314bab9f667780f76e0a9bbce6f30aee5e8f6a9f767968dcca8b"
     },
     "assets/real_sounds/SOUND_PROVENANCE.json": {
-      "bytes": 2352,
-      "sha256": "ec4c3a2ceea03a3de1c2aafc4411431235c62ce6640fd6e7e5d888b423641785"
+      "bytes": 2423,
+      "sha256": "e3f3152663e9d94c97cb69377cfb01e3ae16930ff6d72554ce17bae7a54330f1"
     },
     "assets/real_sounds/bicycle_bell.wav": {
       "bytes": 129160,
@@ -953,24 +957,24 @@
       "sha256": "af9e0db8823aebf8845ccfefac48578d926d66d8005fb2abe51250b7746bdacf"
     },
     "bioacoustic/audio.py": {
-      "bytes": 38830,
-      "sha256": "2d3ebf15b5d0f3f9726e2a30fd5c5c6838a74b250f65e2c5692cf4212705d609"
+      "bytes": 39678,
+      "sha256": "dbc1111fdfdafe3e786931814f7400f9487e1330a4f84d2cc9b0e1a89e1d7810"
     },
     "bioacoustic/audio_demo.py": {
       "bytes": 4415,
       "sha256": "02beadb6458299bc13b108c024885efe23d7c8b1c5b76eb2c5f40b60cd6252ba"
     },
     "bioacoustic/camera_utils.py": {
-      "bytes": 6217,
-      "sha256": "b3643d8147d80445a56e0ba412c5acc5a6d3e1143cd9c508df7b693692864ca4"
+      "bytes": 9077,
+      "sha256": "c0cabf8583431ee6e7757306ec38dc8a5849fe1ad9892fc7d43e1277588c7ee7"
     },
     "bioacoustic/classification_quality.py": {
       "bytes": 874,
       "sha256": "faff4901bad1e3888951ff7b3e423d3849960991b4cc08391b426a0636c1526a"
     },
     "bioacoustic/config.py": {
-      "bytes": 3971,
-      "sha256": "d89d5266e9513e326b4a8a4a3fbfced81e9151549ab17bd0d26e840367b0387e"
+      "bytes": 5175,
+      "sha256": "1e912dbddd2a0cd763533defb69b6d77a45ce358902df09c1ef8635abdf8f51e"
     },
     "bioacoustic/cross_model_review.py": {
       "bytes": 1381,
@@ -997,52 +1001,52 @@
       "sha256": "de171aaa0f884e022ffc471af7fb74b2bc25dc2667d5ea7a0ec658d956bcd5a0"
     },
     "bioacoustic/hazard_reliability.py": {
-      "bytes": 5158,
-      "sha256": "4425ec740175b6200b2f4bb696d144f01225a6e60eac1b46fb394b745296a8a2"
+      "bytes": 5480,
+      "sha256": "10428f625a8bbb74e704fc2e993d67a4616f85c2bc6e421031d7a44ae160a74d"
     },
     "bioacoustic/hrtf.py": {
       "bytes": 3841,
       "sha256": "3f7120c1afe1c240d575a09ed7e6baa784c8c995201cb1d72de39028b23d1f8a"
     },
     "bioacoustic/live.py": {
-      "bytes": 35742,
-      "sha256": "40131e1bb94f5e891375ede548a722b6f83f93a66456e0d45aec730c0869ea55"
+      "bytes": 45193,
+      "sha256": "627aef10c3a65d12574de334f56cfb4c835c6250a2c82032485b4b5e04113ff8"
     },
     "bioacoustic/measurements.py": {
       "bytes": 6245,
       "sha256": "6361c109aecae31d57704f1ecd9a08e957f573d097bada34bf682b7b2407ee9d"
     },
     "bioacoustic/modern_models.py": {
-      "bytes": 9502,
-      "sha256": "bf72d78433184a0521ee22259498e425cfbdfa416292de361668cedfcd0050de"
+      "bytes": 9708,
+      "sha256": "526f95e664c1fbe58089a194d2cea0faea88f4805e02290d4c3832aad03b4f0f"
     },
     "bioacoustic/modern_surfaces.py": {
-      "bytes": 6699,
-      "sha256": "369ac6b33842403d2b5fd73c52db1c054a4f8061dcf1840ab392fe9897518bf1"
+      "bytes": 10199,
+      "sha256": "22eb9f0886cc5842036e99392921434fa528288e4e9d111c5a9a7a0e1e1860e3"
     },
     "bioacoustic/narration.py": {
-      "bytes": 9910,
-      "sha256": "ebea2c1729574ea597dd84579e32260bbb7e0ecf16a43ef0c8d862638d22f2f3"
+      "bytes": 11421,
+      "sha256": "4900b9b66ee7b2cc95419637876fbd30f65027efb4649280b3446a91a6b7bcf8"
     },
     "bioacoustic/onnx_cpu.py": {
       "bytes": 1078,
       "sha256": "1a6dc2acf7ea74df10d71f9eeb8271d531cf5d2b467bad28cbaddca8146e88f1"
     },
     "bioacoustic/path_obstruction.py": {
-      "bytes": 4185,
-      "sha256": "171164e40e98feb0197dc92f50f9a0253535b7d1110c549c47949247beae762e"
+      "bytes": 4278,
+      "sha256": "c9029d8c995c1dfab7ae46099434aef1f093fa907a451bdf72f34d465265050b"
     },
     "bioacoustic/piper_tts.py": {
-      "bytes": 10026,
-      "sha256": "b55074627a08e80d6d24aa65f06c24b643bece138c0ae3f0820b4471fd837faa"
+      "bytes": 10280,
+      "sha256": "28e791f8238c5f1335e7a54d44657a76a54df177aea09a458fb3f32a0390aeab"
     },
     "bioacoustic/range_debug.py": {
       "bytes": 1578,
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9770,
-      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
+      "bytes": 9971,
+      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
     },
     "bioacoustic/runtime.py": {
       "bytes": 21023,
@@ -1053,16 +1057,16 @@
       "sha256": "5e2630a6182b3dbe139816edddaf39b91555d496f5372b67872cb78b01c23296"
     },
     "bioacoustic/semantic_objects.py": {
-      "bytes": 3909,
-      "sha256": "45a76ee3028b3e4ee929e63e6def0c67af2e1934bc7bdea15ddeac83057070da"
+      "bytes": 3995,
+      "sha256": "ce885bf124059250b24b25af92754547cafa23729270a40dfe291f352dc3f5c1"
     },
     "bioacoustic/singleton.py": {
       "bytes": 2190,
       "sha256": "a2cdd724b8ee16182875f08f5c26698f28d0f8999e0dd91044535e420945ce62"
     },
     "bioacoustic/tracking.py": {
-      "bytes": 3294,
-      "sha256": "24e772cbcfac89f7b3f073797e1b2e14959be57ea685618545906fe3516b1517"
+      "bytes": 4596,
+      "sha256": "522b6e21c8cf41ec8cc8df3a807a7e1a9b71c4047f2ea8e0ef6a212940bbee51"
     },
     "bioacoustic/visible_3d.py": {
       "bytes": 2254,
@@ -1073,16 +1077,16 @@
       "sha256": "291120c44ca02540e13cba14906b18c53c70e94adf2dd4f09f15545685c62e69"
     },
     "configs/acceptance_windows.json": {
-      "bytes": 1017,
-      "sha256": "f02edb8e792f53af6e635c631e9753a0e89ead885522ac1961a02de3aec0cc09"
+      "bytes": 1044,
+      "sha256": "d566e141e1f9eb5ac8366582c51d4a896d0bdf1c2d1c830803652a4f5dcd1ef8"
     },
     "configs/windows_p10_balanced.json": {
-      "bytes": 2328,
-      "sha256": "4a18caf492504a80c73db2ca3e44aeb93f042f3d53f6f05c78058f10eda9915f"
+      "bytes": 4773,
+      "sha256": "01f387e75ba6ab12fde7f2f4a7436eaed75d845481bcb31622ac1dff33293b0b"
     },
     "models/p10_balanced_manifest.json": {
-      "bytes": 881,
-      "sha256": "5c7f46ab389cf58f58c37507f6c0bc5113e3c8162424a9a8ce1aac57525bab6d"
+      "bytes": 916,
+      "sha256": "8464cb9b42a2407bcc4814c19a07e33b5f96dee5bd9aa4d9f0befe3b441dcd2b"
     },
     "models/p10_balanced_prompts.npz": {
       "bytes": 40982,
@@ -1109,20 +1113,20 @@
       "sha256": "48f24206bc8680d60cbbfa296b0140da849669b9515058b72f5a945142df0654"
     },
     "requirements-windows-target.txt": {
-      "bytes": 166,
-      "sha256": "1e8366485979ecd3ea5b987bb10edbe1989984ba5662f8550f853ae35e7f38fe"
+      "bytes": 189,
+      "sha256": "ab4b7154b2a2ff766acd6e5a5b4aa0f9f9b6e01490ed8d6e2b3a6c4c155f0188"
     },
     "tools/check_object_audio_catalog.py": {
-      "bytes": 5010,
-      "sha256": "5732e1b502e44ddd5a9cb7f39af1d9f842768fdc4089b870a0f99138b8e727f9"
+      "bytes": 5011,
+      "sha256": "d76fe045605d231338ecfde24849eeb2ae1301b71b223fa0b1cdc3ee36cd03ac"
     },
     "tools/check_p10_runtime_config.py": {
       "bytes": 1000,
       "sha256": "003d0f189553bf6e4e9a649ce2ca30cfb3326f4ffa2a02b20d1f66d741a67d26"
     },
     "tools/target_acceptance.py": {
-      "bytes": 18658,
-      "sha256": "308006b09de0ab575c328ccdcd58ebfe82e293a69d7c9591fd1f800c17f24023"
+      "bytes": 19012,
+      "sha256": "6f24a89e42b7411d1dd8c324f893112eef9268970176476986a3e8fd0ff5e6fc"
     },
     "assets/real_sounds/catalog/everyday_doorbell.wav": {
       "bytes": 115244,
@@ -1139,7 +1143,72 @@
     "assets/real_sounds/catalog/everyday_washing_machine.wav": {
       "bytes": 115244,
       "sha256": "e6c216eceba83c5435d7b6e4c96b4c9ebe386ee9d81344d66f0eeb5ff860e716"
+    },
+    "bioacoustic/audio_events.py": {
+      "bytes": 15313,
+      "sha256": "9ef648430d0550b468f766ae3a29cdf4c038bc7616eeff8c693e159cc0f2199f"
+    },
+    "configs/daily_object_training_candidates.json": {
+      "bytes": 2573,
+      "sha256": "5b548fbda801ced16eaec9cb85ea3638bd69e5875c4375fa8f3a2f3ed2123cce"
+    },
+    "docs/AUDIO_EVENT_DETECTION.md": {
+      "bytes": 2484,
+      "sha256": "1ff56ace984cf7fb8550af91a17813acafa4b2d9e3154322ecb831e33b4b5456"
+    },
+    "docs/CUSTOM_OBJECT_TRAINING.md": {
+      "bytes": 5684,
+      "sha256": "71bbe82d5e822baee161509f770170aea167b682665446350a1e5443860ad06b"
+    },
+    "tools/prepare_daily_object_dataset.py": {
+      "bytes": 4039,
+      "sha256": "e71ce7e6b2dabb414dc5775c8e20cbc275fc2d14703d82f1020502828dcae30a"
+    },
+    "tools/train_custom_detector.py": {
+      "bytes": 15911,
+      "sha256": "2f7ff8d9ecb90ca852e2e5dcc1b0146053f3cfac4ad5a968f86ed03a42432719"
+    },
+    "assets/audio_events/yamnet.onnx": {
+      "bytes": 25789,
+      "sha256": "970ea63f4dc1aa33c86ef7d61d854319fdfe6bdd078f5b3d674ee1db5dd96471"
+    },
+    "assets/audio_events/yamnet.data": {
+      "bytes": 14915108,
+      "sha256": "1d6dff488da4712190e10f1c841252aa58011381132d0126dcd5ee56a4e7ed31"
+    },
+    "assets/audio_events/labels.txt": {
+      "bytes": 6230,
+      "sha256": "8e1267a120c1932b7273c0d0e0c5529edbb9a35512b437b1c8982baa59047051"
+    },
+    "assets/audio_events/metadata.json": {
+      "bytes": 910,
+      "sha256": "ee4cc52a90680e5f1d9b0bf8c8a74fe3c939aee97fd3b468efe88d57e941649b"
+    },
+    "assets/audio_events/SOURCE_AND_LICENSES.md": {
+      "bytes": 2783,
+      "sha256": "bc5a6ca07e3902c6d2cbb3e6edbcdadecedcf5e26920dfa2fb045e3642428c48"
+    },
+    "assets/audio_events/LICENSE_APACHE_2.0.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "docs/CORRIDOR_ASSIST.md": {
+      "bytes": 1632,
+      "sha256": "5e61071a09c1178a3fa8112aa2ff835b59ecb0a950164e87e1d003e7da6ad675"
     }
   },
-  "native_dependency_installation": "NOT_TESTED_ON_CLEAN_WINDOWS"
+  "native_dependency_installation": "NOT_TESTED_ON_CLEAN_WINDOWS",
+  "checks": {
+    "package_manifest_inventory": "HASHES_AND_BYTES_REFRESHED",
+    "python_source_syntax_after_edits": "NOT_RUN_THIS_TURN",
+    "custom_object_training": "NOT_RUN_NO_ANNOTATED_DATASET",
+    "custom_label_sidecar_inference": "NOT_EXECUTED",
+    "microphone_model_inference": "NOT_EXECUTED",
+    "microphone_capture_and_tts": "NOT_TESTED_NO_MICROPHONE_SELECTED",
+    "microphone_event_accuracy_and_thresholds": "NOT_CALIBRATED",
+    "camera_detector_fps_after_edits": "NOT_MEASURED_THIS_TURN",
+    "rust_windows_corridor_binary": "NOT_REBUILT_RUST_TOOLCHAIN_UNAVAILABLE",
+    "windows_corridor_algorithm": "NOT_RUN_THIS_TURN",
+    "windows_corridor_camera_live": "NOT_TESTED_NO_CAMERA_SESSION"
+  }
 }

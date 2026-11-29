@@ -106,6 +106,17 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     tts.sample_rate=cfg["audio"]["sample_rate"]
     tts.volume=cfg["audio"].get("volume",0.35)
     tts.min_silence_s=float(cfg["audio"].get("speech_pause_s",8.0))
+    audio_event_cfg=cfg.get("audio_events",{})
+    audio_event_monitor=None
+    audio_event_error=None
+    audio_event_track_ids={rule["id"]:-20000-index
+                           for index,rule in enumerate(audio_event_cfg.get("rules",[]))}
+
+    def queue_audio_event(event):
+        accepted=tts.announce(audio_event_track_ids[event.event_id],event.phrase_vi)
+        print("MIC_AUDIO_EVENT",json.dumps({"id":event.event_id,"label":event.label,
+              "confidence":round(event.confidence,3),"tts_queued":accepted},ensure_ascii=False),flush=True)
+
     speech_mode=cfg["audio"].get("speech_mode","alerts_only")
     speech_modes = ("alerts_only", "objects_and_alerts", "descriptions")
     if speech_mode not in speech_modes:
@@ -186,6 +197,27 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 raise RuntimeError("Audio stream opened but no non-silent startup samples reached callback")
             print("AUDIO_STARTUP_SIGNAL_SENT",output.diagnostics(),flush=True)
         tts.start()
+        if audio_event_cfg.get("enabled"):
+            if not tts.enabled:
+                audio_event_error="TTS/output disabled; microphone events cannot be announced"
+                print("AUDIO_EVENT_MONITOR_UNAVAILABLE",audio_event_error,flush=True)
+            else:
+                try:
+                    from .audio_events import AudioEventMonitor
+                    audio_event_monitor=AudioEventMonitor(
+                        audio_event_cfg["model"],audio_event_cfg["labels"],audio_event_cfg["rules"],
+                        queue_audio_event,device=audio_event_cfg.get("device"),
+                        sample_rate=audio_event_cfg.get("sample_rate",48000),
+                        analysis_interval_s=audio_event_cfg.get("analysis_interval_s",0.48),
+                        window_s=audio_event_cfg.get("window_s",0.96),
+                        cooldown_s=audio_event_cfg.get("cooldown_s",12),
+                        min_event_gap_s=audio_event_cfg.get("min_event_gap_s",4),
+                        intra_op_threads=audio_event_cfg.get("cpu_threads",1))
+                    audio_event_monitor.start()
+                    print("AUDIO_EVENT_MONITOR_STARTED",json.dumps(audio_event_monitor.diagnostics(),ensure_ascii=False),flush=True)
+                except Exception as exc:
+                    audio_event_error=repr(exc)
+                    print("AUDIO_EVENT_MONITOR_UNAVAILABLE",audio_event_error,flush=True)
         cam.start()
         pi_sensors.start()
         det_worker.start()
@@ -531,6 +563,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                       "scene":scene_meter.snapshot(),
                       "audio":output.diagnostics() if output else "DISABLED",
                       "mixer":mixer.diagnostic(),"tts":tts.diagnostics(),
+                      "audio_events":audio_event_monitor.diagnostics() if audio_event_monitor else (audio_event_error or "DISABLED"),
                       "path_observation":path_monitor.current.__dict__,
                       "corridor_candidate":corridor_candidate,
                       "corridor_observation":corridor_observation.__dict__ if corridor_observation else None,
@@ -544,6 +577,12 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         # Report the running capture's final observation before teardown clears it.
         final_camera_stats = cam.meter.snapshot()
         final_camera_status = cam.status()
+        if audio_event_monitor is not None:
+            try:
+                audio_event_monitor.close()
+            except Exception as exc:
+                audio_event_error=repr(exc)
+                print("AUDIO_EVENT_MONITOR_SHUTDOWN_ERROR",audio_event_error,flush=True)
         with ExitStack() as shutdown:
             shutdown.callback(pi_sensors.close)
             for worker in (det_worker, dep_worker, surface_worker):
@@ -564,7 +603,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             "scene":scene_meter.snapshot(),
             "preview":preview_meter.snapshot(),"device_health":health_state.current,
             "audio":output.diagnostics() if output else "DISABLED",
-            "mixer":mixer.diagnostic(),"tts":tts.diagnostics()},ensure_ascii=False))
+            "mixer":mixer.diagnostic(),"tts":tts.diagnostics(),
+            "audio_events":audio_event_monitor.diagnostics() if audio_event_monitor else (audio_event_error or "DISABLED"),
+            "corridor_sensors":pi_sensors.snapshot()},ensure_ascii=False))
 
 
 def main():
@@ -583,6 +624,9 @@ def main():
     p.add_argument("--no-audio",action="store_true",help="Turn off audio (not for normal use)")
     p.add_argument("--audio-device",type=int,help="Output device index from --list-audio-devices")
     p.add_argument("--list-audio-devices",action="store_true")
+    p.add_argument("--list-audio-input-devices",action="store_true",help="List microphone inputs for optional sound-event detection")
+    p.add_argument("--audio-input-device",type=int,help="Microphone input device index for sound-event detection")
+    p.add_argument("--audio-events",action="store_true",help="Enable optional YAMNet microphone event detection")
     p.add_argument("--audio-test",action="store_true",help="Play isolated 3D audio demo without camera or YOLO")
     p.add_argument("--audio-demo-wav",help="Write isolated stereo demo WAV; no sound card needed")
     p.add_argument("--audio-moving-demo-wav",help="Write synthetic moving-car stereo example")
@@ -596,7 +640,18 @@ def main():
         from .audio_demo import list_output_devices
         list_output_devices()
         return
+    if args.list_audio_input_devices:
+        import sounddevice as sd
+        for index,device in enumerate(sd.query_devices()):
+            if int(device.get("max_input_channels",0))>0:
+                print(f"{index}: {device['name']} | inputs={device['max_input_channels']} | default_rate={device['default_samplerate']}")
+        return
     cfg=read_config(args.config)
+    if args.audio_events:
+        cfg.setdefault("audio_events",{})["enabled"]=True
+    if args.audio_input_device is not None:
+        cfg.setdefault("audio_events",{})["device"]=args.audio_input_device
+        cfg["audio_events"]["enabled"]=True
     if args.audio_device is not None:
         cfg['audio']['device']=args.audio_device
     if args.speech:
@@ -626,7 +681,12 @@ def main():
         cfg["camera"]["auto_recover"]=False
     if args.check:
         from hashlib import sha256
-        for key in (cfg["detector"]["model"],cfg["hrtf"]["file"]):
+        check_files=[cfg["detector"]["model"],cfg["hrtf"]["file"]]
+        if cfg.get("audio_events",{}).get("enabled"):
+            event_model=Path(cfg["audio_events"]["model"])
+            check_files.extend((str(event_model),cfg["audio_events"]["labels"],
+                                str(event_model.with_name("yamnet.data"))))
+        for key in check_files:
             print(Path(key).name,sha256(Path(key).read_bytes()).hexdigest())
         print("Config/assets PASS. ONNX inference, sound device, camera NOT TESTED.")
     else:

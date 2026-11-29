@@ -1,7 +1,8 @@
 ﻿[CmdletBinding(DefaultParameterSetName='Run')]
 param(
     [Parameter(ParameterSetName='Check')][switch]$Check,
-    [Parameter(ParameterSetName='CheckCamera')][switch]$CheckCamera
+    [Parameter(ParameterSetName='CheckCamera')][switch]$CheckCamera,
+    [Parameter(ParameterSetName='SelectCamera')][switch]$SelectCamera
 )
 
 Set-StrictMode -Version Latest
@@ -45,6 +46,10 @@ try {
     $config = 'configs/windows_p10_balanced.json'
     $profileArgs = @('--project-root', $target, '--config', $config)
 
+    if ($SelectCamera -and ($Check -or $CheckCamera)) {
+        throw 'Camera selection cannot be combined with a check-only mode.'
+    }
+
     if (-not $Check) {
         $runParent = Join-Path $root 'rust\runs'
         [IO.Directory]::CreateDirectory($runParent) | Out-Null
@@ -79,6 +84,32 @@ try {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
             throw "Thieu tep bat buoc: $file"
         }
+    }
+
+    if ($SelectCamera) {
+        $python = Join-Path $target '.venv\Scripts\python.exe'
+        if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
+            throw "Thieu Python runtime de mo bo chon camera: $python"
+        }
+        $selectionPath = Join-Path $run.FullName 'selected-camera.json'
+        & $python -B -m bioacoustic.live --config $config --select-camera --camera-selection-file $selectionPath --camera-probe-backend msmf
+        $pickerExit = $LASTEXITCODE
+        if ($pickerExit -ne 0) {
+            throw "Khong the chon camera (ma loi $pickerExit)."
+        }
+        if (-not (Test-Path -LiteralPath $selectionPath -PathType Leaf)) {
+            throw 'Bo chon camera khong tra ve thiet bi.'
+        }
+        $selection = Get-Content -LiteralPath $selectionPath -Raw | ConvertFrom-Json
+        $selectedProfile = Get-Content -LiteralPath (Join-Path $target $config) -Raw | ConvertFrom-Json
+        $selectedProfile.camera.device = [uint32]$selection.device
+        $selectedProfile.camera.backend = [string]$selection.backend
+        $selectedProfile.camera.auto_recover = $false
+        $selectedProfile.camera.fallback_devices = @()
+        $selectionConfigPath = Join-Path $run.FullName 'selected-camera-config.json'
+        $selectionConfigText = $selectedProfile | ConvertTo-Json -Depth 100
+        [IO.File]::WriteAllText($selectionConfigPath, $selectionConfigText, [Text.UTF8Encoding]::new($false))
+        $profileArgs[3] = $selectionConfigPath
     }
 
     if ($Check) {

@@ -5,6 +5,7 @@ use crate::{
 use anyhow::{Result, ensure};
 use image::RgbImage;
 use ort::{session::Session, value::Tensor};
+use std::{collections::HashSet, fs, path::Path};
 use serde::Serialize;
 
 pub const COCO_LABELS: [&str; 80] = [
@@ -107,6 +108,7 @@ pub struct YoloV8 {
     pub height: u32,
     confidence: f32,
     iou: f32,
+    labels: Vec<&'static str>,
 }
 
 impl YoloV8 {
@@ -114,6 +116,7 @@ impl YoloV8 {
         ensure!(cfg.backend == "yolov8_onnx", "YOLOv8 ONNX export required");
         let (session, provider) = load_session(&cfg.model, inference, cfg.cpu_threads)?;
         let (width, height) = model_dimensions(&session, cfg.input_width, cfg.input_height, 640)?;
+        let labels = detector_labels(&cfg.model)?;
         Ok(Self {
             session,
             provider,
@@ -121,6 +124,7 @@ impl YoloV8 {
             height,
             confidence: cfg.confidence,
             iou: cfg.iou,
+            labels,
         })
     }
 
@@ -141,8 +145,27 @@ impl YoloV8 {
             None => self.session.run(ort::inputs![input])?,
         };
         let (shape, values) = values[0].try_extract_tensor::<f32>()?;
-        decode(shape, values, geometry, (sw, sh), self.confidence, self.iou)
+        decode(shape, values, geometry, (sw, sh), self.confidence, self.iou, &self.labels)
     }
+}
+
+fn detector_labels(model: &Path) -> Result<Vec<&'static str>> {
+    let sidecar = model.with_extension("labels.json");
+    if !sidecar.is_file() {
+        return Ok(COCO_LABELS.to_vec());
+    }
+    let raw: Vec<String> = serde_json::from_slice(&fs::read(&sidecar)?)?;
+    ensure!(!raw.is_empty(), "Detector label sidecar is empty: {}", sidecar.display());
+    let mut unique = HashSet::with_capacity(raw.len());
+    ensure!(
+        raw.iter().all(|name| !name.trim().is_empty() && unique.insert(name.clone())),
+        "Detector labels must be non-empty and unique: {}",
+        sidecar.display()
+    );
+    Ok(raw
+        .into_iter()
+        .map(|name| Box::leak(name.into_boxed_str()) as &'static str)
+        .collect())
 }
 
 pub(crate) fn detector_input(
@@ -214,16 +237,17 @@ fn decode(
     source: (u32, u32),
     confidence: f32,
     iou: f32,
+    labels: &[&'static str],
 ) -> Result<Vec<Detection>> {
     let shape = if shape.len() == 3 && shape[0] == 1 {
         &shape[1..]
     } else {
         shape
     };
-    let columns = COCO_LABELS.len() + 4;
+    let columns = labels.len() + 4;
     ensure!(
         shape.len() == 2 && shape[0] > 0 && shape[1] > 0,
-        "Expected a YOLOv8 COCO output matrix, got {shape:?}"
+        "Expected a YOLO output matrix, got {shape:?}"
     );
     let transposed = shape[0] == columns as i64 && shape[1] != columns as i64;
     let rows = if transposed { shape[1] } else { shape[0] } as usize;
@@ -246,7 +270,7 @@ fn decode(
     let mut candidates = Vec::new();
     for row in 0..rows {
         let (mut best, mut second, mut cid) = (0.0_f32, 0.0_f32, 0);
-        for index in 0..COCO_LABELS.len() {
+        for index in 0..labels.len() {
             let score = at(row, index + 4);
             ensure!(
                 (0.0..=1.0).contains(&score),
@@ -295,7 +319,7 @@ fn decode(
     Ok(kept
         .into_iter()
         .map(|item| {
-            let label = COCO_LABELS[item.cid];
+            let label = labels[item.cid];
             let animal = matches!(
                 label,
                 "dog" | "cat" | "bird" | "horse" | "sheep" | "cow" | "bear" | "elephant"
@@ -331,7 +355,7 @@ mod tests {
         rows[168 + 4 + 16] = 0.82;
         rows[168 + 4 + 15] = 0.77;
         let geo = Letterbox::fit(1280, 720, 640, 480).unwrap();
-        let result = decode(&[3, 84], &rows, geo, (1280, 720), 0.5, 0.45).unwrap();
+        let result = decode(&[3, 84], &rows, geo, (1280, 720), 0.5, 0.45, &COCO_LABELS).unwrap();
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].class_name, "bottle");
         assert_eq!(result[1].class_name, "unidentified object");

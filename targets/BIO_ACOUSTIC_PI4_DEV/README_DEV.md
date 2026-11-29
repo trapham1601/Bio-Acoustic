@@ -75,7 +75,17 @@ tools/pi_sensor_stream.py --duration 60. The stream reads actual ToF centimeters
 and converts to meters, checks sample age, and records raw BNO055 orientation
 and calibration status. The stream log rotates at 4MB with two backups.
 Calibration and range/orientation fusion require measurements on the assembled
-device. The configured storage budget is 120000000000 bytes.
+device. The live Pi process now polls these sensors asynchronously. A calibrated
+front-facing VL53L1X reading can reinforce a close-front warning; the BNO055 can
+filter corridor hypotheses during camera turns only when its mounting is
+calibrated. Relative depth can suggest paired side surfaces but cannot measure
+clearance. Keep sensors.mounting_calibrated=false until the camera and sensors
+are fixed in their final positions and checked against known targets. See
+docs/CORRIDOR_ASSIST.md. The configured storage budget is 120000000000 bytes.
+
+Python Pi launcher đã nối cảm biến vào luồng sống. Mã nguồn Rust trong thư mục
+phát triển cũng đã có nhánh này, nhưng binary ARM64 đóng gói sẵn chưa được dựng
+lại; dùng bản Python để nhận cải tiến hiện tại cho tới khi dựng lại Rust.
 
 The setup script creates native virtual environments on the Pi. SHA256 values
 for all copied files are in TRANSFER_MANIFEST.json. This is a development
@@ -90,3 +100,19 @@ Dùng `bash 01_MO_RUST_PI4.sh --check` để kiểm tra tệp và hồ sơ.
 Rust ARM64 hiện được biên dịch release với V4L2 bật và mục tiêu CPU Cortex-A72 cho Pi 4. Rust chạy với ONNX Runtime ARM64 và 122 câu tiếng Việt đã tạo sẵn. Bộ cài
 kèm Piper native ARM64 để tổng hợp các câu ngoài bộ nhớ. Câu quá hạn bị bỏ qua.
 Phép đo trên Pi 4 thật, tích hợp cảm biến và 720p30 vẫn chờ nghiệm thu.
+
+The Pi Python ONNX detector also accepts a custom detect checkpoint when its
+ordered class list is placed beside the model as `<model-stem>.labels.json`.
+The model and labels must be copied together. The current Pi model remains the
+default until a new model is evaluated on the actual Pi. See
+`docs/OBJECT_MODEL_TRAINING.md` for the expanded-class process.
+
+The Python target also contains optional YAMNet microphone event detection for
+footsteps, horns, engine-like sounds, doorbells, barking, fans, sirens, and
+alarms. It is disabled by default. List inputs with
+`bash scripts/start_pi4.sh --list-audio-input-devices`; opt in with
+`bash scripts/start_pi4.sh --audio-events --audio-input-device INDEX`.
+The microphone buffer stays in RAM and is not saved. Events are spoken as
+non-directional sound categories through the queued TTS. Pi CPU load and
+long-run behavior with this option are still unmeasured; the Rust target does
+not yet include microphone classification.

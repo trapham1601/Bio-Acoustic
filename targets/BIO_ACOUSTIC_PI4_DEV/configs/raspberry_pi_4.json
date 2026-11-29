@@ -49,7 +49,9 @@
     "max_age_frames": 12,
     "min_hits": 1,
     "iou_threshold": 0.2,
-    "smooth": 0.4
+    "smooth": 0.4,
+    "max_prediction_frames": 5,
+    "prediction_decay": 0.82
   },
   "scene": {
     "horizontal_fov_deg": 70,
@@ -85,6 +87,28 @@
     "speech_pause_s": 1.35,
     "recorded_alerts": true,
     "recording_gain": 12.0
+  },
+  "audio_events": {
+    "enabled": false,
+    "model": "assets/audio_events/yamnet.onnx",
+    "labels": "assets/audio_events/labels.txt",
+    "device": null,
+    "sample_rate": 0,
+    "analysis_interval_s": 0.48,
+    "window_s": 0.96,
+    "cooldown_s": 15,
+    "min_event_gap_s": 8,
+    "cpu_threads": 1,
+    "rules": [
+      {"id": "footsteps", "label": "bước chân", "labels": ["Walk, footsteps"], "phrase_vi": "Tôi nghe thấy tiếng bước chân.", "threshold": 0.58, "confirm_windows": 2, "cooldown_s": 15},
+      {"id": "vehicle_horn", "label": "còi xe", "labels": ["Vehicle horn, car horn, honking"], "phrase_vi": "Có âm thanh giống tiếng còi xe.", "threshold": 0.58, "confirm_windows": 1, "cooldown_s": 12},
+      {"id": "engine", "label": "động cơ", "labels": ["Engine", "Engine starting", "Engine knocking", "Aircraft engine", "Jet engine"], "phrase_vi": "Tôi nghe thấy âm thanh giống tiếng động cơ.", "threshold": 0.58, "confirm_windows": 2, "cooldown_s": 20},
+      {"id": "doorbell", "label": "chuông cửa", "labels": ["Doorbell"], "phrase_vi": "Tôi nghe thấy tiếng chuông cửa.", "threshold": 0.55, "confirm_windows": 2, "cooldown_s": 20},
+      {"id": "dog_bark", "label": "chó sủa", "labels": ["Bark"], "phrase_vi": "Tôi nghe thấy tiếng chó sủa.", "threshold": 0.58, "confirm_windows": 2, "cooldown_s": 20},
+      {"id": "fan", "label": "quạt", "labels": ["Mechanical fan"], "phrase_vi": "Tôi nghe thấy tiếng quạt đang chạy.", "threshold": 0.58, "confirm_windows": 2, "cooldown_s": 30},
+      {"id": "siren", "label": "còi báo động", "labels": ["Police car (siren)", "Ambulance (siren)", "Fire engine, fire truck (siren)", "Siren"], "phrase_vi": "Tôi nghe thấy âm thanh giống còi báo động.", "threshold": 0.58, "confirm_windows": 1, "cooldown_s": 15},
+      {"id": "alarm", "label": "chuông báo", "labels": ["Alarm", "Smoke detector, smoke alarm", "Fire alarm"], "phrase_vi": "Tôi nghe thấy âm thanh giống chuông báo.", "threshold": 0.58, "confirm_windows": 1, "cooldown_s": 15}
+    ]
   },
   "sensors": {
     "enabled": true,

@@ -52,6 +52,70 @@ def actual_camera_mode(cap, cv2):
     return mode
 
 
+def available_cameras(cv2, requested, max_index=9, backend_names=None):
+    """Probe Windows camera indices and report only devices that return a frame.
+
+    OpenCV does not expose Windows' friendly device names, so entries are shown
+    by camera index and backend. A returned frame proves only that one frame was
+    delivered; it does not prove sustained FPS or that the image is useful.
+    """
+    if max_index < 0 or max_index > 31:
+        raise ValueError("max_index must be between 0 and 31")
+    if backend_names is None:
+        preferred = str(requested.get("backend", "msmf")).lower()
+        if preferred in ("msmf", "dshow"):
+            backend_names = (preferred, "dshow" if preferred == "msmf" else "msmf")
+        else:
+            backend_names = ("msmf", "dshow")
+    else:
+        backend_names = tuple(str(name).lower() for name in backend_names)
+        if not backend_names or any(name not in ("msmf", "dshow") for name in backend_names):
+            raise ValueError("Windows camera probe backends must be msmf and/or dshow")
+
+    found = []
+    for device in range(max_index + 1):
+        for backend_name in backend_names:
+            cap = None
+            try:
+                cap = cv2.VideoCapture(device, capture_backend(cv2, backend_name))
+                if not cap.isOpened():
+                    continue
+                request_camera_mode(cap, requested, cv2)
+                image = None
+                for _ in range(3):
+                    ok, candidate = cap.read()
+                    if not ok or candidate is None or not hasattr(candidate, "shape"):
+                        continue
+                    image = candidate
+                    if not frame_health(image)["suspected_blank_or_dark"]:
+                        break
+                if image is None:
+                    continue
+                mode = actual_camera_mode(cap, cv2)
+                health = frame_health(image)
+                found.append({
+                    "device": device,
+                    "backend": backend_name,
+                    "width": int(image.shape[1]),
+                    "height": int(image.shape[0]),
+                    "fps_reported_by_driver": mode.get("fps_reported_by_driver"),
+                    "fourcc": mode.get("fourcc"),
+                    "suspected_blank_or_dark": health["suspected_blank_or_dark"],
+                    "requested_size_matches": frame_size_matches_request(image, requested),
+                })
+            except Exception:
+                # One driver failing must not prevent the remaining cameras
+                # from being offered to the user.
+                continue
+            finally:
+                if cap is not None:
+                    try:
+                        cap.release()
+                    except Exception:
+                        pass
+    return found
+
+
 def can_retrieve_directshow_frames(cap, mode):
     if (mode.get("backend") == "DSHOW" and callable(getattr(cap, "grab", None))
             and callable(getattr(cap, "retrieve", None))):

@@ -59,6 +59,27 @@ def read_config(path):
     if sound_dir:
         p=Path(sound_dir)
         data["audio"]["real_sounds_dir"]=str(p if p.is_absolute() else root/p)
+    event_cfg=data.get("audio_events",{})
+    if not isinstance(event_cfg,dict):
+        raise ValueError("audio_events must be an object")
+    for prop in ("model","labels"):
+        raw=event_cfg.get(prop)
+        if raw:
+            loc=Path(raw)
+            event_cfg[prop]=str(loc if loc.is_absolute() else root/loc)
+    if event_cfg.get("enabled"):
+        event_rate=int(event_cfg.get("sample_rate",0))
+        if event_rate!=0 and not 16000<=event_rate<=96000:
+            raise ValueError("audio_events.sample_rate must be 0 (device default) or between 16000 and 96000")
+        for prop in ("model","labels"):
+            if not event_cfg.get(prop) or not Path(event_cfg[prop]).is_file():
+                raise FileNotFoundError("Audio event " + prop + " missing: " + str(event_cfg.get(prop)))
+        if Path(event_cfg["model"]).name.casefold()=="yamnet.onnx":
+            external=Path(event_cfg["model"]).with_name("yamnet.data")
+            if not external.is_file():
+                raise FileNotFoundError("Audio event external ONNX weights missing: " + str(external))
+        if not event_cfg.get("rules"):
+            raise ValueError("audio_events.enabled requires at least one rule")
     if data["camera"]["width"]<=0 or data["camera"]["height"]<=0:
         raise ValueError("Camera dimensions must be positive")
     if data["audio"]["sample_rate"]<8000 or data["audio"]["channels"]!=2:

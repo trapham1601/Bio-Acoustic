@@ -39,6 +39,22 @@ default output. The default Camo camera profile requests 1280x720 at 30 FPS
 with the MSMF backend and MJPG format. Camera and detector rates are measured
 independently.
 
+To choose a connected camera before startup, double-click
+`START_WINDOWS_CHOOSE_CAMERA.cmd` (or run `START_WINDOWS.cmd --select-camera`).
+The probe checks camera IDs 0 through 9
+with MSMF/DirectShow and shows the backend, actual frame size, and any suspected
+dark image. It then prompts for a camera entry and starts the app with that exact
+ID/backend; automatic switching to a different camera is disabled for that run.
+Use `START_WINDOWS.cmd --list-cameras` to inspect cameras without starting the
+detector. For the native Rust Windows build, double-click
+`rust\MO_RUST_WINDOWS_CHOOSE_CAMERA.cmd` (or run `rust\MO_RUST_WINDOWS.cmd --select-camera`);
+it uses the same picker, restricted to the MSMF backend
+supported by that Rust build, then passes the selected ID into Rust. A selected
+camera must deliver the configured 1280x720 frame when the profile's strict
+size check is enabled. The probe reads a frame and the driver's reported FPS
+only; it does not establish sustained 30 FPS. Use the live session statistics
+to measure delivered camera and detector rates.
+
 Object cues use recorded footsteps, engines, horns, fan air, wooden contact,
 refrigerator compressor hum, and the sound of water moving in a plastic bottle.
 audio.volume is the master level. audio.recording_gain controls object recordings.
@@ -72,3 +88,22 @@ Run .venv\Scripts\python.exe tools\target_acceptance.py run --target windows
 rate below 30 FPS fails its acceptance check. This is a development target with
 release gate BLOCKED pending sustained throughput, required accuracy, distance,
 and localization measurements.
+
+Custom everyday-object training is documented in `docs/CUSTOM_OBJECT_TRAINING.md`.
+The fine-tuning tool writes new weights, ONNX, ordered labels, and a data audit
+outside the source tree; it never replaces the default checkpoint. The runtime
+must keep a separate config until the expanded model passes held-out accuracy
+and device measurements.
+
+Optional microphone sound-event classification is documented in
+`docs/AUDIO_EVENT_DETECTION.md`. It is off by default; use
+`START_WINDOWS.cmd --list-audio-input-devices` and then
+`START_WINDOWS.cmd --audio-events --audio-input-device INDEX` to opt in.
+Detected events enter the existing serialized Vietnamese TTS queue. The model
+classifies sound categories but cannot identify the real source or its direction.
+
+Hỗ trợ hành lang hai tường chỉ dùng phân đoạn từ camera Windows: khi hai mặt
+tường cùng hiện ổn định, hệ thống nói lối có thể hẹp và chưa đo được bề rộng,
+không dùng cảm biến ngoài. Dấu hiệu trái/phải do depth đơn mắt được hạ mức khi
+đã ghép được hai tường; cảnh báo vật cản phía trước vẫn giữ. Xem
+docs/CORRIDOR_ASSIST.md để biết giới hạn và điều kiện sử dụng.

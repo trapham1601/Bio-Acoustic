@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "purpose": "Candidate additions for a labeled custom detect dataset. This is not a claim that the installed models already detect these classes.",
+  "existing_coco_examples": [
+    "person", "bicycle", "car", "motorcycle", "bus", "truck", "bottle", "cup", "chair", "couch", "dining table", "refrigerator", "microwave", "oven", "toaster", "sink", "toilet", "traffic light", "stop sign", "bench", "suitcase", "umbrella"
+  ],
+  "priority_additions": [
+    {"name": "wheelchair", "group": "mobility_aid", "priority": 1},
+    {"name": "walking cane", "group": "mobility_aid", "priority": 1},
+    {"name": "stroller", "group": "mobility_aid", "priority": 1},
+    {"name": "shopping cart", "group": "mobility_aid", "priority": 1},
+    {"name": "traffic cone", "group": "obstacle", "priority": 1},
+    {"name": "fire extinguisher", "group": "safety_equipment", "priority": 1},
+    {"name": "trash bin", "group": "obstacle", "priority": 1},
+    {"name": "handrail", "group": "structure", "priority": 1},
+    {"name": "curb", "group": "ground_obstacle", "priority": 1},
+    {"name": "glass door", "group": "structure", "priority": 1},
+    {"name": "elevator door", "group": "structure", "priority": 2},
+    {"name": "escalator", "group": "structure", "priority": 2},
+    {"name": "shoe rack", "group": "home", "priority": 2},
+    {"name": "electric fan", "group": "home_appliance", "priority": 2},
+    {"name": "electric kettle", "group": "home_appliance", "priority": 2},
+    {"name": "vacuum cleaner", "group": "home_appliance", "priority": 2},
+    {"name": "washing machine", "group": "home_appliance", "priority": 2},
+    {"name": "cabinet", "group": "home", "priority": 2},
+    {"name": "doorbell", "group": "home", "priority": 3}
+  ],
+  "training_requirements": {
+    "format": "YOLO detection boxes with normalized center_x center_y width height",
+    "each_class_in_train_and_val": true,
+    "minimum_coverage_defaults": {"train_distinct_images_per_class": 20, "train_boxes_per_class": 30, "val_distinct_images_per_class": 5, "val_boxes_per_class": 10},
+    "exact_duplicate_images_across_splits": "rejected by the trainer",
+    "keep_original_classes": "Include labeled replay images for every class in the starting model before deploying a unified model.",
+    "viewpoints": ["near and far", "partly occluded", "different lighting", "indoor and outdoor", "multiple objects together"],
+    "deployment": "Export a detect-only ONNX checkpoint with its ordered .labels.json sidecar; never replace the current runtime model before evaluation."
+  }
+}

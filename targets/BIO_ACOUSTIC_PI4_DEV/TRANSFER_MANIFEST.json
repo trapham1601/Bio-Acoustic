@@ -2,44 +2,19 @@
   "kind": "PI4_DEVELOPMENT_TRANSFER",
   "release_gate": "BLOCKED",
   "checks": {
-    "local_model_and_sound_paths": "PASS",
-    "python_source_syntax": "PASS",
-    "linux_shell_lf": "PASS",
-    "target_hardware": "NOT_TESTED",
-    "native_dependencies": "Install with scripts/setup_pi4.sh on the Pi",
-    "rust_target_hardware": "NOT_TESTED_PI4_OFFLINE",
-    "unified_launcher_fixture": "PASS",
-    "pi_python_audio_regression_amd64": "PASS_55",
-    "piper_native_arm64_alsa_virtual": "PASS",
-    "pi_python_audio_callback_amd64": "PASS_5",
-    "pi_python_audio_callback_arm64_emulated": "PASS_5",
-    "pi_python_camera_regression_amd64": "PASS_30",
-    "pi_python_audio_regression_current_amd64": "PASS_35",
-    "pi_python_shared_audio_virtual_arm64": "PASS",
-    "pi_python_qemu_448x256_tts": "PASS_2_PHRASES",
-    "pi_python_qemu_448x256_camera_720p30_sustained": "FAIL",
-    "pi_python_qemu_448x256_detector_30fps": "FAIL",
-    "pi_audit_runtime_regression": "PASS_61",
-    "pi_audit_camera_regression": "PASS_37",
-    "pi_audit_detector_regression": "PASS_16",
-    "pi_audit_sensor_and_acceptance_regression": "PASS_31",
-    "pi_audit_launcher_fixture": "PASS_12",
-    "pi_audit_arm64_original_onnx": "PASS",
-    "pi_audit_arm64_uncached_vietnamese_pcm": "PASS",
-    "pi_audit_arm64_emulation_preflight": "QEMU_BLOCKED_AS_EXPECTED",
-    "pi_audit_arm64_replay_recovery": "PASS_104_SECONDS",
-    "pi_audit_arm64_final_runtime_replay": "PASS_45_SECONDS",
-    "rust_arm64_full_feature_release_build": "PASS_CROSS_BUILD_V4L2_CORTEX_A72",
-    "rust_arm64_elf_architecture": "PASS_ELF64_AARCH64_DYNAMIC_GLIBC",
-    "rust_windows_host_unit_tests": "PASS_25_OF_25",
-    "windows_python_tts_queue_contract_simulation": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
-    "pi_python_tts_queue_contract_simulation_on_windows_host": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
-    "configured_speech_pause": "PASS_1.35S_IN_BOTH_PROFILES",
-    "rust_pi4_runtime_hardware": "NOT_TESTED_PI4_OFFLINE",
-    "rust_pi4_audio_camera_hardware": "NOT_TESTED_PI4_OFFLINE",
-    "rust_pi4_emulated_executable_runtime": "NOT_TESTED"
+    "package_manifest_inventory": "HASHES_AND_BYTES_REFRESHED",
+    "python_source_syntax_after_edits": "NOT_RUN_THIS_TURN",
+    "custom_object_training": "NOT_RUN_NO_ANNOTATED_DATASET",
+    "custom_label_sidecar_inference": "NOT_EXECUTED",
+    "microphone_model_inference": "NOT_EXECUTED",
+    "pi_python_microphone_capture_and_tts": "NOT_TESTED_NO_PI4_MICROPHONE",
+    "pi_microphone_cpu_and_soak": "NOT_TESTED_PI4_HARDWARE_UNAVAILABLE",
+    "camera_detector_fps_after_edits": "NOT_MEASURED_ON_PI4",
+    "pi_python_corridor_logic": "NOT_RUN_THIS_TURN",
+    "pi_rust_corridor_binary": "NOT_REBUILT_RUST_TOOLCHAIN_UNAVAILABLE",
+    "pi_python_sensor_live": "NOT_TESTED_NO_PI4_HARDWARE"
   },
-  "storage_bytes_before_manifest": 275103196,
+  "storage_bytes_before_manifest": 290117341,
   "storage_limit_bytes": 120000000000,
   "files": {
     "00_MO_BIO_ACOUSTIC_PI4.desktop": {
@@ -55,8 +30,8 @@
       "sha256": "147f78b3739d0189d0daa8044783d967d94dd8770e084dbc869a3df33fb708ed"
     },
     "README_DEV.md": {
-      "bytes": 5981,
-      "sha256": "04a06d11e761dce49fbc95a2d639adfa7c3f3d987fede85105381dcde4acc04f"
+      "bytes": 7738,
+      "sha256": "cca32ae4041aba0c7b42227b04410caa9589b0ecb5ed9f43610f750016f5767e"
     },
     "assets/hrtf.sofa": {
       "bytes": 2949808,
@@ -551,24 +526,24 @@
       "sha256": "25a31d7a240c768f4c0a3e0cf4a4245dbe52538107ec1fad7051f8f40ddc9a0a"
     },
     "assets/piper_phrase_cache/manifest.json": {
-      "bytes": 27158,
-      "sha256": "d798982dc96531be3c72bfaf3b48865709ea3a9c6e70276265424246dd98a80d"
+      "bytes": 27775,
+      "sha256": "bb94f84cd87257d3a8d6e350860a5f89f60037c575a49b34c43f864aab8e274b"
     },
     "assets/real_sounds/CATALOG_CREDITS.md": {
       "bytes": 27441,
       "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
     },
     "assets/real_sounds/LICENSES_AND_SOURCES.md": {
-      "bytes": 1422,
-      "sha256": "dab9a123849aac930cc9ebf91c33c02f8f7f6b4d26384f7834019e4d785a9669"
+      "bytes": 1431,
+      "sha256": "22b738da202a1d8df437085cee7626dbd2b7a43f902bf3d344763557be199b76"
     },
     "assets/real_sounds/OBJECT_SOUND_PROVENANCE.json": {
-      "bytes": 6412,
-      "sha256": "fc2d67a4a981eca329465577e511833a81f2801721ad6b878d05f8086efe5b17"
+      "bytes": 6542,
+      "sha256": "f215ce3798b8a43ead62b6d23176463b3774ad4e29cab9cb77ff822ced0be449"
     },
     "assets/real_sounds/SOUND_PROVENANCE.json": {
-      "bytes": 2352,
-      "sha256": "ec4c3a2ceea03a3de1c2aafc4411431235c62ce6640fd6e7e5d888b423641785"
+      "bytes": 2423,
+      "sha256": "e3f3152663e9d94c97cb69377cfb01e3ae16930ff6d72554ce17bae7a54330f1"
     },
     "assets/real_sounds/bicycle_bell.wav": {
       "bytes": 129160,
@@ -1011,8 +986,8 @@
       "sha256": "faff4901bad1e3888951ff7b3e423d3849960991b4cc08391b426a0636c1526a"
     },
     "bioacoustic/config.py": {
-      "bytes": 3971,
-      "sha256": "d89d5266e9513e326b4a8a4a3fbfced81e9151549ab17bd0d26e840367b0387e"
+      "bytes": 5175,
+      "sha256": "1e912dbddd2a0cd763533defb69b6d77a45ce358902df09c1ef8635abdf8f51e"
     },
     "bioacoustic/cross_model_review.py": {
       "bytes": 1381,
@@ -1027,8 +1002,8 @@
       "sha256": "e326cbd9120d6da422d627ec3e4efe87a8a656e21040475beb01e556d6ee169a"
     },
     "bioacoustic/detector.py": {
-      "bytes": 6891,
-      "sha256": "5b92c4a421fceac10d22eae1bc34fd14016545864082c68cb88b8d8b3c872c47"
+      "bytes": 8860,
+      "sha256": "5bbc6d614da5109eb3887bb5d606bbcd684649f37b82a685651577ed1d12be40"
     },
     "bioacoustic/geometry.py": {
       "bytes": 3394,
@@ -1039,40 +1014,40 @@
       "sha256": "de171aaa0f884e022ffc471af7fb74b2bc25dc2667d5ea7a0ec658d956bcd5a0"
     },
     "bioacoustic/hazard_reliability.py": {
-      "bytes": 5158,
-      "sha256": "4425ec740175b6200b2f4bb696d144f01225a6e60eac1b46fb394b745296a8a2"
+      "bytes": 5480,
+      "sha256": "10428f625a8bbb74e704fc2e993d67a4616f85c2bc6e421031d7a44ae160a74d"
     },
     "bioacoustic/hrtf.py": {
       "bytes": 3841,
       "sha256": "3f7120c1afe1c240d575a09ed7e6baa784c8c995201cb1d72de39028b23d1f8a"
     },
     "bioacoustic/live.py": {
-      "bytes": 35820,
-      "sha256": "8ba6a466a9f81a6be41aa88da4e0b642e58820d835f63127d7f8509ab2eaaad1"
+      "bytes": 42451,
+      "sha256": "11653846df8788ad74dfc8f3bc2a4d85e979895464da1eeff67825e9bcf29a41"
     },
     "bioacoustic/measurements.py": {
       "bytes": 6245,
       "sha256": "6361c109aecae31d57704f1ecd9a08e957f573d097bada34bf682b7b2407ee9d"
     },
     "bioacoustic/modern_models.py": {
-      "bytes": 8800,
-      "sha256": "26ddbe715f9553679bd99c28b1dc108b9f4208cdc81b3fefc7cf266a9f3f1bbd"
+      "bytes": 8992,
+      "sha256": "9b54b9d13c73c6f181bfa7e5e6f0eee69b4791fd4d0258b6d59a00611e2d5634"
     },
     "bioacoustic/modern_surfaces.py": {
       "bytes": 6699,
       "sha256": "369ac6b33842403d2b5fd73c52db1c054a4f8061dcf1840ab392fe9897518bf1"
     },
     "bioacoustic/narration.py": {
-      "bytes": 9910,
-      "sha256": "ebea2c1729574ea597dd84579e32260bbb7e0ecf16a43ef0c8d862638d22f2f3"
+      "bytes": 11421,
+      "sha256": "4900b9b66ee7b2cc95419637876fbd30f65027efb4649280b3446a91a6b7bcf8"
     },
     "bioacoustic/onnx_cpu.py": {
       "bytes": 1078,
       "sha256": "1a6dc2acf7ea74df10d71f9eeb8271d531cf5d2b467bad28cbaddca8146e88f1"
     },
     "bioacoustic/path_obstruction.py": {
-      "bytes": 4185,
-      "sha256": "171164e40e98feb0197dc92f50f9a0253535b7d1110c549c47949247beae762e"
+      "bytes": 6951,
+      "sha256": "600a210c8192390b7d1b1a71118afb27a089cdb1427f6bdfeca2bdb7a52d50d8"
     },
     "bioacoustic/pi_hardware.py": {
       "bytes": 753,
@@ -1087,8 +1062,8 @@
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9770,
-      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
+      "bytes": 9971,
+      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
     },
     "bioacoustic/report_paths.py": {
       "bytes": 483,
@@ -1103,16 +1078,16 @@
       "sha256": "5e2630a6182b3dbe139816edddaf39b91555d496f5372b67872cb78b01c23296"
     },
     "bioacoustic/semantic_objects.py": {
-      "bytes": 3909,
-      "sha256": "45a76ee3028b3e4ee929e63e6def0c67af2e1934bc7bdea15ddeac83057070da"
+      "bytes": 3995,
+      "sha256": "ce885bf124059250b24b25af92754547cafa23729270a40dfe291f352dc3f5c1"
     },
     "bioacoustic/singleton.py": {
       "bytes": 2190,
       "sha256": "a2cdd724b8ee16182875f08f5c26698f28d0f8999e0dd91044535e420945ce62"
     },
     "bioacoustic/tracking.py": {
-      "bytes": 3294,
-      "sha256": "24e772cbcfac89f7b3f073797e1b2e14959be57ea685618545906fe3516b1517"
+      "bytes": 4596,
+      "sha256": "522b6e21c8cf41ec8cc8df3a807a7e1a9b71c4047f2ea8e0ef6a212940bbee51"
     },
     "bioacoustic/visible_3d.py": {
       "bytes": 2254,
@@ -1123,12 +1098,12 @@
       "sha256": "291120c44ca02540e13cba14906b18c53c70e94adf2dd4f09f15545685c62e69"
     },
     "configs/acceptance_pi4.json": {
-      "bytes": 1159,
-      "sha256": "d53df7c67f27392a05f82f87491bf824ea50c5cfaa7f2f62e24facc8c580ae54"
+      "bytes": 1189,
+      "sha256": "0eb9eef57637eb72d25b9563c155a71ea81e41491a79a9e11fbf07bb6a553649"
     },
     "configs/raspberry_pi_4.json": {
-      "bytes": 3059,
-      "sha256": "9b825d25f0743f983a50dffb33b2c00e1c67b31a16107a94eadcc0508f65bfe3"
+      "bytes": 5755,
+      "sha256": "d9485d31253ac2faac01d57742752ce96ccfd0d943b37fb1b3cbb0ba9a4b683d"
     },
     "docs/pi_sensors.md": {
       "bytes": 3236,
@@ -1151,8 +1126,8 @@
       "sha256": "5554cee719969285189416a457e7e8051b720851ae367aada8609e94f91f0239"
     },
     "requirements-pi.txt": {
-      "bytes": 212,
-      "sha256": "6b240922f0c64642b678b06a12e341dabe2e2b6720076bcc600f8a6d12bc8745"
+      "bytes": 221,
+      "sha256": "9e6b182e96cc33373adab9398b03bda35ed71bc8f872f7e8cf653e74bf4cbb9f"
     },
     "rust/CAI_NUT_MO_RUST_PI4.sh": {
       "bytes": 2522,
@@ -2675,8 +2650,8 @@
       "sha256": "ddee431260b637918aed1d9b950470aeeaf279f8c9f33a3eb97f826384237f3a"
     },
     "tools/check_object_audio_catalog.py": {
-      "bytes": 5010,
-      "sha256": "5732e1b502e44ddd5a9cb7f39af1d9f842768fdc4089b870a0f99138b8e727f9"
+      "bytes": 5011,
+      "sha256": "d76fe045605d231338ecfde24849eeb2ae1301b71b223fa0b1cdc3ee36cd03ac"
     },
     "tools/install_pi4_launcher.py": {
       "bytes": 4649,
@@ -2691,8 +2666,8 @@
       "sha256": "49329bfd0c9b9640c2abd73a362220890755f8c69158a39ec6eea1317a731b83"
     },
     "tools/target_acceptance.py": {
-      "bytes": 19301,
-      "sha256": "dc5a73ba3c96b2ee9264d8cffa8a55e262beeb306b51a2b2888812e53a631684"
+      "bytes": 19667,
+      "sha256": "87232106cd355e35b550774439b009d4eb32e3fcf4ed41f519a07b5f0347a5de"
     },
     "assets/real_sounds/catalog/everyday_doorbell.wav": {
       "bytes": 115244,
@@ -2713,6 +2688,90 @@
     "models/p10_balanced_prompts.npz": {
       "bytes": 40982,
       "sha256": "b234dc20bb791a7b5969496cb18caaedc230244815eb3d2df58ceb22f393cea0"
+    },
+    "bioacoustic/audio_events.py": {
+      "bytes": 15313,
+      "sha256": "9ef648430d0550b468f766ae3a29cdf4c038bc7616eeff8c693e159cc0f2199f"
+    },
+    "docs/AUDIO_EVENT_DETECTION.md": {
+      "bytes": 2484,
+      "sha256": "1ff56ace984cf7fb8550af91a17813acafa4b2d9e3154322ecb831e33b4b5456"
+    },
+    "docs/OBJECT_MODEL_TRAINING.md": {
+      "bytes": 2524,
+      "sha256": "c802eec38299027f3e0d656add908a607a0f94bd155c09f8882450cae410be11"
+    },
+    "assets/audio_events/yamnet.onnx": {
+      "bytes": 25789,
+      "sha256": "970ea63f4dc1aa33c86ef7d61d854319fdfe6bdd078f5b3d674ee1db5dd96471"
+    },
+    "assets/audio_events/yamnet.data": {
+      "bytes": 14915108,
+      "sha256": "1d6dff488da4712190e10f1c841252aa58011381132d0126dcd5ee56a4e7ed31"
+    },
+    "assets/audio_events/labels.txt": {
+      "bytes": 6230,
+      "sha256": "8e1267a120c1932b7273c0d0e0c5529edbb9a35512b437b1c8982baa59047051"
+    },
+    "assets/audio_events/metadata.json": {
+      "bytes": 910,
+      "sha256": "ee4cc52a90680e5f1d9b0bf8c8a74fe3c939aee97fd3b468efe88d57e941649b"
+    },
+    "assets/audio_events/SOURCE_AND_LICENSES.md": {
+      "bytes": 2783,
+      "sha256": "bc5a6ca07e3902c6d2cbb3e6edbcdadecedcf5e26920dfa2fb045e3642428c48"
+    },
+    "assets/audio_events/LICENSE_APACHE_2.0.txt": {
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "bioacoustic/corridor_sensors.py": {
+      "bytes": 7589,
+      "sha256": "e7df889ec2de63cca5c2d5ddd161b5b10cbda1b837f0d7ea16b767e665a44730"
+    },
+    "docs/CORRIDOR_ASSIST.md": {
+      "bytes": 2187,
+      "sha256": "6ecf0327f2bd04984f813602bdd7f1aa38ce08a7f618d01ea2810b6e216a8d03"
     }
-  }
+  },
+  "historical_checks_not_revalidated_after_current_edits": {
+    "local_model_and_sound_paths": "PASS",
+    "python_source_syntax": "PASS",
+    "linux_shell_lf": "PASS",
+    "target_hardware": "NOT_TESTED",
+    "native_dependencies": "Install with scripts/setup_pi4.sh on the Pi",
+    "rust_target_hardware": "NOT_TESTED_PI4_OFFLINE",
+    "unified_launcher_fixture": "PASS",
+    "pi_python_audio_regression_amd64": "PASS_55",
+    "piper_native_arm64_alsa_virtual": "PASS",
+    "pi_python_audio_callback_amd64": "PASS_5",
+    "pi_python_audio_callback_arm64_emulated": "PASS_5",
+    "pi_python_camera_regression_amd64": "PASS_30",
+    "pi_python_audio_regression_current_amd64": "PASS_35",
+    "pi_python_shared_audio_virtual_arm64": "PASS",
+    "pi_python_qemu_448x256_tts": "PASS_2_PHRASES",
+    "pi_python_qemu_448x256_camera_720p30_sustained": "FAIL",
+    "pi_python_qemu_448x256_detector_30fps": "FAIL",
+    "pi_audit_runtime_regression": "PASS_61",
+    "pi_audit_camera_regression": "PASS_37",
+    "pi_audit_detector_regression": "PASS_16",
+    "pi_audit_sensor_and_acceptance_regression": "PASS_31",
+    "pi_audit_launcher_fixture": "PASS_12",
+    "pi_audit_arm64_original_onnx": "PASS",
+    "pi_audit_arm64_uncached_vietnamese_pcm": "PASS",
+    "pi_audit_arm64_emulation_preflight": "QEMU_BLOCKED_AS_EXPECTED",
+    "pi_audit_arm64_replay_recovery": "PASS_104_SECONDS",
+    "pi_audit_arm64_final_runtime_replay": "PASS_45_SECONDS",
+    "rust_arm64_full_feature_release_build": "PASS_CROSS_BUILD_V4L2_CORTEX_A72",
+    "rust_arm64_elf_architecture": "PASS_ELF64_AARCH64_DYNAMIC_GLIBC",
+    "rust_windows_host_unit_tests": "PASS_25_OF_25",
+    "windows_python_tts_queue_contract_simulation": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
+    "pi_python_tts_queue_contract_simulation_on_windows_host": "PASS_ORDER_NO_OVERLAP_0.125S_SIMULATED_GAP",
+    "configured_speech_pause": "PASS_1.35S_IN_BOTH_PROFILES",
+    "rust_pi4_runtime_hardware": "NOT_TESTED_PI4_OFFLINE",
+    "rust_pi4_audio_camera_hardware": "NOT_TESTED_PI4_OFFLINE",
+    "rust_pi4_emulated_executable_runtime": "NOT_TESTED",
+    "pi_python_microphone_event_runtime": "NOT_TESTED_NO_PI4_MICROPHONE"
+  },
+  "historical_checks_note": "These earlier results were recorded before the current microphone, tracker, or custom-label edits; they are preserved as history and do not validate the current tree."
 }
