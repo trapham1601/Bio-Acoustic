@@ -13,6 +13,20 @@ def _existing_model(path):
     p=Path(path)
     if not p.is_file() and not p.is_dir():
         raise FileNotFoundError(f"AI checkpoint not installed: {p}. Run the P10 model setup tool first.")
+    # A ZIP download or a clone without Git LFS leaves a tiny text pointer in
+    # place of the real checkpoint.  Catch it before Ultralytics/PyTorch emits
+    # the misleading "invalid load key, 'v'" pickle error.
+    if p.is_file() and p.stat().st_size < 1024:
+        try:
+            head=p.read_bytes()[:256]
+        except OSError:
+            head=b""
+        if b"git-lfs.github.com/spec" in head or head.startswith(b"version https://git-lfs"):
+            raise RuntimeError(
+                f"Model {p} is a Git LFS pointer, not the checkpoint. "
+                "Install Git LFS and run `git lfs pull` from the project root, "
+                "then start BIO-ACOUSTIC again."
+            )
     return p
 
 
