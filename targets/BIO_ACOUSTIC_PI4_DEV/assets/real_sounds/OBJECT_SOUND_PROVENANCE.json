@@ -1,0 +1,130 @@
+{
+  "created_utc": "2026-11-18T14:10:57.204917+00:00",
+  "recordings": [
+    {
+      "filename": "car_horn.wav",
+      "original_name": "Car_Horn.wav",
+      "source": "https://commons.wikimedia.org/wiki/File:Car_Horn.wav",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Car_Horn.wav",
+      "creator": "15HPanska_Ruttner_Jan",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "upstream_sha1": "66a21379dd6a7948164073066756f3f03c86c1d4",
+      "original_sha256": "f44a161267e00c374ea6670292e70491e18f7c49a9448fc3a96960525adcfeb6",
+      "output_sha256": "2c7b3a1d1b430397f12423ac43a5ba326294543cb9a251a156dd4d7a68f8a1e0",
+      "output_path": "C:\\Users\\Administrator\\Downloads\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX_SOURCE\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX\\assets\\real_sounds\\car_horn.wav",
+      "original_duration_seconds": 3.5141458333333335,
+      "duration_seconds": 3.5141458333333335,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak": 0.428192138671875,
+      "rms": 0.05434377649963963,
+      "source_crop_seconds": [
+        0.0,
+        3.5141458333333335
+      ],
+      "processing": "Selected crop downmixed to mono, resampled to 48 kHz, PCM16, peak capped at 0.75"
+    },
+    {
+      "filename": "fan_wind.wav",
+      "original_name": "Table_ventilator.ogg",
+      "source": "https://commons.wikimedia.org/wiki/File:Table_ventilator.ogg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Table_ventilator.ogg",
+      "creator": "stephan",
+      "license": "Public domain by author (PDSounds)",
+      "license_url": "https://commons.wikimedia.org/wiki/File:Table_ventilator.ogg#Licensing",
+      "upstream_sha1": "33769fdf1d9cc0cb31eae1572136e21079626ab4",
+      "original_sha256": "fd6c831ceede2019c73185fc858b0ab09c71619655125f4f8ecb22d4053d0bbc",
+      "output_sha256": "6b83a01fc2e7daf2a80c3bdf6c8f5c3bc2424512f0f48eedbdd58bcdea7fd742",
+      "output_path": "C:\\Users\\Administrator\\Downloads\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX_SOURCE\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX\\assets\\real_sounds\\fan_wind.wav",
+      "original_duration_seconds": 42.63185416666666,
+      "duration_seconds": 8.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak": 0.75,
+      "rms": 0.019025302309550674,
+      "source_crop_seconds": [
+        10.0,
+        18.0
+      ],
+      "processing": "Selected crop downmixed to mono, resampled to 48 kHz, PCM16, peak capped at 0.75"
+    },
+    {
+      "filename": "wood_knock.wav",
+      "original_name": "Knocking_on_wood_or_door.ogg",
+      "source": "https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Knocking_on_wood_or_door.ogg",
+      "creator": "stephan",
+      "license": "Public domain by author (PDSounds)",
+      "license_url": "https://commons.wikimedia.org/wiki/File:Knocking_on_wood_or_door.ogg#Licensing",
+      "upstream_sha1": "7fae9ee6914c84f37bdf558643a07efc5f7587b0",
+      "original_sha256": "f65a210f76fd6e76757ac632585b1bbf9ffeaf35b9c3aa1466eb9dd6c7ca9590",
+      "output_sha256": "925f1d0522f40828c3c36fac22a2a41240d64a33138beba54954754d460a6d85",
+      "output_path": "C:\\Users\\Administrator\\Downloads\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX_SOURCE\\BIO_ACOUSTIC_2_0_P10_CUDA_FIX\\assets\\real_sounds\\wood_knock.wav",
+      "original_duration_seconds": 6.243270833333334,
+      "duration_seconds": 4.85025,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak": 0.567169189453125,
+      "rms": 0.029352980521970946,
+      "source_crop_seconds": [
+        0.2143125,
+        5.0645625
+      ],
+      "processing": "Selected crop downmixed to mono, resampled to 48 kHz, PCM16, peak capped at 0.75"
+    },
+    {
+      "filename": "refrigerator_hum.wav",
+      "original_name": "Large Frigidaire fridge humming - 1",
+      "creator": "FOSSarts",
+      "source": "https://freesound.org/people/FOSSarts/sounds/761930/",
+      "download": "https://cdn.freesound.org/previews/761/761930_14631530-hq.mp3",
+      "description": "Compressor recorded while running in a Frigidaire refrigerator.",
+      "source_crop_seconds": [
+        3.0,
+        6.0
+      ],
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_format": "Freesound public HQ MP3 preview of the CC0 original",
+      "downloaded_utc": "2026-11-20T05:16:40.490006+00:00",
+      "original_sha256": "3d4555e320eb160c3148932ee986282656a0f518448c31396da3054b3ebbdcc5",
+      "output_sha256": "c6e6ecc621bf892c66dead4c7e054657ebee1c120b5d9244feb9a45067da6195",
+      "output_path": "assets/real_sounds/refrigerator_hum.wav",
+      "original_duration_seconds": 8.353333333333333,
+      "duration_seconds": 3.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak": 0.035980224609375,
+      "rms": 0.014406644117612218,
+      "processing": "HQ preview decoded, cropped and downmixed to mono, DC removed, gain adjusted and edges faded, written as 48 kHz PCM16"
+    },
+    {
+      "filename": "bottle_rattle.wav",
+      "original_name": "Liquid moving in a plastic bottle",
+      "creator": "mewpudding101",
+      "source": "https://freesound.org/people/mewpudding101/sounds/265632/",
+      "download": "https://cdn.freesound.org/previews/265/265632_5000234-hq.mp3",
+      "description": "A short swish of lemon water in a plastic bottle as the bottle is moved.",
+      "source_crop_seconds": [
+        0.29,
+        0.84
+      ],
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_format": "Freesound public HQ MP3 preview of the CC0 original",
+      "downloaded_utc": "2026-11-20T05:16:40.490006+00:00",
+      "original_sha256": "4dd22e5c5af9c64d7f6f966b4a73a880af433fe8b11d8c647dd839a05dac2da3",
+      "output_sha256": "65969bf08a5ea7b58fa95a9efff7a43333bcbf4588a634866bdd544d3e347c1b",
+      "output_path": "assets/real_sounds/bottle_rattle.wav",
+      "original_duration_seconds": 8.5973125,
+      "duration_seconds": 0.55,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak": 0.07000732421875,
+      "rms": 0.015209986395930306,
+      "processing": "HQ preview decoded, cropped and downmixed to mono, DC removed, gain adjusted and edges faded, written as 48 kHz PCM16"
+    }
+  ],
+  "updated_utc": "2026-11-20T05:16:40.490006+00:00"
+}

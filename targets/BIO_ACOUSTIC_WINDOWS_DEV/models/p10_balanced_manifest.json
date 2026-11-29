@@ -1,0 +1,35 @@
+{
+  "profile": "balanced",
+  "weights": [
+    "yolo26m-seg.pt",
+    "yolo26s-depth.pt",
+    "yoloe-26s-seg.pt"
+  ],
+  "prompts": [
+    "wall",
+    "corner of wall",
+    "door",
+    "glass door",
+    "staircase",
+    "step",
+    "backpack",
+    "person",
+    "chair",
+    "table",
+    "pole",
+    "bollard",
+    "bicycle",
+    "dog",
+    "vehicle",
+    "electric fan",
+    "shoe rack"
+  ],
+  "source": "Ultralytics YOLO26/YOLOE26; download via library",
+  "license_note": "Ultralytics license may require AGPL-3.0 or Enterprise; review before commercial distribution",
+  "not_validated": "hardware speed, false negatives, real-world distance and volume",
+  "supplementary_audio_classes": {
+    "electric fan": "fan",
+    "shoe rack": "shoe rack"
+  },
+  "prompt_extension_note": "Original prompt order and embedding vectors preserved; extra class accuracy needs scene validation."
+}

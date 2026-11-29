@@ -1,0 +1,88 @@
+{
+  "recordings": [
+    {
+      "label": "refrigerator",
+      "filename": "everyday_refrigerator_door.wav",
+      "creator": "DistM",
+      "source": "https://freesound.org/people/DistM/sounds/592103/",
+      "source_title": "Fridge - Open and Close.WAV",
+      "download": "https://cdn.freesound.org/previews/592/592103_6199047-hq.mp3",
+      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_sha256": "c41f5788df5cb50e775cc5c8ba56cff91f98adc6f204f68c73f222b06696ad00",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Opening and closing action of a real refrigerator door.",
+      "output_sha256": "13c4de721431e44021ba42e4542603a1481301bf230b0e8a443671d96154d195",
+      "source_crop_seconds": [
+        [
+          8.34,
+          9.44
+        ]
+      ],
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.1,
+      "peak": 0.52,
+      "rms": 0.072262,
+      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "distribution_notice": "Fridge - Open and Close.WAV by DistM, https://freesound.org/people/DistM/sounds/592103/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
+    },
+    {
+      "label": "bottle",
+      "filename": "everyday_bottle_cap.wav",
+      "creator": "itinerantmonk108",
+      "source": "https://freesound.org/people/itinerantmonk108/sounds/578872/",
+      "source_title": "twist off cap.wav",
+      "download": "https://cdn.freesound.org/previews/578/578872_2397507-hq.mp3",
+      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_sha256": "5726abb2f31adf430277a1e4fac86ba2a5f92cf8006a62ffa3040cdd78f2c835",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "A screw cap turning and its seal clicking on a real bottle.",
+      "output_sha256": "6e4406b68323584914b60a63839780ef9c68951df70d3aded92ce2bb409d9420",
+      "source_crop_seconds": [
+        [
+          0.48,
+          1.11
+        ]
+      ],
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 0.63,
+      "peak": 0.52,
+      "rms": 0.015663,
+      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "distribution_notice": "twist off cap.wav by itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/578872/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
+    },
+    {
+      "label": "bus",
+      "filename": "everyday_bus_air_brake.wav",
+      "creator": "PostProdDog",
+      "source": "https://freesound.org/people/PostProdDog/sounds/607820/",
+      "source_title": "bus air brakes and drive away",
+      "download": "https://cdn.freesound.org/previews/607/607820_6911631-hq.mp3",
+      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_sha256": "3c3d995b323de02662eebc8fb93d4b026b183419d308ba70a7e7bb1b69e5fe0f",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "operation",
+      "description": "Air release and bus noise recorded at a city bus station.",
+      "output_sha256": "538d5dcb08c954edf42b5977571f6572c0f400606e729b6fad269ebbf4143b22",
+      "source_crop_seconds": [
+        [
+          3.15,
+          4.28
+        ]
+      ],
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.13,
+      "peak": 0.52,
+      "rms": 0.061491,
+      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "distribution_notice": "bus air brakes and drive away by PostProdDog, https://freesound.org/people/PostProdDog/sounds/607820/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
+    }
+  ]
+}

@@ -1,0 +1,617 @@
+{
+  "voice": "vi_VN-vais1000-medium.onnx",
+  "voice_sha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
+  "key_rule": "SHA-256 of exact UTF-8 phrase text",
+  "clips": [
+    {
+      "phrase": "Ba lô.",
+      "file": "ae7c4a05c2c4a8dce1091a7dc56b9394a7f51acc452bb980aa8623a236297619.wav",
+      "sha256": "81d717441f2ec8334cc93288b1eecc1b16abae57a3089361b41a451d2665399c"
+    },
+    {
+      "phrase": "Biển dừng.",
+      "file": "a9e94d3b7a37ecb9b2066f649d90267d2aa9a6f5a1c43a7b81d9f67f0859de08.wav",
+      "sha256": "f4134a6e8d4ff511acae1bae258395a4a2eceecc9d9f27a012742902965c3e0d"
+    },
+    {
+      "phrase": "Bàn chải.",
+      "file": "50a8c67e2976df73527d389e698c6ca06dde0d560664a1d89816aa6cf857ba65.wav",
+      "sha256": "18badb36362a522f23436173f98c32375451b76d6a520ad5e39ccdf79484f23f"
+    },
+    {
+      "phrase": "Bàn phím.",
+      "file": "ee6331aa744164b9579d92cc4d8ec624da4867ca188ccfc0f34262b6399e4fcd.wav",
+      "sha256": "124b9bc287d9c60561adea21228bb44a7929ebb88ed6ce2af67d0415250c1918"
+    },
+    {
+      "phrase": "Bàn ăn.",
+      "file": "d519b609d7d49350a671600abd471e514022616a7f82c10ce7d3745597646a7d.wav",
+      "sha256": "39a521967270b8eef0661887e1ea6558d17b8fe9b8f8d9161b48fadadda36201"
+    },
+    {
+      "phrase": "Bàn.",
+      "file": "16dc3a621f003eae5b1958e3eb954f4bfda3602c9f30efc656393618ca9cf171.wav",
+      "sha256": "9aa3aedd4c0172136d761d6f2f8ca358d82a472fb0221f70233bb499b338bd68"
+    },
+    {
+      "phrase": "Bánh mì kẹp.",
+      "file": "98d8f5127fd53f251f1e69ace6b46ee2ab07618894a5f38c4bc8b35ed9025207.wav",
+      "sha256": "c9fb5f15e22e7208c247517db9601fab4fac96c2259248ab37f489e3831820fe"
+    },
+    {
+      "phrase": "Bánh mì xúc xích.",
+      "file": "d4022dc8acfbd121a712bda8ee5c640776e9be7d83ffa592bea61db19213daf2.wav",
+      "sha256": "31e666e9693489f0618eac59cddba3e4ad6e1c33ad7f12ec4cf0e50bfb095eea"
+    },
+    {
+      "phrase": "Bánh ngọt.",
+      "file": "b74461c22f66ae7022b2b6baaf36d9e8b8f366c4fa04e39bd497ed72dacc433f.wav",
+      "sha256": "8e1398ebb15386f4c32528874468aa095b346b1d79b17fb2abdd926a5b6b559b"
+    },
+    {
+      "phrase": "Bánh pizza.",
+      "file": "35a20cb93045e3f547da746cf2e0213cb4d163b558ed0400425ac6b10915000a.wav",
+      "sha256": "e5c6f8f64872477c1b53a9bfb74c7f9c89eddcdeb3c593b3820436c59076cd0a"
+    },
+    {
+      "phrase": "Bánh vòng.",
+      "file": "561d46f5dd3395e3dfb1b76af600110213926fe2851576c5d59228a84094f85a.wav",
+      "sha256": "dbf1b4f8f7cdf912857762362628c3b9b852eab7b137837494763b4bf498f735"
+    },
+    {
+      "phrase": "Bát.",
+      "file": "45f88ea68fb1c444df0a69812ae793db54fb8c7f4c9bddb18f7dfb5ca9d453c9.wav",
+      "sha256": "4a9dafb6d2a48c29ca2d38bdacd94b86fd9c26056529a01a4dfd5c894ebdd358"
+    },
+    {
+      "phrase": "Bò.",
+      "file": "b844d0bad9d98a9aec8b391304899b72d30969035d3bf3bf2c295316d3ced618.wav",
+      "sha256": "0fe5751081318e00755144a84e092689b0b226646dc64fb765a06d1713001932"
+    },
+    {
+      "phrase": "Bông cải xanh.",
+      "file": "6887f2c40733e373f6e441d2f4be5eb95eec506a45dd694edf7b9d01748031fd.wav",
+      "sha256": "03a69a305f2f0a2b60814f95cf2119024f7c8a7a1d7c40519c20ab74a0634857"
+    },
+    {
+      "phrase": "Bồn cầu.",
+      "file": "68e58f57a7ea4cc2ad13ad5a24d8beb58a466ac1765fc89286607258fa4666a9.wav",
+      "sha256": "12dae72c5ed573d6f503e9fe3f7e9b87a864d657c4ba255bd5b47c20dc8debab"
+    },
+    {
+      "phrase": "Bồn rửa.",
+      "file": "346cca622ed26fe2d6a6cfc41c3dee66ded18c3de82ce2e8d05ff155678dfeca.wav",
+      "sha256": "00ad5f391156251932cd2ec19ffa4b82df88e206359568d065870c3cae9d0fb5"
+    },
+    {
+      "phrase": "Cam.",
+      "file": "ab80b5772c25ed296827938f390bd2f47899e8ad4673c0300bcda33a64556b23.wav",
+      "sha256": "e6d73f72222e0fb21d02a946e6b786baa7249a5245a52b7baf4a0c6181f2a6bd"
+    },
+    {
+      "phrase": "Chai.",
+      "file": "f95185b9ba1ab0bb2b4455ab45537d78198a444f3ce457223d8a7d0d41534362.wav",
+      "sha256": "f3332be83b22716750e45942d93c7c179e1a6e7ac4b51d6c03c720c2d5a18df1"
+    },
+    {
+      "phrase": "Chim.",
+      "file": "c4664ca384f77867ef04df90457f21415afacf3235e18552d7c7411a59307af8.wav",
+      "sha256": "10307287d3157f484b0439c7e5d1beee5eb1e965f307cc3eb652b149e62a4efa"
+    },
+    {
+      "phrase": "Chuối.",
+      "file": "e8464e5496207741205ea200256c02eb05e222de3f230ae942a288498ec56d16.wav",
+      "sha256": "0c202916b01bd6f87d04ffe101694770aeeaafe290b305bba2502a8fec9b4bd2"
+    },
+    {
+      "phrase": "Chuột máy tính.",
+      "file": "eeae2e0db58a614017a8df09e471bd37acff87aac2fb990d6c045e514c608f1a.wav",
+      "sha256": "c29cfed1949d0cc2ea2007a89056ef3314437b5e0aad4f6dd8e81c82e0254189"
+    },
+    {
+      "phrase": "Chó.",
+      "file": "71bd6ae5c5635e25ef9fe847e61403f369ea29e4290090766c684e2b87eb03ed.wav",
+      "sha256": "3371e8da8e1aa9ede351b4ea7a9cb615398b9f0c7a3370b4d15902fb06b68469"
+    },
+    {
+      "phrase": "Chậu cây.",
+      "file": "51e82179ed930a06ca1e68af4a1c3fdcb5e5c887c4aee3635120c33759c8c0fc.wav",
+      "sha256": "5d8fdde296617ebea740cf963a1dc0a08b42d7b21ea65ef698cf80f4b7775307"
+    },
+    {
+      "phrase": "Cà rốt.",
+      "file": "222c36cbb812f01ec2bdb39f5f2765c6d6dca3d34df3b460efb4d8f8528c64d0.wav",
+      "sha256": "b0356b93296af2a7ebab281f1ce891c187686f62495ee23ad0d0b43aa8f208d8"
+    },
+    {
+      "phrase": "Cà vạt.",
+      "file": "8739ebaf6c472d318daeae66178ab33bd00bd711f6c018317c00d195b5c15e95.wav",
+      "sha256": "19d42d06bdec65db50633ae1f2c0f433deb8e09a3cb313fd12faa3c5fef34dc4"
+    },
+    {
+      "phrase": "Có thể có bậc thềm bên phải.",
+      "file": "8a57589119518290c614a9dfaa0a45afc65c43c2a80b2961ea29a4e6c0d3f07e.wav",
+      "sha256": "9866483284b4962704a05287a864cbcf3ffdddae956bd51af62bac888a97b69f"
+    },
+    {
+      "phrase": "Có thể có bậc thềm bên trái.",
+      "file": "770e40b1fc0ec902e80fd6379f54166a094e7439a4e565f5440ad4ddf5085a0e.wav",
+      "sha256": "529846d0a481a5cc297781f6ac8286f97164fbd56866ba3e5f20fa4a8ecea3d7"
+    },
+    {
+      "phrase": "Có thể có bậc thềm gần camera.",
+      "file": "94011e5d559a6eb29f6381a991f159c7f102e3ff4e3301e6d1e963ace4bebe4e.wav",
+      "sha256": "cba5f5eb3325ff9438f3f3a79826262957f9cd945ed034dc1abb69877510965e"
+    },
+    {
+      "phrase": "Có thể có bậc thềm phía trước.",
+      "file": "3242f02a8b7915d5fe1552cd1c93b44d62b47ce8e782d42dc9b3938be61e50f9.wav",
+      "sha256": "1c282a7f10ecc1084d8bbf2c1d3f6515bccd667025b6b789ece06e55aa955c0f"
+    },
+    {
+      "phrase": "Có thể có cầu thang bên phải.",
+      "file": "768f8944cd96a657c2843fc28c047d88c1d4f23131965f2fe41c10540854e44a.wav",
+      "sha256": "0b21a915f5bb26aac80ce99f702bae2d47c2d10687666207e45d903dc61f4d0d"
+    },
+    {
+      "phrase": "Có thể có cầu thang bên trái.",
+      "file": "0c4868506efc829f0ac117abd7251aff5d6ac976170e31890c7ccb086d3ba6cf.wav",
+      "sha256": "73ec8a37035aa1b83bbeb63b212f9c1f12ab6e7151d1dadb0a07a2a67c8cb514"
+    },
+    {
+      "phrase": "Có thể có cầu thang gần camera.",
+      "file": "40aa96852c24394e6dc2a3fe3fc45617dd073258e268ddb00d6191f02781a31e.wav",
+      "sha256": "67d5fba033f2f99a172bba410e2869f78c09a9c77ca2a8c8e90471b48eb74b89"
+    },
+    {
+      "phrase": "Có thể có cầu thang phía trước.",
+      "file": "4ca8e1d8580fdddcc51a976fc350dae992c63839e00b4a13c0156bb6e81ac058.wav",
+      "sha256": "166d3fe0c1799e9a7b3a24bd73088a426befb43e11cb28f034a91121919d6c82"
+    },
+    {
+      "phrase": "Có thể có cột bên phải.",
+      "file": "e2fd4880104efd49aa6ffc4cc0fa0333c1a1078aca9b21038856682be5fc9174.wav",
+      "sha256": "3fb4acaac6f8a2f34d23ad1b6e80900a018dfb785ae5cc5f614de400c11b5a28"
+    },
+    {
+      "phrase": "Có thể có cột bên trái.",
+      "file": "a503ad50eb06ebce21ae5f477396702c26608ae753a8f95fc4709a800e94f5d0.wav",
+      "sha256": "fa4524546e2ae771ae2141ed1ea8bc2118f474b9130a72d8e83cf6dcd39e128f"
+    },
+    {
+      "phrase": "Có thể có cột gần camera.",
+      "file": "728474fc2c08e2c190bbe4a45c2bc3537d17dd26f4cfe0c9821a1650594c3f1a.wav",
+      "sha256": "75450dfd28cb5787d2ce2a829415f167e982baffc5c79bf04dcf96d49d37d57f"
+    },
+    {
+      "phrase": "Có thể có cột phía trước.",
+      "file": "3de29698e2390f276f32a6c9deceddc12618e5b5ae15eeb3b3cbcea9fb22418e.wav",
+      "sha256": "0b441ad7404bcc96bab6409abad1379fc58839eadf83103199fce847bd99e252"
+    },
+    {
+      "phrase": "Có thể có cửa bên phải.",
+      "file": "b903d299278eec1f7ec022d3e66b6c4d29f4d52707d5cce8e1c0e43b2da286af.wav",
+      "sha256": "f16436c2d1d0c60719bd83f4fe448268a2fbbb27fb5864d6f78effc5901c9477"
+    },
+    {
+      "phrase": "Có thể có cửa bên trái.",
+      "file": "7e26bd73a4e55806274710bbfe27493f06f7adefe08ad38f283a4f697b56d082.wav",
+      "sha256": "31cc9f75dc81be6016e9d8b56283329c2bdbbd3bad0a07107c2a1f50b58a3365"
+    },
+    {
+      "phrase": "Có thể có cửa gần camera.",
+      "file": "688e9849514945cda68f5eaf46a033828f009a2a15844e86ff71f42481784db6.wav",
+      "sha256": "436b4be9032f324a7d3360d02291fd24edc20a39e2d73419a9c2cadf30dc5c9f"
+    },
+    {
+      "phrase": "Có thể có cửa kính bên phải.",
+      "file": "108d7203258e70af9ca7c1eba8768647cc108926ff41be2e9d1a0bf555c57db0.wav",
+      "sha256": "e93f8504f360dd5b18f3c6745631807498562c9435f83f46ab4ca512f5c53502"
+    },
+    {
+      "phrase": "Có thể có cửa kính bên trái.",
+      "file": "4f29eb00ee44a102ea44e3c1e3c92faa6d8682f35c51db92766b598a83408e42.wav",
+      "sha256": "1c2d2e7ed0ece989ae0d6f5442e953213d3ca36f899d93893575d881fbd37784"
+    },
+    {
+      "phrase": "Có thể có cửa kính gần camera.",
+      "file": "9f200a796944d46402b5ca09afc892b9cf0a57d34d6a361d2509523200025f46.wav",
+      "sha256": "8dad8e36c4e5e58c8cc0edd9804b0fe13cc545d46dda86ed5d2d3a7f668e64fb"
+    },
+    {
+      "phrase": "Có thể có cửa kính phía trước.",
+      "file": "5f719526cb92f6e181e7113e8d36a4b724a51c61c5ca70ea341f7882d97bdbe3.wav",
+      "sha256": "d39456900da4ff3899c2fc6ab23dbe7845842446baad99336ef034b36b2c23eb"
+    },
+    {
+      "phrase": "Có thể có cửa phía trước.",
+      "file": "7975adc8cee63d3d99bb90fd0d17473ab3d082096a0637e071883f2507c60f50.wav",
+      "sha256": "a7bde220331b79f8e9d33d14c814af16868f581895db03dce00c7dbdadeb2152"
+    },
+    {
+      "phrase": "Có thể có góc tường bên phải.",
+      "file": "53b9050338018a86380faceabe6ce7910178e62412b38d6be0dd1c6828eade37.wav",
+      "sha256": "19764d817d1b10121ef20a6a48808a9644a0e687a621a1a33c4500f75120d825"
+    },
+    {
+      "phrase": "Có thể có góc tường bên trái.",
+      "file": "cb9ee19534d5a5e81b4852414e896270b45834080993c2564a4f8b5d15cc11bb.wav",
+      "sha256": "3d6364574aeee6e37228dc04dd5db3836e636852a87e77c27dc4b76c9e5bd5e7"
+    },
+    {
+      "phrase": "Có thể có góc tường gần camera.",
+      "file": "327f769b2cc551fc4f3ebe985baf42b20f7110aeed34a8109cbf84fce6b78b22.wav",
+      "sha256": "f9dd9b17f8de797b10a96ac6fd13d15f5b825c67f5526920a110f8ee415a4911"
+    },
+    {
+      "phrase": "Có thể có góc tường phía trước.",
+      "file": "542ec503dbf919d356d779f8851df06cacea900db126c814f7de5f4bb6ed90bd.wav",
+      "sha256": "c88a61a87d3c124d5f0b43652a33a1386674abbfbc777011f5113c8f852900cc"
+    },
+    {
+      "phrase": "Có thể có trụ chắn bên phải.",
+      "file": "23a3f85e7730cad8107f5e582b415159b92acab819e904e4bc0ab3b50b63b62b.wav",
+      "sha256": "2cef4b6c87b2a118699ae3a4257ae880b71492fc6b08bdecb7f4acb7e965a6a1"
+    },
+    {
+      "phrase": "Có thể có trụ chắn bên trái.",
+      "file": "a83d0f4138085da889cc46c63dfec03fce9bfebb8a5ee218893c80a86b028643.wav",
+      "sha256": "8ca5647248b193ec6ddcc3d1285f539c326cac3d8f1e7e249dcc3fc283b55dc3"
+    },
+    {
+      "phrase": "Có thể có trụ chắn gần camera.",
+      "file": "43a93eb4a34a2373ee6b95a6c9a42eb55e393dd51257fb199a217c0cdcabdc87.wav",
+      "sha256": "316f362e856c92b1517b89b65e2a499609226e531574ca52d01f384838a0f588"
+    },
+    {
+      "phrase": "Có thể có trụ chắn phía trước.",
+      "file": "e2c94f60769d2cbe9970c0ce0bd943c8929c217dbc6e4b4950405185a516562c.wav",
+      "sha256": "891f7ec24e7a1277a1dce58593aec62b2df70f06d4db2c37a64e9b4a9ccfb2d2"
+    },
+    {
+      "phrase": "Có thể có tường bên phải.",
+      "file": "a459e0c83bf4da611cd7d0000be0e22e348d828c9b52334911bd6fc69e6b8249.wav",
+      "sha256": "077413ed1bef63635678c7e86ac849cc0ca91c3215c105a9c18879fa5c9c8e21"
+    },
+    {
+      "phrase": "Có thể có tường bên trái.",
+      "file": "6be81e7249755f6dfe95e64ff3d9c04014bfb6b98eac820a623d15f3a7fe5b88.wav",
+      "sha256": "eca43bcb4661b6934f99f05b7eb3c5f9b1939dca18c5c1f1ab4a7aea0c4855df"
+    },
+    {
+      "phrase": "Có thể có tường gần camera.",
+      "file": "53d615c3ad958b1b7e02b6408abc32435b52e3dc3b029951e43a335ac9276a6e.wav",
+      "sha256": "5ccf435bbb72b17f0b719608e59222456028f6d99ffde1c0a1faf68dbc2b80c5"
+    },
+    {
+      "phrase": "Có thể có tường phía trước.",
+      "file": "a175ebe6645d1984a7497f2309eb8601d58e880e92392b9e2ebceccffbaa519a.wav",
+      "sha256": "495db2c62a6ee136942c2ea15e9ae2815c57aee3c56e5c14ef8dff9a9ff1b501"
+    },
+    {
+      "phrase": "Có thể có vật cản bên phải.",
+      "file": "c8e1f530664be8da4431c6a93e70863fb72434e8231b7bc199627900271a5497.wav",
+      "sha256": "f1b45e462034469b9d21514fbfe0e81367d0c05dd9316ab91615fda5bdca6aee"
+    },
+    {
+      "phrase": "Có thể có vật cản bên trái.",
+      "file": "2c2c333c78781a64d851d6aa9d9a3d7dee0fbac7dcbe3977812fad2ae6066e4b.wav",
+      "sha256": "1fd57bbafe50816306cd32eb64e44018ab0f5a0b64ad5524343a9ae6185c9c07"
+    },
+    {
+      "phrase": "Có thể có vật cản gần camera.",
+      "file": "a03a0c0b395f8b8e0ac38503060f18eeff382427d72cea4dfff833b9daea5663.wav",
+      "sha256": "f4284efc0c810cb463586bc5392df8c7d77167485cced93c6d261bfcdee85076"
+    },
+    {
+      "phrase": "Có thể có vật cản phía trước.",
+      "file": "6ab7ebd5e042b440bcb12d0f2abd814dd97a2647b40bd4f6d132aa858fc0c615.wav",
+      "sha256": "4b56d56dabd18c7e32b6e5e5b331c8fc2dcc25613d1d5eac4a0b77af7f5d76be"
+    },
+    {
+      "phrase": "Cốc.",
+      "file": "d7b437fc414fa40124371d6af9dd76add8e1dfe1835855eb8e4e4ad04479755f.wav",
+      "sha256": "9cd470f7134ac02dfd85650d7f742871dd74d12a224cca03b032477c11ef56d0"
+    },
+    {
+      "phrase": "Cừu.",
+      "file": "bb3e6ed2cbb43536efe594d3de887f5e27d4c0203b017d83029c7ba1b008cc0a.wav",
+      "sha256": "d086e67fecbc75a658efae2b63ec41313c25776b77eb26774ffd0a953e4bd64d"
+    },
+    {
+      "phrase": "Dao.",
+      "file": "650ff977e334fafa90467bbf6623878d93023c185bb7d63b82715aed04ab57d0.wav",
+      "sha256": "70ac8ff568bfdb9b183486ee8e5cc29a535eda057ee9aabf79a702df533b0919"
+    },
+    {
+      "phrase": "Diều.",
+      "file": "1a244bd4d0ea261763bacaaa02d6470486f0eda5690395a776559585b36c9c0f.wav",
+      "sha256": "3949e3380fb4564626fd8d7b48e7bb035cb7a916546b32801bef6d1b06ca2250"
+    },
+    {
+      "phrase": "Ghế dài.",
+      "file": "87fa70064bfa94305acf4ee58906bd6e1e8b1bcaf7704c3f049132d9129763c6.wav",
+      "sha256": "6c204eb673a9674147b58369ce75d65f7811507fae5c07d5c058ff509c9a4ef1"
+    },
+    {
+      "phrase": "Ghế sô pha.",
+      "file": "213826d42c0a4d8ed5694d0407c7a7697381d4a26d44f3aeca3e2d629a283840.wav",
+      "sha256": "126c8191f51615115cf3d44bc51d0d3da8ac7c16e6f3f9988aadde84beac0936"
+    },
+    {
+      "phrase": "Ghế.",
+      "file": "f8f9982546f20161a56c2f944ef29ffc421493e68d2f9f65771f254eed29b09d.wav",
+      "sha256": "641e83d37f5a43c56cf837de0fb17030e43aca824b868ed7173076c633949c2b"
+    },
+    {
+      "phrase": "Giường.",
+      "file": "44fa6911c19b0b71f38e52f85ccaf7476e6b58b87ed1a9aae26d563272c00dad.wav",
+      "sha256": "f8e75da995ee46c5c8b2112b37183ca0c5d4f87022416ad516431860793fcfcc"
+    },
+    {
+      "phrase": "Găng bóng chày.",
+      "file": "3d378de331234f5e603a8ae1d9f71837ed9be0b4f33dea6a23f9cc8d4814c2ec.wav",
+      "sha256": "8dad7fb3aac0dfa8c5b00db05c48e74e2087c713b3d23ce8f99e9cfa899b9fbd"
+    },
+    {
+      "phrase": "Gấu bông.",
+      "file": "03cce1b4465ad1347441015b54df533aec3ceecbce7ea927db765eee0de2ddbd.wav",
+      "sha256": "5d74d1060f57767d5e5d25371292936d2ce1dd60b7a0e95501cb6bddf357ba57"
+    },
+    {
+      "phrase": "Gấu.",
+      "file": "e71820d67d85de76c6c640e3ffdb1f87f084f1dbe77e51a1b5bda4de6b972f68.wav",
+      "sha256": "28c7a03367659de0032ca870a7425880f40518a40c3cf29f98a4d12340ea3cc5"
+    },
+    {
+      "phrase": "Gậy bóng chày.",
+      "file": "66af87e4673578b39c4c858d7d31a404f8ca7c01a8a4daf5a5c8dbed4413bb89.wav",
+      "sha256": "5c8c7e4dbef9ec88f9bcfb06656ffa6834ffbb42134388b2e7d52aed77939e89"
+    },
+    {
+      "phrase": "Hươu cao cổ.",
+      "file": "9de755736ee98ddb9b0cd234fc241baf6adbce89a310859a95563f33cc0455a4.wav",
+      "sha256": "cbf169d414f3efb3a845a9fe47e3204f3915d68c48da32d847ea5580e23bcb93"
+    },
+    {
+      "phrase": "Kéo.",
+      "file": "18b1617f462a2906f375a97aaf965d542c9cc35984e03fd6a26d859970126764.wav",
+      "sha256": "d476882d0710878449fa386a3c7211eb1cf0c11eaf925ee94f2bdc63f82d6086"
+    },
+    {
+      "phrase": "Kệ giày.",
+      "file": "ab4996a1280aae24484ab94190184a4f6f2a8c4255a60001c9ad1d9fbbebf593.wav",
+      "sha256": "6d064054d951ab3164c242687c584d3c2cacd1faf761df02320fd7c08b5a138c"
+    },
+    {
+      "phrase": "Kệ.",
+      "file": "a0738c961b377ea5a6705d0b1b5e79a0eb197ded4481976feba54931a3c0d878.wav",
+      "sha256": "602d7cc075401de4c8a460789001e8578a4e6a1322d31f52e6976ce59252b3dd"
+    },
+    {
+      "phrase": "Ly rượu.",
+      "file": "343a7cb41f357c638e119fdb891763f41d2eee4a217b102665cea106b752f820.wav",
+      "sha256": "a8d64bf8be01c13102908048eaa9cee94de07e64e5f3be7da7fa96b17e475e63"
+    },
+    {
+      "phrase": "Lò nướng.",
+      "file": "db16b2d95b0e4334f20d1f7c17da2ab8e0ac8f69f225305739257e89d3cbb341.wav",
+      "sha256": "aefef8eabcd180d42037314e58ac2e0014db4d402a0e02fba8386f1bb010a575"
+    },
+    {
+      "phrase": "Lò vi sóng.",
+      "file": "c892c2fd1743da824104fe24d1645e2bf717005f9dce12ce80a75349606515e1.wav",
+      "sha256": "ba12a437e8e028200d78cbf8e54c7866f331a3ddca8e5fcd6ba08092b73b87ed"
+    },
+    {
+      "phrase": "Lọ hoa.",
+      "file": "2df9999629d9c18a4a0edd8d9835daba0fd52e8653753f909de84f9e743c9f9c.wav",
+      "sha256": "1be7754da4ecb4ba15b58bb4ee0879aacce649027c258f18d7f139fa029bef80"
+    },
+    {
+      "phrase": "Máy bay.",
+      "file": "1536001528edaddae3d75278128ebba0c8d9a8bef246c975d81dbc7dd04fe45d.wav",
+      "sha256": "152e96b76843d171d60dc2edd454a8749b1b1c1b163be8abb275673528f3a11d"
+    },
+    {
+      "phrase": "Máy nướng bánh.",
+      "file": "3fe1057e1beb1ab6ac61359ed1fcb8bf675ac604cb5c58eeb744cf37602c2b6a.wav",
+      "sha256": "d978b5a6f8893ba34ee4ad058fa07b8422f9b1e9de414a12fe0f55fd21e0b7a4"
+    },
+    {
+      "phrase": "Máy sấy tóc.",
+      "file": "6d734cdc5438a4bfa96834a07d16159b58751a31dad17aa14c2cbcb60034f42f.wav",
+      "sha256": "1126ac0402fe1e44894673308823caf0f83de4bf51ba8f33742a1ca9d7477057"
+    },
+    {
+      "phrase": "Máy tính.",
+      "file": "beef13daeb533262ee4b891bf96d2fdc0679ce0ae8721aeeaffb65d49df9be79.wav",
+      "sha256": "777bbfe68d458fbb048f6425257bbf0d2e1dd9200cf6f282d2791374e0f03b3f"
+    },
+    {
+      "phrase": "Mèo.",
+      "file": "eecd1fcb8e4ed67490f2da15bf5387e7dfb222ec328ea6922108e7e1fa38ab74.wav",
+      "sha256": "ac1956c60b2b6681104920081b1c461053342e437bbb7f03c4b5c58861967488"
+    },
+    {
+      "phrase": "Người.",
+      "file": "34f11ae6b140ba9801c4537acafd402abe0bcf7d54aef47cb06db3758dd9baaa.wav",
+      "sha256": "c085ac961fd4fafe036dc84c8976d94184d9ceee35384b8efda1fc295978d3f1"
+    },
+    {
+      "phrase": "Ngựa vằn.",
+      "file": "6c60e8013de31a38a006891874392d773b351310ed25b336298ea4f2902517b1.wav",
+      "sha256": "eb3756a24de1cc10af3bf9e806f2b971a34282e287a677a24304a3f1d696ef2c"
+    },
+    {
+      "phrase": "Ngựa.",
+      "file": "843570b9fa7bf57dfac7e8d864e239db9b46701b0487b48210e8236307df45e1.wav",
+      "sha256": "1b1f428229b30be1fd2954603ae69a479726ad1a3e1f6e79711aec175b63e1b7"
+    },
+    {
+      "phrase": "Nĩa.",
+      "file": "9999d6d0ac7b9f5244db628e8097237e8f2669dd5c7d8815c2baf160fc796cd6.wav",
+      "sha256": "8a23669dd7e67fedb88d473a88df21ba9865222141430bffa46601b21da25e81"
+    },
+    {
+      "phrase": "Quạt.",
+      "file": "a0f8484e1c6a43421b562dee142d7d091dc439574bcd75974a80c74d04aceeb7.wav",
+      "sha256": "82051ec60f3eb25f4547a4475700754cca3540120ac983485bdce9c7607dc834"
+    },
+    {
+      "phrase": "Quả bóng.",
+      "file": "4224c845ddf6ce02176cfc2e233115b93c8f7aa01f717f5eacee1e965113590b.wav",
+      "sha256": "221ce8f9fde4ad6f5b7c3b94f78f239163861f81e8826904bb693df74359d835"
+    },
+    {
+      "phrase": "Sách.",
+      "file": "6bfcff97991adef8392b2caca5021142ac3f44c7f06e09979ab49be9baa1aa79.wav",
+      "sha256": "26f2b331abd6a85f380f1d4f0edf0a157c643e13cbeb0a7184785d17dd8ea193"
+    },
+    {
+      "phrase": "Thuyền.",
+      "file": "f7b2f19eaf1d0ce2d339964a100ff9706dd3aeb1a248857d03119422cafa035f.wav",
+      "sha256": "32aa54637486d9bf55ff179750823a614b5948d33a05f10d5a56316a15cbf00f"
+    },
+    {
+      "phrase": "Thìa.",
+      "file": "439f900a65e85e262286617a3b77403a1950da2280a2cee96c97ff463aadc6d7.wav",
+      "sha256": "f8d1e1df575b3dfc75c2e422a6be209485c433e0eebfb81292474a3bacabf6a7"
+    },
+    {
+      "phrase": "Ti vi.",
+      "file": "5784aca08109e69eb216a57fe04a59f3ef2d8c55af1e370964650210362984aa.wav",
+      "sha256": "347d2faff991fa2af7e0d16de7ce789d476194356359c612ec87a599103b6468"
+    },
+    {
+      "phrase": "Trụ cứu hỏa.",
+      "file": "a97ac94f9344daa8d1adf3667e8f4165f2b7923c85f7af3e453e81686179bc1c.wav",
+      "sha256": "78f4831e993b43d825cbfc07c97b9bec77f032e80efe1c201d8d0a7b023d14f0"
+    },
+    {
+      "phrase": "Tàu hỏa.",
+      "file": "621a629911843578d8dbefe8b8c7b60b5848d1af3121d44300dabd103fc916e8.wav",
+      "sha256": "c9ac74b89fe96a7921c60dba97bb3b390ccd3d603451968c2569aa0eac946420"
+    },
+    {
+      "phrase": "Táo.",
+      "file": "71b1344de22b971b441f19123d826416bf8a30348dd63b2834bcee8e09b73606.wav",
+      "sha256": "4cb849c7608dda263743a6509fc16298cddb62d60c8e325607b07b42439ee633"
+    },
+    {
+      "phrase": "Tín hiệu khoảng cách gián đoạn.",
+      "file": "cde438236994701c3deeefb9296e98d56721613d9db46347560f489c5b4d37dd.wav",
+      "sha256": "3d4dd573e48fc7b99f4cae54128d8e7f105b28dbcd90994027381a3e75c23409"
+    },
+    {
+      "phrase": "Tín hiệu nhận diện gián đoạn.",
+      "file": "cbdc0cefbe793e65b35d0acf79d24a4f9eba727a56f7d009a0c74ee725e893cd.wav",
+      "sha256": "fca5166128731d3e1f7628e924d665c2c038fdb9b8d8208c97caf9f6437ee53d"
+    },
+    {
+      "phrase": "Túi xách.",
+      "file": "cc8b8c8d6c5a05a89c3d56f1baef83dfe71e0a13f9c6361765000142defa85a0.wav",
+      "sha256": "42d6417b8bfd0bd7d051d46cf2fda54e7865f131b185d50cc9f8fe25c7391a8e"
+    },
+    {
+      "phrase": "Tủ lạnh.",
+      "file": "d4168ecd3d86b9fddaee9701a03011111a6629be2c152123f3d6fe93e4c71982.wav",
+      "sha256": "cfcea139b3333955afc65bcd4e455fa7aeff0c31de2425e7ee369d1cf889a024"
+    },
+    {
+      "phrase": "Tủ.",
+      "file": "e027d4d80bfa1976af434aff392538deacefdd7c7a188b01b31e5b201fbd75ce.wav",
+      "sha256": "bd23dff0a75c0fe2c5fb197e1575d14705ec189d96f924281222938f6fe2eb34"
+    },
+    {
+      "phrase": "Va li.",
+      "file": "623ff09c648e0c61fd73692be0f9837c80639fd5aefe89fd58600a873050e13d.wav",
+      "sha256": "c48c3a6b0f048c22da43ac989c14a40c499afc7fc8522b49d6c44855c684f830"
+    },
+    {
+      "phrase": "Voi.",
+      "file": "d447e13d8f4a4366936adb1c90136ecd340848e5785140595bccee262df498ec.wav",
+      "sha256": "d548e11086f76c8f5166494ee35031ff881c68963befc048e53e7121c2667db4"
+    },
+    {
+      "phrase": "Ván lướt sóng.",
+      "file": "9085c868a0681472021eb22cf816000309fb7d42f0dfbb77bbd4a89fb568194f.wav",
+      "sha256": "52dec74ea2edc41463f188e1476a2a8a60f9f919d572f76f8b938a7ff9168ad6"
+    },
+    {
+      "phrase": "Ván trượt tuyết.",
+      "file": "9012cbb941347abd9433b67e0ad681118a01d9d9263b657b97e66e4dbefa89c1.wav",
+      "sha256": "ee1053b2e0714e56fbdb0f446336493027aa029c3efa904a73c291169dbe5ebc"
+    },
+    {
+      "phrase": "Ván trượt.",
+      "file": "7691c73e45022a3e6309f048cace8552385624b1e360119721a75ad8769c63fa.wav",
+      "sha256": "b4b039de96a414b3c7fbfebe57892e098969ad20ad82821175298a3f81a0947c"
+    },
+    {
+      "phrase": "Vợt tennis.",
+      "file": "7d8c5592e44388531906218dee437c21cdc5d5c5ef63c683feb6e95f5ead6df3.wav",
+      "sha256": "25406e33449720677ebab8e01b1e0781a4b9b78ad5c5d63ec6f2268b1104896d"
+    },
+    {
+      "phrase": "Xe buýt.",
+      "file": "ec0d5eee78ac07ec96bf742839f54f02b817eac48be89c95bbc0eb53dbb9323a.wav",
+      "sha256": "0a180c3fd61c16237aaaff663db5c8c76dfb52cabac3bd3a3b8f8e128cc55fed"
+    },
+    {
+      "phrase": "Xe máy.",
+      "file": "3c5dd3061ab2c22eddd84c3413ab69cd991de20c394309ec219aa335c896bed1.wav",
+      "sha256": "fe4e51da1133d3e3574601ce5a088f823f91a016f39a109b79df514589e23f75"
+    },
+    {
+      "phrase": "Xe tải.",
+      "file": "f433e4a03142dac2ed57f5304903acea75b86fe3d48b38a1a1a9bdc807b103f9.wav",
+      "sha256": "82ad88cd9390469550aaeb35500f6a98cd73e756180279697bc2ee6f48a361af"
+    },
+    {
+      "phrase": "Xe đạp.",
+      "file": "cde0434937b6ce45052d14f6e0702e08445ca82b13460f4cac31d0f6812fad22.wav",
+      "sha256": "a55f7131d254b7139ad4cc7669c8100092e6d8d32b666778a5a977507203da26"
+    },
+    {
+      "phrase": "Ô tô.",
+      "file": "e64a87de7c654603e9733417f411bf9af624f61a62461f1eb6b9274bb6cca7f8.wav",
+      "sha256": "7e4b0d33eff94747b275b222aaf29b0791cdf6b2f6c7f6c6128a484da5f72a21"
+    },
+    {
+      "phrase": "Ô.",
+      "file": "a2f88acfef75083dee176445e7574de364384a13d13f08f081e4e36576f9c862.wav",
+      "sha256": "cded99a25000ec9e68a74111321cab5b7de558ad515bb9aae25b79b560d61020"
+    },
+    {
+      "phrase": "Điều khiển.",
+      "file": "f99ed2e344155d91fa8ac96cf100d72e7519f3ee21173e6f903f56cc15f4e2a6.wav",
+      "sha256": "25a31d7a240c768f4c0a3e0cf4a4245dbe52538107ec1fad7051f8f40ddc9a0a"
+    },
+    {
+      "phrase": "Điện thoại.",
+      "file": "d835f49a9b533a9681da7639204f93338b22c4b1a08de8d4138994598e19d9f2.wav",
+      "sha256": "8ce9e44b5ec54a240e342d92e645c04b25862244a440d58c73843f74bc282ea9"
+    },
+    {
+      "phrase": "Đèn giao thông.",
+      "file": "af5166af25310e7cdf1c8cadfff5578cc353e8da840087e7b4d4716775745365.wav",
+      "sha256": "17e47bbef01b238b9a8f3e046bc7bc6f7c0ea757253b7dbaa36618a5e43030be"
+    },
+    {
+      "phrase": "Đĩa bay.",
+      "file": "5138f7a4145090ff454d6bb1085d5bd36e563bff5cf03925590cf4c26dcc3f65.wav",
+      "sha256": "5e47da9030d3ac298847b16c76ae3d269237eca01a3415126f7599f2b98395a3"
+    },
+    {
+      "phrase": "Đồng hồ đỗ xe.",
+      "file": "c03afa142c88c3459911183a16bc5b7350b43550a76534f4e3abd00c1a1a703e.wav",
+      "sha256": "0a9bb95a610667ff8416f37cbea4543d12bb7109f8318efa2d5701380921e807"
+    },
+    {
+      "phrase": "Đồng hồ.",
+      "file": "4316626cd71f8ed38c6fe9face9e81540e39735d2d878dc3d4f4837611a5f6e9.wav",
+      "sha256": "81f7f0bb24ab91abf021c25aad69e727ca55813d488be8ab1a43141dc337e782"
+    }
+  ]
+}

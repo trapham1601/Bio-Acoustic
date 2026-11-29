@@ -1,0 +1,200 @@
+{
+  "recordings": [
+    {
+      "source": "https://freesound.org/people/newagesoup/sounds/369073/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/369073.wav",
+      "creator": "newagesoup",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Fist knocking on concrete wall.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "VSH-04-fist-thump-concrete wall-short.wav",
+      "label": "wall",
+      "filename": "wall.wav",
+      "duration_seconds": 1.3202083333333334,
+      "source_crop_seconds": [
+        0.01,
+        1.330204081632653
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "380060ea331b412802541f7f684013eabe1f920c08bba4e410cabdaaa561699c",
+      "output_sha256": "88d336b7448eb0dabf753e398d7edbf90e331d9c6413d47b69b7f62641786517"
+    },
+    {
+      "source": "https://freesound.org/people/newagesoup/sounds/369123/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/369123.wav",
+      "creator": "newagesoup",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Knuckle knock on a concrete wall. Used for contact with the wall forming a corner.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "VSH-39-knuckle-thump-concrete wall-short.wav",
+      "label": "corner of wall",
+      "filename": "corner_of_wall.wav",
+      "duration_seconds": 0.8783125,
+      "source_crop_seconds": [
+        0.08,
+        0.9582993197278912
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "d3050f51fd362229ea3ecd2cc12f04efbc6922a7afe00394a99b7dd8271338a9",
+      "output_sha256": "2c0670f3014b177b33a383c0f797fd55e29d9fa6b4046a32b02599cea80d4457"
+    },
+    {
+      "source": "https://freesound.org/people/OroborosNZ/sounds/273651/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/273651.wav",
+      "creator": "OroborosNZ",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "operation",
+      "description": "Automatic sliding glass door opening and closing in an airport.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "Glass door, sliding",
+      "label": "glass door",
+      "filename": "glass_door.wav",
+      "duration_seconds": 1.35,
+      "source_crop_seconds": [
+        0.0,
+        1.35
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "e8234e8c53c742fa1849372cf5a8d8f6d1f62055b0b1443e1a947acc7e04f9b6",
+      "output_sha256": "ce28f955e876efb4d1968c23f99597c38ea01654b0fbb04810eb81584c776be2"
+    },
+    {
+      "source": "https://freesound.org/people/LukeUPF/sounds/233065/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/eval/233065.wav",
+      "creator": "LukeUPF",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Actual footsteps on an indoor stone staircase.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "Stairs.wav",
+      "label": "staircase",
+      "filename": "staircase.wav",
+      "duration_seconds": 1.35,
+      "source_crop_seconds": [
+        0.03,
+        1.38
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "63b04073655e2a102eb6de9271c4d611dde3f0c9ce81726347d3bb8f458008cf",
+      "output_sha256": "6655bd0e81e2f636ebb0f6abb3cb02f90281c5bc9e768e5892f9a9b4efdb1a59"
+    },
+    {
+      "source": "https://freesound.org/people/myak12/sounds/411540/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/411540.wav",
+      "creator": "myak12",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Footfall on a staircase tread.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "footsteps on stairs.wav",
+      "label": "step",
+      "filename": "step.wav",
+      "duration_seconds": 1.35,
+      "source_crop_seconds": [
+        0.38,
+        1.73
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "6de5fb2e1214146d7f959740de3dfb0a47ed7d00391c7d2022429c18f0d13de7",
+      "output_sha256": "e3d74b191f6509d1f8475ef13e7733eb96a1ac934f8012a68d64fbd83290420a"
+    },
+    {
+      "source": "https://freesound.org/people/JoCaFe/sounds/250875/",
+      "download": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/250875.wav",
+      "creator": "JoCaFe",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Actual palm taps on a wooden table.",
+      "metadata_source": "https://zenodo.org/records/4060432/files/FSD50K.metadata.zip",
+      "original_name": "Hitting a table",
+      "label": "table",
+      "filename": "table.wav",
+      "duration_seconds": 1.35,
+      "source_crop_seconds": [
+        0.26,
+        1.61
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "51b31f58978b15f1429db88b2cdef3743bef52d5c16ac5bc178027eba0af1be2",
+      "output_sha256": "4be14a21dbcdbb5134425e68140772e53246978186f90ffd1817d7d6775fc834"
+    },
+    {
+      "label": "door",
+      "filename": "everyday_door_key_and_lock.wav",
+      "creator": "Astounded",
+      "source": "https://freesound.org/people/Astounded/sounds/477787/",
+      "source_title": "Door_Lock_unlock.wav",
+      "download": "https://cdn.freesound.org/previews/477/477787_10201334-hq.mp3",
+      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_sha256": "a5e6ca4bdfcf5a58f250c728ba9e96f6729a73e0aba4cf3e7aace8b7f82d95f0",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Mechanical clicks and knocks while operating a lock on a real wooden door.",
+      "output_sha256": "64beb0896858d5620d9d600dbe88c76a1e6fdb1e0023a30695eb4506f423c8f6",
+      "source_crop_seconds": [
+        [
+          20.45,
+          21.58
+        ]
+      ],
+      "sample_rate": 48000,
+      "channels": 1,
+      "duration_seconds": 1.13,
+      "peak": 0.52,
+      "rms": 0.04346,
+      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "distribution_notice": "Door_Lock_unlock.wav by Astounded, https://freesound.org/people/Astounded/sounds/477787/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
+    },
+    {
+      "source": "https://freesound.org/s/734237/",
+      "download": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/main/previews/freesound-originals/8f/core_cc0/734237.m4a",
+      "creator": "yfjesse",
+      "license": "CC0 1.0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Impact sound recorded on a metal handrail post.",
+      "metadata_source": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/main/site/sounds/99b.json",
+      "original_name": "Rest Stop Metal Pole",
+      "label": "pole",
+      "filename": "pole.wav",
+      "duration_seconds": 1.35,
+      "source_crop_seconds": [
+        0.01,
+        1.36
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "b2eedf5cef872cb0baa305ae2616df02908741b3ada03c375de9f07786b3ed8c",
+      "output_sha256": "051d597fb1953676b4148339450de4b3937fae75b6226860f3e86beaf7c26806"
+    },
+    {
+      "source": "https://freesound.org/s/500143/",
+      "download": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/main/previews/freesound-originals/98/core_cc0/500143.m4a",
+      "creator": "phonoflora",
+      "license": "CC0 1.0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "sound_kind": "contact",
+      "description": "Representative contact with a dock bollard: creak of synthetic mooring rope under tension.",
+      "metadata_source": "https://huggingface.co/datasets/Iuda/sescape-library/resolve/main/site/sounds/a66.json",
+      "original_name": "liner mooring hawsers creak, gangplank groans.WAV",
+      "label": "bollard",
+      "filename": "bollard.wav",
+      "duration_seconds": 0.68,
+      "source_crop_seconds": [
+        5.07,
+        5.75
+      ],
+      "processing": "Trimmed, downmixed, resampled, peak-normalized, faded, and converted to 48 kHz PCM16 WAV.",
+      "original_sha256": "9e6af60ee7d6d28c2fae8b6aca519bfb3bf49784be447fa63216bd9bb8d9e28b",
+      "output_sha256": "42b7b8cf1b64c1614b6344193d007bb8bf5582077bce1c4f9abf5242c62cb239"
+    }
+  ]
+}

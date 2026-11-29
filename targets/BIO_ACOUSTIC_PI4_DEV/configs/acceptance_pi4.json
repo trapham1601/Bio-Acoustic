@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "target": "pi4",
+  "platform": "Linux",
+  "machine": "aarch64",
+  "config": "configs/raspberry_pi_4.json",
+  "camera_width": 1280,
+  "camera_height": 720,
+  "target_fps": 30.0,
+  "minimum_detector_fps": 30.0,
+  "capture_rate_tolerance_fraction": 0.05,
+  "minimum_unique_detection_fraction": 0.99,
+  "maximum_inference_p95_ms": 33.333333333333336,
+  "warmup_seconds": 30,
+  "sustained_seconds": 7200,
+  "maximum_observation_gap_seconds": 20,
+  "maximum_storage_bytes": 120000000000,
+  "maximum_physical_memory_bytes": 4294967296,
+  "accuracy": {
+    "protocol": "COCO bounding-box AP at IoU 0.50 to 0.95",
+    "minimum_ap": null,
+    "minimum_per_class_recall": null,
+    "required_classes": ["person", "car", "bus", "motorcycle", "bicycle", "refrigerator", "bottle", "fan", "shoe rack", "wall", "corner of wall"]
+  },
+  "references": {
+    "coco_detection_evaluation": "https://cocodataset.org/dataset/detection-eval.htm",
+    "test_processes": "https://committee.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/07/94/79428.html",
+    "raspberry_pi_deployment": "https://docs.ultralytics.com/guides/raspberry-pi"
+  }
+}

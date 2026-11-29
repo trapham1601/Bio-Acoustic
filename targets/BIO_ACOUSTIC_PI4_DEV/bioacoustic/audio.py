@@ -1,0 +1,827 @@
+"""Independent binaural per-object audio with real recordings and safe callback.
+
+Synthetic sounds express detected object categories; the system does not record
+or recreate the physical sounds the objects make. Output is NOT a navigation aid.
+"""
+from contextlib import suppress
+from dataclasses import dataclass
+import queue
+import threading
+import time
+import numpy as np
+from scipy.signal import fftconvolve, lfilter
+from .alerts import PATTERNS, status_earcon
+from .hazard_audio import VALID as HAZARD_STATES, DIRECTIONS as HAZARD_DIRECTIONS, warning_wave
+
+# Distinct timbre per semantic group. No claim of acoustic similarity.
+CATEGORY_FREQ = {"person":590,"car":350,"bus":295,"truck":280,
+                 "bicycle":760,"motorcycle":430,"dog":840,"cat":920,
+                 "chair":510,"door":660,"traffic light":690}
+
+
+def frequency_for_class(class_name):
+    if class_name in CATEGORY_FREQ:
+        return CATEGORY_FREQ[class_name]
+    # Stable portable mapping rather than Python's random per-process hash().
+    return 400 + (sum((i+1)*ord(ch) for i,ch in enumerate(class_name)) % 450)
+
+@dataclass
+class _Voice:
+    track_id: int
+    class_name: str
+    azimuth_deg: float
+    elevation_deg: float
+    target_gain: float
+    gain: float = 0.0
+    sample_index: int = 0
+    history: object = None
+    filters: object = None
+    filter_direction: tuple | None = None
+    target_filters: object = None
+    proximity_strength: float = 0.5
+    apparent_motion: str = "UNKNOWN"
+    lowpass_state: float = 0.0
+    distance_band: str = "MID"
+
+@dataclass
+class _RecordingEncounter:
+    first_seen: float
+    last_seen: float
+    played: bool = False
+
+
+class SpatialAudioMixer:
+    """Offline-testable block renderer; HRTF transitions smoothed in filter domain.
+
+    It is NOT called from the device callback. There is one source per track ID.
+    """
+    BAND_GAIN = {"NEAR":0.09, "MID":0.055, "FAR":0.030, "UNKNOWN":0.035}
+    BAND_PRIORITY = {"NEAR":0,"MID":1,"FAR":2}
+
+    def __init__(self, hrtf, max_sources=4, blocksize=1024, cue_period_s=1.5,
+                 cue_duration_s=0.18, volume=0.7, sound_style="earcon",
+                 real_sounds_dir=None, recording_gain=12.0, recording_mode="loop"):
+        self.hrtf=hrtf
+        self.blocksize=int(blocksize)
+        self.max_sources=int(max_sources)
+        self.period=max(1,int(cue_period_s*hrtf.sample_rate))
+        self.duration=max(1,int(cue_duration_s*hrtf.sample_rate))
+        self.volume=float(volume)
+        self.sound_style=str(sound_style)
+        self.recording_gain = float(recording_gain)
+        if not np.isfinite(self.recording_gain) or not 0 < self.recording_gain <= 32:
+            raise ValueError("recording_gain must be in (0, 32]")
+        if self.sound_style not in ("earcon", "sonic_scene", "real_samples"):
+            raise ValueError("sound_style must be earcon, sonic_scene or real_samples")
+        if recording_mode not in ("loop", "on_detection"):
+            raise ValueError("recording_mode must be loop or on_detection")
+        self.play_on_detection = self.sound_style == "real_samples" and recording_mode == "on_detection"
+        self._recording_encounters = {}
+        self.recording_starts = 0
+        self.last_recording_class = None
+        self.sound_library=None
+        if self.sound_style=="real_samples":
+            from .real_sounds import RealSoundLibrary
+            self.sound_library=RealSoundLibrary(real_sounds_dir, hrtf.sample_rate)
+        self.recorded_alerts = bool(self.sound_library is not None and
+                                   'warning contact' in self.sound_library.recordings)
+        self._voices={}
+        self._lock=threading.Lock()
+        self.rendered_blocks=0
+        self.nonzero_rendered_blocks=0
+        self._alert_state=None
+        self._alert_started_at=0
+        self._total_samples=0
+        self.alert_transitions=0
+        self._repeat_interval_s=6.0
+        self._visual_hazard_started_at=0
+        self._visual_hazard="UNCERTAIN"
+        self._visual_hazard_direction="UNKNOWN"
+        self.hazard_transitions=0
+        self.hazard_nonzero_blocks=0
+        if self.blocksize<128 or self.max_sources<1 or not 0 <= self.volume <= 1:
+            raise ValueError("Invalid mixer configuration")
+        positions = np.arange(1, self.blocksize + 1)
+        self._gain_ramps = {
+            attack: 1 - np.exp(-positions / (attack * hrtf.sample_rate))
+            for attack in (.008, .06)
+        }
+        self._filter_blend = 1 - np.exp(-self.blocksize / (.08 * hrtf.sample_rate))
+
+    def update_scene(self, objects):
+        """Publish current scene. No audio device or ML operations here."""
+        candidates=[o for o in objects if o.status == "active"]
+        if self.sound_library is not None:
+            candidates = [obj for obj in candidates if obj.class_name in self.sound_library.recordings]
+        candidates.sort(key=lambda o:(self.BAND_PRIORITY.get(o.distance_band,3),-o.confidence,o.track_id))
+        with self._lock:
+            selected = (self._select_one_shot_sources(candidates) if self.play_on_detection
+                        else candidates[:self.max_sources])
+            wanted=set()
+            for obj in selected:
+                tid=obj.track_id; wanted.add(tid)
+                closeness=getattr(obj,'proximity_strength',None)
+                # Do not interpret a pixel proxy as a physical measurement.
+                closeness=0.5 if closeness is None else float(np.clip(closeness,0,1))
+                target=self.BAND_GAIN.get(obj.distance_band,0.02) * self.volume
+                if self.sound_style == 'real_samples':
+                    target *= self.recording_gain
+                target *= (0.82 + 0.35*closeness)
+                if getattr(obj,'apparent_motion','UNKNOWN')=='APPARENT_CLOSER':
+                    target *= 1.1
+                if tid not in self._voices:
+                    self._voices[tid]=_Voice(tid,obj.class_name,obj.azimuth_deg,obj.elevation_deg,target,
+                                            proximity_strength=closeness,
+                                            apparent_motion=getattr(obj,"apparent_motion","UNKNOWN"),
+                                            distance_band=obj.distance_band)
+                else:
+                    voice=self._voices[tid]
+                    voice.class_name=obj.class_name
+                    voice.azimuth_deg=obj.azimuth_deg
+                    voice.elevation_deg=obj.elevation_deg
+                    voice.target_gain=target
+                    voice.proximity_strength=closeness
+                    voice.apparent_motion=getattr(obj,"apparent_motion","UNKNOWN")
+                    voice.distance_band=obj.distance_band
+            for tid,v in self._voices.items():
+                if tid not in wanted:
+                    v.target_gain=0.0  # fade out rather than cutting instantly
+
+    def _select_one_shot_sources(self, candidates):
+        now = time.monotonic()
+        rearm = 4.0
+        fresh = 1.35
+        encounters = self._recording_encounters
+        for key, encounter in tuple(encounters.items()):
+            if now - encounter.last_seen >= rearm:
+                del encounters[key]
+        pending = []
+        continuing = []
+        for obj in candidates:
+            key = obj.track_id, obj.class_name
+            state = encounters.get(key)
+            if state is None:
+                state = encounters[key] = _RecordingEncounter(now, now)
+            state.last_seen = now
+            voice = self._voices.get(obj.track_id)
+            if voice is not None and voice.class_name == obj.class_name:
+                continuing.append(obj)
+            elif voice is None and not state.played and now - state.first_seen <= fresh:
+                pending.append((obj, state))
+
+        # Keep already audible cues spatially attached while their short clips play.
+        # New detections can wait briefly for a slot while they remain visible.
+        free = max(0, self.max_sources - len(self._voices))
+        started = pending[:free]
+        for obj, state in started:
+            state.played = True
+            self.recording_starts += 1
+            self.last_recording_class = obj.class_name
+        return continuing + [obj for obj, _ in started]
+
+    def set_health_state(self, new_state):
+        """Switch notification pattern for visible and non-visible users."""
+        if new_state not in PATTERNS:
+            raise ValueError("Unsupported health state")
+        with self._lock:
+            if self._alert_state != new_state:
+                self._alert_state = new_state
+                self._alert_started_at = self._total_samples
+                self.alert_transitions += 1
+
+    def set_visual_hazard(self, status, direction="UNKNOWN"):
+        """Independent continuous warning state; separate from TTS/YOLO tracks."""
+        if status not in HAZARD_STATES or direction not in HAZARD_DIRECTIONS:
+            raise ValueError("Unsupported visual hazard state")
+        with self._lock:
+            if (status,direction)!=(self._visual_hazard,self._visual_hazard_direction):
+                self.hazard_transitions+=1
+                if status != self._visual_hazard:
+                    self._visual_hazard_started_at=self._total_samples
+                self._visual_hazard=status
+                self._visual_hazard_direction=direction
+
+    def diagnostic(self):
+        with self._lock:
+            return {"active_track_ids":sorted(self._voices),
+                    "nonzero_rendered_blocks":self.nonzero_rendered_blocks,
+                    "rendered_blocks":self.rendered_blocks,
+                    "health_state":self._alert_state,
+                    "health_transitions":self.alert_transitions,
+                    "visual_hazard":self._visual_hazard,
+                    "hazard_direction":self._visual_hazard_direction,
+                    "hazard_transitions":self.hazard_transitions,
+                    "hazard_nonzero_blocks":self.hazard_nonzero_blocks,
+                    "recorded_alerts": self.recorded_alerts,
+                    "recording_gain": self.recording_gain,
+                    "recording_mode": "on_detection" if self.play_on_detection else "loop",
+                    "recording_starts": self.recording_starts,
+                    "last_recording_class": self.last_recording_class,
+                    "object_sound_classes": sorted({v.class_name for v in self._voices.values()})}
+
+    def _recorded_warning(self, n):
+        """Sparse recorded contact signals with the same master volume as objects."""
+        sr = self.hrtf.sample_rate
+        status = self._visual_hazard
+        offset = self._total_samples - self._visual_hazard_started_at
+        if status == 'UNCERTAIN':
+            return np.zeros((n, 2), np.float32)
+        period = round(sr * (6 if status == 'POSSIBLE_OBSTRUCTION' else 12))
+        position = offset % period
+        starts = (0., .24) if status == 'POSSIBLE_OBSTRUCTION' else (0., .24, .48)
+        contact = self.sound_library.notification(position, n, starts)
+        pan = {'LEFT': (1., .38), 'RIGHT': (.38, 1.)}.get(
+            self._visual_hazard_direction, (1., 1.))
+        return (contact[:, None] * np.asarray(pan) * self.volume * .30).astype(np.float32)
+
+    def _recorded_status(self, n):
+        sr = self.hrtf.sample_rate
+        offset = self._total_samples - self._alert_started_at
+        state = self._alert_state
+        if state is None:
+            return np.zeros((n, 2), np.float32)
+        if state == 'READY':
+            # A low contact heartbeat only during a quiet scene.
+            if self._voices or self._visual_hazard != 'UNCERTAIN' or offset < 30 * sr:
+                return np.zeros((n, 2), np.float32)
+            offset %= 30 * sr
+            level = .10
+        elif state == 'BOOT':
+            level = .18
+        else:
+            # The independent visual failure signal already covers this state.
+            if self._visual_hazard != 'UNCERTAIN':
+                return np.zeros((n, 2), np.float32)
+            offset %= 12 * sr
+            level = .25
+        signal = self.sound_library.notification(offset, n)
+        return np.repeat(signal[:, None], 2, axis=1) * self.volume * level
+
+    def _sonic_object_wave(self, voice, x):
+        """Non-real, recognizable category motifs, NOT reconstructed field audio.
+
+        Mildly continuous at near distances so that an object can be followed by
+        ear even when it is not announcing. Spatial and proximity cues are
+        separately applied by HRTF and distance filtering.
+        """
+        sr=float(self.hrtf.sample_rate)
+        t=x/sr
+        name=voice.class_name
+        if name in ('car','bus','truck','motorcycle'):
+            base={'car':122,'bus':91,'truck':83,'motorcycle':190}[name]
+            mod=1.0+0.035*np.sin(2*np.pi*3.4*t)
+            phase=2*np.pi*base*t
+            wave=(np.sin(phase) + .42*np.sin(2*phase)+.17*np.sin(3*phase))*mod/1.59
+        elif name=='person':
+            phase=np.mod(t*1.65,1.)
+            pulse=np.exp(-36*phase)+.68*np.exp(-43*np.mod(phase-.23,1.))
+            wave=pulse*(np.sin(2*np.pi*510*t)+.35*np.sin(2*np.pi*930*t))
+        elif name=='bicycle':
+            phase=np.mod(t*1.15,1.)
+            bell=np.exp(-7.5*phase)
+            wave=bell*(.75*np.sin(2*np.pi*770*t)+.25*np.sin(2*np.pi*1155*t))
+        elif name in ('dog','cat'):
+            phase=np.mod(t*1.4,1.)
+            pulses=np.exp(-17*phase)+0.7*np.exp(-19*np.mod(phase-.24,1.))
+            freq=390 if name=='dog' else 670
+            wave=pulses*(np.sin(2*np.pi*freq*t)+.25*np.sin(2*np.pi*freq*1.5*t))
+        else:
+            freq=frequency_for_class(name)
+            wave=(np.sin(2*np.pi*freq*t)+.22*np.sin(4*np.pi*freq*t))/1.22
+        # Distinct distance rhythm. Continuous carriers for vehicles and objects;
+        # intermittent semantic motifs (steps/chimes) preserve natural pauses.
+        rate={'NEAR':2.2,'MID':1.2,'FAR':0.7}.get(voice.distance_band,1.2)
+        shimmer=0.63 + 0.30*np.sin(2*np.pi*rate*t)**2
+        return wave*shimmer
+
+    def _render_voice(self, voice, n):
+        sr=self.hrtf.sample_rate
+        taps=int(self.hrtf.ir.shape[-1])
+        if voice.history is None:
+            voice.history=np.zeros(max(0,taps-1),dtype=np.float32)
+        direction = (voice.azimuth_deg, voice.elevation_deg)
+        if direction != voice.filter_direction:
+            voice.target_filters = np.stack(self.hrtf.filters(*direction))
+            voice.filter_direction = direction
+        target = voice.target_filters
+        if voice.filters is None:
+            voice.filters = target
+        else:
+            # Keep smoothing on every block, including after a position stops changing.
+            blend = self._filter_blend if n == self.blocksize else 1 - np.exp(-n / (.08 * sr))
+            voice.filters = (1 - blend) * voice.filters + blend * target
+        if self.sound_style == 'real_samples':
+            play = self.sound_library.one_shot if self.play_on_detection else self.sound_library.source
+            oscillator = play(voice.class_name, voice.sample_index, n)
+            gate = 1.0
+        else:
+            x = np.arange(n, dtype=np.float64) + voice.sample_index
+            if self.sound_style == 'sonic_scene':
+                oscillator = self._sonic_object_wave(voice, x)
+                gate = 1.0
+            else:
+                freq = frequency_for_class(voice.class_name)
+                phase = 2 * np.pi * freq * x / sr
+                position = np.mod(x, self.period)
+                progress = np.minimum(position / self.duration, 1.0)
+                gate = np.where(position < self.duration, np.sin(np.pi * progress)**2, 0.0)
+                oscillator = np.sin(phase) + 0.2 * np.sin(2 * phase)
+        # Fast onset preserves short contact transients. Fade-out remains soft.
+        attack = .008 if self.play_on_detection and voice.target_gain > voice.gain else .06
+        gain_mix = (self._gain_ramps[attack] if n == self.blocksize
+                    else 1 - np.exp(-np.arange(1, n + 1) / (attack * sr)))
+        gains=voice.gain+(voice.target_gain-voice.gain)*gain_mix
+        signal=(oscillator*gate*gains).astype(np.float32)
+        if self.sound_style in ('sonic_scene','real_samples'):
+            # Nearer apparent objects have brighter harmonics. Independent
+            # first-order low-pass state avoids block-boundary clicks.
+            cutoff = ({'NEAR':8000,'MID':5000,'FAR':3000,'UNKNOWN':5000}
+                      if self.sound_style == 'real_samples' else
+                      {'NEAR':3400,'MID':1600,'FAR':690}).get(voice.distance_band,1400)
+            alpha=1-np.exp(-2*np.pi*cutoff/sr)
+            filtered, zi=lfilter([alpha],[1,-(1-alpha)],signal,zi=[voice.lowpass_state])
+            voice.lowpass_state=float(zi[0]);signal=filtered.astype(np.float32)
+        voice.gain=float(gains[-1]); voice.sample_index+=n
+        x_full=np.concatenate((voice.history,signal))
+        # Transform the mono signal once and broadcast it across both ear filters.
+        stereo = fftconvolve(x_full[None, :], voice.filters, mode="full", axes=-1)
+        left, right = stereo[:, taps-1:taps-1+n]
+        voice.history=x_full[-(taps-1):].copy() if taps>1 else np.array([],dtype=np.float32)
+        if self.sound_style in ('sonic_scene','real_samples'):
+            # Mild supplemental ILD for recognizable side direction, because
+            # low-frequency motor motifs may otherwise barely separate ears.
+            # This is synthetic assistance in addition to measured HRTF IRs.
+            side=np.sin(np.radians(np.clip(voice.azimuth_deg,-70,70)))
+            left *= (1 - 0.30*side)
+            right *= (1 + 0.30*side)
+        return np.column_stack((left,right)).astype(np.float32)
+
+    def render(self, n=None):
+        n=self.blocksize if n is None else int(n)
+        if n<=0: raise ValueError("Block length must be positive")
+        out=np.zeros((n,2),dtype=np.float32)
+        with self._lock:
+            for tid,voice in list(self._voices.items()):
+                if voice.gain<2e-5 and voice.target_gain==0:
+                    del self._voices[tid]
+                    continue
+                out+=self._render_voice(voice,n)
+                if (self.play_on_detection
+                        and voice.sample_index >= self.sound_library.one_shot_length(voice.class_name)):
+                    del self._voices[tid]
+            # A short status notification works without recognized objects.
+            # Repeat failures, not the healthy/boot signals.
+            alert_offset = self._total_samples - self._alert_started_at
+            if self._alert_state in ("CAMERA_MISSING", "CAMERA_DARK", "CAMERA_SLOW", "DETECTOR_STALE", "DEPTH_STALE"):
+                alert_offset %= max(1, int(self.hrtf.sample_rate*self._repeat_interval_s))
+            elif self._alert_state=="READY":
+                # Gentle heartbeat every 30 s: the device cannot quietly fail
+                # and appear to be healthy when there is no object in view.
+                alert_offset %= int(self.hrtf.sample_rate*30)
+            if self.recorded_alerts:
+                out += self._recorded_status(n)
+            elif self._alert_state is not None:
+                out += status_earcon(self._alert_state, alert_offset, n, self.hrtf.sample_rate)
+            # Separate alert works when semantic object WAVs are missing/silent
+            # and when OS text-to-speech is busy, but is not proof of hearing.
+            hazard = (self._recorded_warning(n) if self.recorded_alerts else
+                      warning_wave(self._visual_hazard,self._visual_hazard_direction,
+                                   self._total_samples-self._visual_hazard_started_at,n,self.hrtf.sample_rate))
+            if np.max(np.abs(hazard)) > 1e-6:
+                self.hazard_nonzero_blocks+=1
+            out += hazard
+            self._total_samples += n
+            self.rendered_blocks+=1
+            if np.max(np.abs(out)) > 1e-6:
+                self.nonzero_rendered_blocks+=1
+        # Soft limiting, bounded at +/-0.8. Avoid headphone surprises.
+        return (0.8*np.tanh(out/0.8)).astype(np.float32)
+
+    def active_ids(self):
+        with self._lock:
+            return sorted(self._voices)
+
+
+def find_output_device(preferred_name, sample_rate):
+    """Pick a compatible output by name, preferring WASAPI on Windows."""
+    import sounddevice as sd
+
+    devices = sd.query_devices()
+    host_apis = sd.query_hostapis()
+    matches = [
+        index for index, device in enumerate(devices)
+        if device["max_output_channels"] >= 2
+        and preferred_name.casefold() in device["name"].casefold()
+    ]
+    matches.sort(key=lambda index: "WASAPI" not in host_apis[devices[index]["hostapi"]]["name"])
+    for index in matches:
+        try:
+            sd.check_output_settings(device=index, channels=2, dtype="float32", samplerate=sample_rate)
+        except sd.PortAudioError:
+            continue
+        return index
+    return None
+
+
+@dataclass
+class _SpeechPlayback:
+    samples: np.ndarray
+    play_before: float
+    stop_flag: threading.Event
+    started_at: float | None = None
+    last_progress_at: float | None = None
+    delivered_frames: int = 0
+    cancelled: bool = False
+
+
+class AudioOutput:
+    """Render spatial audio ahead of time and mix ready speech at the device callback."""
+
+    SPEECH_STALL_SECONDS = 2.0
+    def __init__(self,mixer,queue_depth=None,device=None):
+        self.mixer=mixer
+        if queue_depth is None:
+            queue_depth = 3 if getattr(mixer, "play_on_detection", False) else 4
+        self.device=device
+        self.device_info=None
+        self.blocks=queue.Queue(maxsize=max(2,int(queue_depth)))
+        self.running=False
+        self.worker=None
+        self.stream=None
+        self.underruns=0
+        self.device_status_events=0
+        self.callbacks=0
+        self.audible_callbacks=0  # Non-zero samples delivered to the OS stream, not proof of human audibility.
+        self.peak_callback_sample=0.0
+        self.last_prepare_error=None
+        self.last_nonzero_callback_at=None
+        self.last_callback_at=None
+        self.speech_callbacks=0
+        self._speech=None
+
+    def diagnostics(self):
+        return {"callbacks":self.callbacks,"nonzero_callbacks":self.audible_callbacks,
+                "peak_callback_sample":round(self.peak_callback_sample,6),
+                "underruns":self.underruns,"device_status_events":self.device_status_events,
+                "worker_error":self.last_prepare_error,
+                "speech_callbacks":self.speech_callbacks,
+                "seconds_since_nonzero_callback":round(time.monotonic()-self.last_nonzero_callback_at,2)
+                    if self.last_nonzero_callback_at is not None else None,
+                "stream_active":bool(self.stream is not None and self.stream.active)}
+
+    def _callback(self,outdata,frames,time_info,status):
+        now = time.monotonic()
+        self.last_callback_at = now
+        self.callbacks+=1
+        if status: self.device_status_events+=1
+        try:
+            block = self.blocks.get_nowait()
+        except queue.Empty:
+            block = None
+        if block is None or len(block) != frames:
+            outdata.fill(0)
+            self.underruns += 1
+        else:
+            outdata[:] = block
+
+        playback = self._speech
+        if (playback is not None and not playback.cancelled and not playback.stop_flag.is_set()
+                and (playback.started_at is not None or now < playback.play_before)):
+            offset = playback.delivered_frames
+            count = min(frames, len(playback.samples) - offset)
+            if count > 0:
+                # Ready speech can continue even if spatial rendering missed this block.
+                speech = outdata[:count]
+                speech *= 0.55
+                speech += playback.samples[offset:offset + count]
+                np.clip(speech, -0.8, 0.8, out=speech)
+                if playback.started_at is None:
+                    playback.started_at = now
+                playback.last_progress_at = now
+                playback.delivered_frames += count
+                self.speech_callbacks += 1
+
+        peak=float(np.max(np.abs(outdata)))
+        self.peak_callback_sample=max(self.peak_callback_sample,peak)
+        if peak>1e-6:
+            self.audible_callbacks+=1
+            self.last_nonzero_callback_at=now
+
+    def play_speech(self, samples, play_before, stop_flag):
+        """Wait until the existing stream accepts all blocks or the speech expires."""
+        if stop_flag.is_set() or time.monotonic() >= play_before:
+            return None
+        if not self.running or self._speech is not None:
+            raise RuntimeError("Shared audio output is not ready for speech")
+        playback = _SpeechPlayback(samples, play_before, stop_flag)
+        self._speech = playback
+        try:
+            while self.running and not stop_flag.is_set():
+                if playback.delivered_frames == len(samples):
+                    return playback.started_at
+                now = time.monotonic()
+                if playback.started_at is None:
+                    if now >= play_before:
+                        return None
+                elif now - (playback.last_progress_at or playback.started_at) > self.SPEECH_STALL_SECONDS:
+                    raise RuntimeError("Shared audio stream stopped accepting speech samples")
+                stop_flag.wait(0.01)
+            return None
+        finally:
+            playback.cancelled = True
+            self._speech = None
+
+    def _prepare(self):
+        try:
+            while self.running:
+                if self.blocks.full():
+                    time.sleep(0.001)
+                    continue
+                item=self.mixer.render()
+                try: self.blocks.put_nowait(item)
+                except queue.Full: pass
+        except Exception as exc:
+            self.last_prepare_error = repr(exc)
+            self.running = False
+            print("AUDIO_RENDER_FAILED",self.last_prepare_error,flush=True)
+
+    def start(self):
+        if self.running: return
+        import sounddevice as sd  # Optional dependency, only needed on actual machine.
+        try:
+            self.device_info=sd.query_devices(self.device,kind='output')
+            sd.check_output_settings(device=self.device,channels=2,
+                samplerate=self.mixer.hrtf.sample_rate,dtype='float32')
+            print("AUDIO_OUTPUT_OPENING",self.device_info.get('name','unknown'),
+                  "device=",self.device,"stereo Hz=",self.mixer.hrtf.sample_rate,flush=True)
+        except Exception as exc:
+            raise RuntimeError("No usable 2-channel 48kHz audio output. Try --list-audio-devices and --audio-device: " + str(exc)) from exc
+        self.running=True
+        try:
+            self.blocks = queue.Queue(maxsize=self.blocks.maxsize)
+            for _ in range(self.blocks.maxsize):
+                self.blocks.put_nowait(self.mixer.render())
+            self.worker=threading.Thread(target=self._prepare,name="audio-render",daemon=True)
+            self.worker.start()
+            self.stream=sd.OutputStream(samplerate=self.mixer.hrtf.sample_rate,
+                channels=2,blocksize=self.mixer.blocksize,dtype="float32",callback=self._callback,device=self.device)
+            self.stream.start()
+            print("AUDIO_OUTPUT_STARTED",self.device_info.get('name','unknown'),flush=True)
+        except Exception:
+            with suppress(Exception):
+                self.close()
+            raise
+
+    def close(self):
+        self.running=False
+        stream, self.stream = self.stream, None
+        try:
+            if stream is not None:
+                try:
+                    stream.stop()
+                finally:
+                    stream.close()
+        finally:
+            if self.worker is not None:
+                self.worker.join(timeout=2)
+                self.worker=None
+
+class _QueuedText(str):
+    """A pending utterance expires when the scene that generated it is old."""
+
+    def __new__(cls, text, track_id, created_at=None):
+        obj = str.__new__(cls, text)
+        obj.track_id = track_id
+        obj.created_at = time.monotonic() if created_at is None else created_at
+        return obj
+
+
+class _UrgentText(_QueuedText):
+    """Prioritized warning from one source."""
+
+
+class _IdentityText(_QueuedText):
+    """A class name for an object that recently entered view."""
+
+
+class TTSWorker:
+    """Serialized speech with bounded recent requests and a pause after speech."""
+
+    def __init__(self, enabled=False, max_pending=2, min_interval_s=2.5):
+        self.enabled=enabled
+        self.requests=queue.Queue(maxsize=max_pending)
+        self.stop_flag=threading.Event()
+        self.thread=None
+        self.min_interval=float(min_interval_s)
+        self.min_silence_s=8.0
+        self.max_request_age_s=6.0
+        self.last_spoken=float("-inf")
+        self.last_by_id={}
+        self.initialized=threading.Event()
+        self.initialization_error=None
+        self.voice_name=None
+        self.spoken_count=0
+        self.expired_count=0
+        self.speech_error=None
+        self.device=None
+        self.sample_rate=48000
+        self.volume=0.35
+        self.playback=None
+        self._request_lock=threading.Lock()
+        self._speaking=False
+        self.identity_spoken_count=0
+        self.identity_start_ms=None
+
+    def diagnostics(self):
+        return {"enabled":self.enabled,"initialized":self.initialized.is_set(),
+                "initialization_error":self.initialization_error,
+                "selected_voice":self.voice_name,"spoken_count":self.spoken_count,
+                "last_error":self.speech_error,"queued":self.requests.qsize(),
+                "expired_requests":self.expired_count,
+                "identity_spoken_count":self.identity_spoken_count,
+                "last_identity_submit_to_output_ms":self.identity_start_ms,
+                "minimum_silence_s":self.min_silence_s}
+
+    def start(self):
+        if self.enabled and self.thread is None:
+            self.thread=threading.Thread(target=self._run,name="tts-serialized",daemon=True)
+            self.thread.start()
+
+    def _enqueue(self, track_id, text, urgent):
+        if not self.enabled:
+            return
+        now = time.monotonic()
+        with self._request_lock:
+            if now-self.last_by_id.get(track_id, float("-inf")) < self.min_interval:
+                return
+            pending = []
+            while True:
+                try:
+                    item = self.requests.get_nowait()
+                except queue.Empty:
+                    break
+                if item is None:
+                    continue
+                if now-getattr(item, "created_at", now) > self.max_request_age_s:
+                    self.expired_count += 1
+                    continue
+                if getattr(item, "track_id", None) == track_id or str(item) == str(text):
+                    continue
+                if not urgent or isinstance(item, _UrgentText):
+                    pending.append(item)
+            if len(self.last_by_id) > 256:
+                self.last_by_id = {key: value for key, value in self.last_by_id.items()
+                                   if now-value < 120}
+            self.last_by_id[track_id] = now
+            if urgent:
+                current = _UrgentText(str(text), track_id, now)
+                pending.insert(0, current)
+            elif not any(isinstance(item, _UrgentText) for item in pending):
+                pending.append(_QueuedText(str(text), track_id, now))
+            pending = pending[:self.requests.maxsize] if urgent else pending[-self.requests.maxsize:]
+            for item in pending:
+                try:
+                    self.requests.put_nowait(item)
+                except queue.Full:
+                    break
+
+    def announce(self, track_id, text):
+        self._enqueue(track_id, text, urgent=False)
+
+    def announce_urgent(self, track_id, text):
+        self._enqueue(track_id, text, urgent=True)
+
+    def announce_identity(self, label, text):
+        if not self.enabled:
+            return False
+        with self._request_lock:
+            now = time.monotonic()
+            if (self._speaking or not self.requests.empty()
+                    or now - self.last_spoken < self.min_silence_s):
+                return False
+            self.requests.put_nowait(_IdentityText(text, label, now))
+            return True
+
+    def cancel(self, track_id):
+        with self._request_lock:
+            pending = []
+            while True:
+                try:
+                    item = self.requests.get_nowait()
+                except queue.Empty:
+                    break
+                if getattr(item, "track_id", None) != track_id:
+                    pending.append(item)
+            for item in pending:
+                try:
+                    self.requests.put_nowait(item)
+                except queue.Full:
+                    break
+
+    def _next_request(self):
+        while not self.stop_flag.is_set():
+            delay = self.min_silence_s - (time.monotonic()-self.last_spoken)
+            if delay > 0:
+                self.stop_flag.wait(min(delay, .2))
+                continue
+            with self._request_lock:
+                try:
+                    item = self.requests.get_nowait()
+                except queue.Empty:
+                    pass
+                else:
+                    if item is None:
+                        return None
+                    age_limit = self.max_request_age_s
+                    if isinstance(item, _IdentityText):
+                        age_limit = min(age_limit, 1.0)
+                    item.play_before = item.created_at + age_limit
+                    if time.monotonic() >= item.play_before:
+                        self.expired_count += 1
+                    else:
+                        self._speaking = True
+                        return item
+            self.stop_flag.wait(.02)
+        return None
+
+    def _run(self):
+        try:
+            import sys
+            from . import piper_tts
+            if piper_tts.is_installed() or (
+                    self.playback is not None and piper_tts.has_phrase_cache()):
+                options = {"playback": self.playback} if self.playback is not None else {}
+                engine = piper_tts.PiperSpeech(
+                    self.device, self.sample_rate, self.volume, self.stop_flag, **options)
+                speak, stop = engine.speak, engine.close
+                self.voice_name = "Piper vi_VN-vais1000-medium"
+            else:
+                if self.playback is not None:
+                    raise RuntimeError("Install Piper or restore the Vietnamese speech cache")
+                import pyttsx3
+                engine = pyttsx3.init()
+                voices = engine.getProperty("voices") or []
+                vi = next((voice for voice in voices if any(
+                    tag in str(value).lower().replace("_", "-")
+                    for value in (getattr(voice, "name", ""), voice.id, getattr(voice, "languages", []))
+                    for tag in ("vietnam", "vi-vn", "tiếng việt")
+                )), None)
+                if vi is not None:
+                    engine.setProperty("voice", vi.id)
+                elif sys.platform == "win32":
+                    engine.stop()
+                    raise RuntimeError("Install the local Piper Vietnamese runtime and voice, or a Vietnamese Windows voice")
+                self.voice_name = vi.name if vi is not None else "DEFAULT (Vietnamese not confirmed)"
+
+                def speak(text):
+                    engine.say(text)
+                    engine.runAndWait()
+
+                stop = engine.stop
+            print('TTS_ENGINE_READY',self.voice_name,flush=True)
+            self.initialized.set()
+        except Exception as exc:
+            self.initialization_error=repr(exc)
+            self.enabled=False
+            self.initialized.set()
+            print("TTS_UNAVAILABLE",self.initialization_error,flush=True)
+            return
+        try:
+            while not self.stop_flag.is_set():
+                item = self._next_request()
+                if item is None: break
+                try:
+                    played = speak(item)
+                    if self.stop_flag.is_set():
+                        break
+                    if played is False:
+                        self.expired_count += 1
+                        self.speech_error = None
+                        continue
+                    self.spoken_count+=1
+                    if isinstance(item, _IdentityText):
+                        self.identity_spoken_count += 1
+                        output_at = getattr(engine, "last_output_at", None)
+                        if output_at is not None:
+                            self.identity_start_ms = round((output_at - item.created_at) * 1000, 1)
+                    self.last_spoken=time.monotonic()
+                    self.speech_error=None
+                except Exception as exc:
+                    if self.stop_flag.is_set():
+                        break
+                    self.speech_error=repr(exc)
+                    print("TTS_FAILED",self.speech_error,flush=True)
+                finally:
+                    with self._request_lock:
+                        self._speaking = False
+        finally:
+            try: stop()
+            except Exception: pass
+
+    def close(self):
+        self.stop_flag.set()
+        if self.thread:
+            try: self.requests.put_nowait(None)
+            except queue.Full: pass
+        if self.thread: self.thread.join(timeout=2)
+        self.thread=None

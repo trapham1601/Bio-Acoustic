@@ -1,0 +1,119 @@
+{
+  "platform": "linux_arm64",
+  "profile": "PI4_4GB_CPU_720P30_CANDIDATE_UNVERIFIED",
+  "camera": {
+    "backend": "v4l2",
+    "device": 0,
+    "width": 1280,
+    "height": 720,
+    "target_fps": 30,
+    "fourcc": "MJPG",
+    "buffer_size": 1,
+    "auto_recover": true,
+    "fallback_devices": [],
+    "recovery_retry_s": 4,
+    "strict_frame_size": true,
+    "minimum_usable_fps": 27,
+    "slow_read_threshold_s": 0.18,
+    "recovery_slow_warmup_s": 3.5,
+    "recovery_low_fps_hold_s": 2.5
+  },
+  "inference": {
+    "provider_preference": [
+      "CPUExecutionProvider"
+    ],
+    "require_cuda": false
+  },
+  "detector": {
+    "cpu_threads": 3,
+    "model": "assets/yolov8n.onnx",
+    "confidence": 0.5,
+    "iou": 0.45,
+    "input_width": 0,
+    "input_height": 0,
+    "backend": "yolov8_onnx"
+  },
+  "depth": {
+    "cpu_threads": 1,
+    "enabled": true,
+    "model": "models/depth_anything_v2_small.onnx",
+    "update_hz": 2,
+    "input_width": 378,
+    "input_height": 210,
+    "near_is_large": true,
+    "model_family": "depth_anything_v2_small",
+    "require_fresh_depth_for_audio": true,
+    "max_frame_gap_ms": 1200
+  },
+  "tracker": {
+    "max_age_frames": 12,
+    "min_hits": 1,
+    "iou_threshold": 0.2,
+    "smooth": 0.4
+  },
+  "scene": {
+    "horizontal_fov_deg": 70,
+    "vertical_fov_deg": 43,
+    "depth_near": 0.68,
+    "depth_mid": 0.35,
+    "proximity_mode": "box"
+  },
+  "hrtf": {
+    "file": "assets/hrtf.sofa",
+    "elevation_deg": 0,
+    "azimuth_sign": -1,
+    "output_gain": 30
+  },
+  "audio": {
+    "enabled": true,
+    "sample_rate": 48000,
+    "channels": 2,
+    "preferred_device_name": "USB",
+    "blocksize": 1024,
+    "max_simultaneous_sources": 2,
+    "cue_period_s": 1.8,
+    "cue_duration_s": 0.15,
+    "volume": 0.28,
+    "speech_enabled": true,
+    "sound_style": "real_samples",
+    "recording_mode": "on_detection",
+    "real_sounds_dir": "assets/real_sounds",
+    "speech_mode": "objects_and_alerts",
+    "speech_cooldown_s": 25,
+    "speech_repeat_s": 90,
+    "speech_stable_s": 1.5,
+    "speech_pause_s": 1.35,
+    "recorded_alerts": true,
+    "recording_gain": 12.0
+  },
+  "sensors": {
+    "i2c_bus": 1,
+    "vl53l1x_address": "0x29",
+    "bno055_address": "0x28",
+    "mounting_calibrated": false
+  },
+  "acceptance": {
+    "camera_fps": 30,
+    "minimum_usable_capture_fps": 27,
+    "detector_fps": 30,
+    "required_soak_seconds": 7200
+  },
+  "storage": {
+    "budget_bytes": 120000000000,
+    "log_max_bytes": 10485760,
+    "log_backups": 3
+  },
+  "capabilities": {
+    "camera": "USB UVC 1280x720 at requested 30 FPS",
+    "detector": "YOLOv8n ONNX COCO 80 labels",
+    "depth": "Depth Anything V2 Small relative depth only",
+    "semantic_wall_segmentation": false,
+    "unsupported_identity_classes": [
+      "fan",
+      "shoe rack"
+    ],
+    "metric_distance_calibrated": false,
+    "readiness": "NOT_TESTED_ON_PI4",
+    "same_functionality_gate": "BLOCKED wall/corner and custom identity coverage incomplete"
+  }
+}

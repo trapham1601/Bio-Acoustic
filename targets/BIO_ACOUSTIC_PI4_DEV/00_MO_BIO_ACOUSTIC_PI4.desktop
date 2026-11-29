@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=BIO-ACOUSTIC Pi 4
+Comment=Choose and launch BIO-ACOUSTIC for Raspberry Pi 4
+Icon=audio-headphones
+Terminal=true
+Categories=Utility;
+TryExec=/usr/bin/python3
+Exec=/usr/bin/python3 -I -B -c "import os, sys\nfrom pathlib import Path\nfrom urllib.parse import urlsplit\nfrom urllib.request import url2pathname\nsource = sys.argv[1] if len(sys.argv) == 2 else ''\nuri = urlsplit(source) if source.startswith('file:') else None\nif uri and uri.netloc.lower() not in ('', 'localhost'):\n    raise SystemExit('Open the launcher from the local BIO-ACOUSTIC folder.')\ndesktop = Path(url2pathname(uri.path) if uri else source)\nif not desktop.is_absolute() or not desktop.is_file():\n    raise SystemExit('Open the launcher from the copied BIO-ACOUSTIC folder.')\nscript = desktop.resolve().parent / 'scripts' / 'launch_pi4.sh'\nif not script.is_file():\n    raise SystemExit('Copy the entire BIO-ACOUSTIC folder before opening the launcher.')\nos.execv('/bin/bash', ('bash', str(script), '--desktop'))" %k

@@ -1,0 +1,100 @@
+{
+  "platform": "windows",
+  "profile": "P10_BENCHMARK_BALANCED_EXPERIMENTAL",
+  "camera": {
+    "backend": "msmf",
+    "device": 0,
+    "width": 1280,
+    "height": 720,
+    "target_fps": 30,
+    "fourcc": "MJPG",
+    "buffer_size": 1,
+    "auto_recover": true,
+    "fallback_devices": [
+      1,
+      2
+    ],
+    "recovery_retry_s": 4,
+    "strict_frame_size": true,
+    "minimum_usable_fps": 27,
+    "slow_read_threshold_s": 0.18,
+    "recovery_slow_warmup_s": 3.5,
+    "recovery_low_fps_hold_s": 2.5
+  },
+  "inference": {
+    "provider_preference": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "require_cuda": true
+  },
+  "detector": {
+    "backend": "ultralytics",
+    "model": "models/yolo26m-seg.pt",
+    "confidence": 0.48,
+    "copy_masks": false,
+    "imgsz": 640,
+    "single_frame_cuda": true
+  },
+  "depth": {
+    "enabled": true,
+    "backend": "yolo26_metric",
+    "model": "models/yolo26s-depth.pt",
+    "imgsz": 768,
+    "update_hz": 5,
+    "require_fresh_depth_for_audio": true,
+    "max_frame_gap_ms": 1200,
+    "single_frame_cuda": true
+  },
+  "tracker": {
+    "max_age_frames": 20,
+    "min_hits": 1,
+    "iou_threshold": 0.2,
+    "smooth": 0.4
+  },
+  "scene": {
+    "horizontal_fov_deg": 70,
+    "vertical_fov_deg": 43,
+    "depth_near": 0.85,
+    "depth_mid": 0.6,
+    "proximity_mode": "box"
+  },
+  "hrtf": {
+    "file": "assets/hrtf.sofa",
+    "elevation_deg": 0,
+    "azimuth_sign": -1,
+    "output_gain": 30
+  },
+  "audio": {
+    "enabled": true,
+    "sample_rate": 48000,
+    "channels": 2,
+    "blocksize": 1024,
+    "max_simultaneous_sources": 3,
+    "cue_period_s": 1.5,
+    "cue_duration_s": 0.18,
+    "volume": 0.28,
+    "speech_enabled": true,
+    "sound_style": "real_samples",
+    "recording_mode": "on_detection",
+    "real_sounds_dir": "assets/real_sounds",
+    "preferred_device_name": "CX31993",
+    "speech_mode": "objects_and_alerts",
+    "speech_cooldown_s": 25,
+    "speech_repeat_s": 90,
+    "speech_stable_s": 1.5,
+    "speech_pause_s": 1.35,
+    "recorded_alerts": true,
+    "recording_gain": 12.0
+  },
+  "surfaces": {
+    "enabled": true,
+    "model": "models/yoloe-26s-seg.pt",
+    "prompt_embeddings": "models/p10_balanced_prompts.npz",
+    "update_hz": 1.2,
+    "max_age_s": 2,
+    "repeat_s": 4,
+    "imgsz": 640,
+    "single_frame_cuda": true
+  }
+}

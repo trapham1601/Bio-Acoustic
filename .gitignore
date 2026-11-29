@@ -1,0 +1,94 @@
+# =============================
+# BIO_ACOUSTIC - Git Ignore
+# =============================
+
+# Python environments
+.venv/
+.venv-*/
+venv/
+venv-*/
+env/
+site-packages/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python distributions
+build/
+dist/
+*.whl
+
+# Rust build
+target/
+**/rust/target/
+
+# Bundled Piper runtimes
+**/rust/bin/piper-aarch64/
+**/rust/bin/piper-windows/
+**/rust/bin/piper-x64/
+
+# AI Models
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.gguf
+*.tflite
+*.ckpt
+*.engine
+*.h5
+
+# Runtime binaries
+*.dll
+*.so
+*.so.*
+*.dylib
+*.exe
+*.lib
+*.pdb
+
+# CUDA and TensorRT
+cuda/
+cudnn/
+tensorrt/
+
+# Caches and logs
+.cache/
+cache/
+logs/
+*.log
+temp/
+tmp/
+
+# Compressed archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+*.z[0-9][0-9]
+
+# IDE
+.idea/
+.vscode/
+.vs/
+
+# System
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Security
+.env
+.env.*
+!.env.example
+secrets.json
+secrets.yaml
+secrets.toml
+*.pem
+*.key
