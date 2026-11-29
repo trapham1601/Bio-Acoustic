@@ -458,6 +458,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     hz=hz if hz is not None else 0.0
                     cv2.putText(image,f"CAMERA {hz:.1f}/{cfg['camera']['target_fps']} FPS | DETECTOR {det_worker.meter.recent_hz():.1f} FPS",
                                 (8,44),cv2.FONT_HERSHEY_SIMPLEX,0.54,(255,220,0),2)
+                    if cfg.get("inference", {}).get("runtime_device") == "cpu":
+                        cv2.putText(image,"CPU EXPERIMENTAL - NOT VALIDATED FOR NAVIGATION",
+                                    (8,64),cv2.FONT_HERSHEY_SIMPLEX,.46,(0,165,255),1)
                     if frame_status.get("frame_size_mismatch"):
                         message="WRONG FRAME SIZE: REQUIRE 1280x720"
                     elif frame_status.get("frame_health") and frame_status["frame_health"].get("suspected_blank_or_dark"):
@@ -521,6 +524,8 @@ def main():
     root=Path(__file__).resolve().parent.parent
     p=argparse.ArgumentParser()
     p.add_argument("--config",default=str(root/"configs"/("windows_spatial_audio_30fps.json" if platform.system()=="Windows" else "raspberry_pi_4.json")))
+    p.add_argument("--device", choices=("auto", "cpu", "cuda"),
+                   help="Override inference device; auto probes CUDA, then uses experimental CPU mode")
     p.add_argument("--headless",action="store_true")
     p.add_argument("--camera-device",type=int,help="Override camera ID from config")
     p.add_argument("--camera-backend",choices=["auto","dshow","msmf","v4l2"],help="Override camera backend")
@@ -583,6 +588,13 @@ def main():
         from .singleton import SingleInstance,AlreadyRunning
         try:
             with SingleInstance():
+                if args.device is not None:
+                    from .hardware import configure_device
+                    cfg, reason = configure_device(cfg, args.device)
+                    selected = cfg["inference"]["runtime_device"]
+                    print("AI_DEVICE", selected.upper(), reason, flush=True)
+                    if selected == "cpu":
+                        print("CPU EXPERIMENTAL: slower perception; not validated for navigation.", flush=True)
                 execute(cfg,args.headless,args.no_audio,args.seconds)
         except AlreadyRunning as exc:
             p.error(str(exc))

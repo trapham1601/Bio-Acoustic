@@ -17,7 +17,7 @@ if not "%bio_status%"=="0" goto setup_failed
 
 :launch
 echo Opening BIO-ACOUSTIC Windows...
-".venv\Scripts\python.exe" -B -m bioacoustic.live --config configs/windows_p10_balanced.json %*
+".venv\Scripts\python.exe" -B -m bioacoustic.live --config configs/windows_p10_balanced.json --device auto %*
 set "bio_status=%errorlevel%"
 if "%bio_status%"=="0" goto done
 echo BIO-ACOUSTIC stopped with exit code %bio_status%.
