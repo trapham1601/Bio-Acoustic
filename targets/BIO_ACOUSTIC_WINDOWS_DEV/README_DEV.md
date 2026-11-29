@@ -22,9 +22,11 @@ shoe rack can trigger a cue on their first eligible semantic result. New YOLOE
 labels for doorbell, electric kettle, vacuum cleaner and washing machine use
 short CC0 field-recording excerpts and Vietnamese names.
 
-Recognized objects with a local recording start a short spatial cue at detection.
-The mixer keeps only a few simultaneous cues and discards outdated pending events.
-Each cue plays once while that track remains in view. Recording credits are in
+Recognized objects with a local recording start a spatial auditory icon that
+repeats with a class-specific quiet gap while the track remains active. The cue's
+stereo position follows the track, fades when tracking expires, and is limited to
+three simultaneous sources. TTS scheduling remains independent. These are recorded
+class cues, not a live microphone recording of the detected object. Recording credits are in
 assets/real_sounds/CATALOG_CREDITS.md. Verify class coverage with
 .venv\Scripts\python.exe tools\check_object_audio_catalog.py --profile windows
 

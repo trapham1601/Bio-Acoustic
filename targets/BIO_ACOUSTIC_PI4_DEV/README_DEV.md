@@ -49,9 +49,11 @@ washing-machine recordings in its sound catalog. The current Pi COCO detector
 does not identify those four classes, so their cues cannot auto-trigger in this
 profile yet. Windows YOLOE has those four prompts enabled.
 
-Recognized objects with a local recording start a short spatial cue at detection.
-The mixer keeps two simultaneous cues and discards outdated pending events.
-Each cue plays once while that track remains in view. Recording credits are in
+Recognized objects with a local recording start a spatial auditory icon that
+repeats with a class-specific quiet gap while the track remains active. The cue's
+stereo position follows the track, fades when tracking expires, and is limited to
+two simultaneous sources. TTS scheduling remains independent. These are recorded
+class cues, not a live microphone recording of the detected object. Recording credits are in
 assets/real_sounds/catalog_*.json. Run the following command to verify class coverage
 .venv/bin/python tools/check_object_audio_catalog.py --profile pi4
 

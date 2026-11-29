@@ -125,7 +125,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     semantic_objects = SemanticObjectScene(
         cfg["scene"], max_age_s=surface_cfg.get("max_age_s", 2),
         max_depth_gap_ms=cfg["depth"].get("max_frame_gap_ms", 1200),
-        include_all_labels=mixer.play_on_detection)
+        include_all_labels=(mixer.play_on_detection or mixer.track_sound_with_object))
     surface_worker=None
     if surface_cfg.get('enabled',False):
         from .runtime import SurfaceWorker

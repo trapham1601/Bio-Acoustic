@@ -37,6 +37,15 @@ GAP_SECONDS = {
     'fan': 2.5, 'refrigerator': 4.0, 'bottle': 6.0, 'shoe rack': 5.0, 'shelf': 5.0, 'bookcase': 5.0,
     'cabinet': 5.0, 'table': 5.0, 'car horn': 12.0,
 }
+TRACKING_DEFAULT_GAP_SECONDS = 2.2
+TRACKING_GAP_SECONDS = {
+    'person': 1.2, 'car': 1.5, 'vehicle': 1.5, 'truck': 1.8, 'bus': 1.8,
+    'motorcycle': 1.5, 'bicycle': 1.8, 'dog': 2.5, 'cat': 2.5,
+    'fan': 1.8, 'refrigerator': 2.5, 'bottle': 2.3,
+    'shoe rack': 2.5, 'shelf': 2.5, 'bookcase': 2.5, 'cabinet': 2.5,
+    'table': 2.5, 'car horn': 8.0, 'doorbell': 6.0,
+    'electric kettle': 2.2, 'vacuum cleaner': 1.8, 'washing machine': 2.2,
+}
 CLIP_SECONDS = {
     'person': 2.6, 'car': 4.0, 'vehicle': 4.0, 'truck': 4.0, 'bus': 4.0,
     'motorcycle': 3.0, 'fan': 3.0, 'refrigerator': 3.0, 'bottle': .65, 'shoe rack': .8, 'shelf': .8,
@@ -162,17 +171,20 @@ class RealSoundLibrary:
             out[valid] += sample[index[valid]]
         return out
 
-    def source(self, class_name, position, length):
+    def source(self, class_name, position, length, gap_seconds=None, start_offset=0):
         """Get continuous mono float32 samples; quiet gaps between animal/bell clips."""
         a = self.recordings.get(class_name)
         if a is None:
             return np.zeros(length, dtype=np.float32)
-        silence = round(GAP_SECONDS.get(class_name, 0)*self.target_rate)
-        period = len(a) + silence
+        start = min(len(a) - 1, max(0, int(start_offset)))
+        segment_length = len(a) - start
+        gap = GAP_SECONDS.get(class_name, 0) if gap_seconds is None else gap_seconds
+        silence = round(max(0.0, float(gap))*self.target_rate)
+        period = segment_length + silence
         ix = (np.arange(length, dtype=np.int64)+int(position))%period
-        valid = ix < len(a)
+        valid = ix < segment_length
         out = np.zeros(length, dtype=np.float32)
-        out[valid] = a[ix[valid]]
+        out[valid] = a[start + ix[valid]]
         if class_name in ('car', 'bus', 'truck', 'vehicle') and 'car horn' in self.recordings:
             # Occasional recorded horn identifies the vehicle icon, with long gaps.
             horn = self.recordings['car horn']
@@ -181,3 +193,9 @@ class RealSoundLibrary:
             active = (horn_index >= 0) & (horn_index < len(horn))
             out[active] += .45 * horn[horn_index[active]]
         return out
+
+    def tracking_source(self, class_name, position, length):
+        """Repeat an onset-aligned object recording with a quiet tracking gap."""
+        return self.source(class_name, position, length,
+                           TRACKING_GAP_SECONDS.get(class_name, TRACKING_DEFAULT_GAP_SECONDS),
+                           self.onsets.get(class_name, (0, 0))[0])

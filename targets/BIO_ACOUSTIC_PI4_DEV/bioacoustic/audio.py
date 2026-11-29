@@ -73,9 +73,11 @@ class SpatialAudioMixer:
             raise ValueError("recording_gain must be in (0, 32]")
         if self.sound_style not in ("earcon", "sonic_scene", "real_samples"):
             raise ValueError("sound_style must be earcon, sonic_scene or real_samples")
-        if recording_mode not in ("loop", "on_detection"):
-            raise ValueError("recording_mode must be loop or on_detection")
+        if recording_mode not in ("loop", "on_detection", "tracking"):
+            raise ValueError("recording_mode must be loop, on_detection or tracking")
+        self.recording_mode = str(recording_mode)
         self.play_on_detection = self.sound_style == "real_samples" and recording_mode == "on_detection"
+        self.track_sound_with_object = self.sound_style == "real_samples" and recording_mode == "tracking"
         self._recording_encounters = {}
         self.recording_starts = 0
         self.last_recording_class = None
@@ -134,8 +136,17 @@ class SpatialAudioMixer:
                                             proximity_strength=closeness,
                                             apparent_motion=getattr(obj,"apparent_motion","UNKNOWN"),
                                             distance_band=obj.distance_band)
+                    if self.track_sound_with_object:
+                        self.recording_starts += 1
+                        self.last_recording_class = obj.class_name
                 else:
                     voice=self._voices[tid]
+                    if voice.class_name != obj.class_name and self.track_sound_with_object:
+                        voice.sample_index = 0
+                        voice.lowpass_state = 0.0
+                        voice.history = None
+                        self.recording_starts += 1
+                        self.last_recording_class = obj.class_name
                     voice.class_name=obj.class_name
                     voice.azimuth_deg=obj.azimuth_deg
                     voice.elevation_deg=obj.elevation_deg
@@ -214,7 +225,8 @@ class SpatialAudioMixer:
                     "hazard_nonzero_blocks":self.hazard_nonzero_blocks,
                     "recorded_alerts": self.recorded_alerts,
                     "recording_gain": self.recording_gain,
-                    "recording_mode": "on_detection" if self.play_on_detection else "loop",
+                    "recording_mode": self.recording_mode,
+                    "tracking_audio": self.track_sound_with_object,
                     "recording_starts": self.recording_starts,
                     "last_recording_class": self.last_recording_class,
                     "object_sound_classes": sorted({v.class_name for v in self._voices.values()})}
@@ -311,7 +323,12 @@ class SpatialAudioMixer:
             blend = self._filter_blend if n == self.blocksize else 1 - np.exp(-n / (.08 * sr))
             voice.filters = (1 - blend) * voice.filters + blend * target
         if self.sound_style == 'real_samples':
-            play = self.sound_library.one_shot if self.play_on_detection else self.sound_library.source
+            if self.play_on_detection:
+                play = self.sound_library.one_shot
+            elif self.track_sound_with_object:
+                play = self.sound_library.tracking_source
+            else:
+                play = self.sound_library.source
             oscillator = play(voice.class_name, voice.sample_index, n)
             gate = 1.0
         else:
@@ -327,7 +344,7 @@ class SpatialAudioMixer:
                 gate = np.where(position < self.duration, np.sin(np.pi * progress)**2, 0.0)
                 oscillator = np.sin(phase) + 0.2 * np.sin(2 * phase)
         # Fast onset preserves short contact transients. Fade-out remains soft.
-        attack = .008 if self.play_on_detection and voice.target_gain > voice.gain else .06
+        attack = .008 if (self.play_on_detection or self.track_sound_with_object) and voice.target_gain > voice.gain else .06
         gain_mix = (self._gain_ramps[attack] if n == self.blocksize
                     else 1 - np.exp(-np.arange(1, n + 1) / (attack * sr)))
         gains=voice.gain+(voice.target_gain-voice.gain)*gain_mix

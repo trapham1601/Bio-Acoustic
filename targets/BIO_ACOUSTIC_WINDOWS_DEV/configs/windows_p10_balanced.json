@@ -76,7 +76,7 @@
     "volume": 0.28,
     "speech_enabled": true,
     "sound_style": "real_samples",
-    "recording_mode": "on_detection",
+    "recording_mode": "tracking",
     "real_sounds_dir": "assets/real_sounds",
     "preferred_device_name": "CX31993",
     "speech_mode": "objects_and_alerts",
