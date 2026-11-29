@@ -39,7 +39,7 @@
     "rust_pi4_audio_camera_hardware": "NOT_TESTED_PI4_OFFLINE",
     "rust_pi4_emulated_executable_runtime": "NOT_TESTED"
   },
-  "storage_bytes_before_manifest": 275105317,
+  "storage_bytes_before_manifest": 275103196,
   "storage_limit_bytes": 120000000000,
   "files": {
     "00_MO_BIO_ACOUSTIC_PI4.desktop": {
@@ -551,24 +551,24 @@
       "sha256": "25a31d7a240c768f4c0a3e0cf4a4245dbe52538107ec1fad7051f8f40ddc9a0a"
     },
     "assets/piper_phrase_cache/manifest.json": {
-      "bytes": 27775,
-      "sha256": "bb94f84cd87257d3a8d6e350860a5f89f60037c575a49b34c43f864aab8e274b"
+      "bytes": 27158,
+      "sha256": "d798982dc96531be3c72bfaf3b48865709ea3a9c6e70276265424246dd98a80d"
     },
     "assets/real_sounds/CATALOG_CREDITS.md": {
       "bytes": 27441,
       "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
     },
     "assets/real_sounds/LICENSES_AND_SOURCES.md": {
-      "bytes": 1431,
-      "sha256": "22b738da202a1d8df437085cee7626dbd2b7a43f902bf3d344763557be199b76"
+      "bytes": 1422,
+      "sha256": "dab9a123849aac930cc9ebf91c33c02f8f7f6b4d26384f7834019e4d785a9669"
     },
     "assets/real_sounds/OBJECT_SOUND_PROVENANCE.json": {
-      "bytes": 6542,
-      "sha256": "f215ce3798b8a43ead62b6d23176463b3774ad4e29cab9cb77ff822ced0be449"
+      "bytes": 6412,
+      "sha256": "fc2d67a4a981eca329465577e511833a81f2801721ad6b878d05f8086efe5b17"
     },
     "assets/real_sounds/SOUND_PROVENANCE.json": {
-      "bytes": 2423,
-      "sha256": "e3f3152663e9d94c97cb69377cfb01e3ae16930ff6d72554ce17bae7a54330f1"
+      "bytes": 2352,
+      "sha256": "ec4c3a2ceea03a3de1c2aafc4411431235c62ce6640fd6e7e5d888b423641785"
     },
     "assets/real_sounds/bicycle_bell.wav": {
       "bytes": 129160,
@@ -1039,8 +1039,8 @@
       "sha256": "de171aaa0f884e022ffc471af7fb74b2bc25dc2667d5ea7a0ec658d956bcd5a0"
     },
     "bioacoustic/hazard_reliability.py": {
-      "bytes": 5268,
-      "sha256": "68f4b8864bd947e309707f0e27a024d22d9e42e3b34b5818d2b71e1c763700c8"
+      "bytes": 5158,
+      "sha256": "4425ec740175b6200b2f4bb696d144f01225a6e60eac1b46fb394b745296a8a2"
     },
     "bioacoustic/hrtf.py": {
       "bytes": 3841,
@@ -1055,24 +1055,24 @@
       "sha256": "6361c109aecae31d57704f1ecd9a08e957f573d097bada34bf682b7b2407ee9d"
     },
     "bioacoustic/modern_models.py": {
-      "bytes": 8992,
-      "sha256": "9b54b9d13c73c6f181bfa7e5e6f0eee69b4791fd4d0258b6d59a00611e2d5634"
+      "bytes": 8800,
+      "sha256": "26ddbe715f9553679bd99c28b1dc108b9f4208cdc81b3fefc7cf266a9f3f1bbd"
     },
     "bioacoustic/modern_surfaces.py": {
       "bytes": 6699,
       "sha256": "369ac6b33842403d2b5fd73c52db1c054a4f8061dcf1840ab392fe9897518bf1"
     },
     "bioacoustic/narration.py": {
-      "bytes": 10116,
-      "sha256": "9f1846f05055bc6a648f894a121f862d2fb94afb1b385356462f156f10624444"
+      "bytes": 9910,
+      "sha256": "ebea2c1729574ea597dd84579e32260bbb7e0ecf16a43ef0c8d862638d22f2f3"
     },
     "bioacoustic/onnx_cpu.py": {
       "bytes": 1078,
       "sha256": "1a6dc2acf7ea74df10d71f9eeb8271d531cf5d2b467bad28cbaddca8146e88f1"
     },
     "bioacoustic/path_obstruction.py": {
-      "bytes": 4278,
-      "sha256": "c9029d8c995c1dfab7ae46099434aef1f093fa907a451bdf72f34d465265050b"
+      "bytes": 4185,
+      "sha256": "171164e40e98feb0197dc92f50f9a0253535b7d1110c549c47949247beae762e"
     },
     "bioacoustic/pi_hardware.py": {
       "bytes": 753,
@@ -1087,8 +1087,8 @@
       "sha256": "ad9177e1da63b354aa92f26cb5fd4e0f139d6ed030139a835c57cee613d0dcb7"
     },
     "bioacoustic/real_sounds.py": {
-      "bytes": 9971,
-      "sha256": "52061d6c79d7dccb97f1536af9cd41f05886cd6c405e2771f42a48da12918930"
+      "bytes": 9770,
+      "sha256": "0a97c66e67a29a9d4451cfd7adcd6ec23a9717039a6a549636d2c0f3a9e199c8"
     },
     "bioacoustic/report_paths.py": {
       "bytes": 483,
@@ -1103,8 +1103,8 @@
       "sha256": "5e2630a6182b3dbe139816edddaf39b91555d496f5372b67872cb78b01c23296"
     },
     "bioacoustic/semantic_objects.py": {
-      "bytes": 3995,
-      "sha256": "ce885bf124059250b24b25af92754547cafa23729270a40dfe291f352dc3f5c1"
+      "bytes": 3909,
+      "sha256": "45a76ee3028b3e4ee929e63e6def0c67af2e1934bc7bdea15ddeac83057070da"
     },
     "bioacoustic/singleton.py": {
       "bytes": 2190,
@@ -1123,8 +1123,8 @@
       "sha256": "291120c44ca02540e13cba14906b18c53c70e94adf2dd4f09f15545685c62e69"
     },
     "configs/acceptance_pi4.json": {
-      "bytes": 1189,
-      "sha256": "0eb9eef57637eb72d25b9563c155a71ea81e41491a79a9e11fbf07bb6a553649"
+      "bytes": 1159,
+      "sha256": "d53df7c67f27392a05f82f87491bf824ea50c5cfaa7f2f62e24facc8c580ae54"
     },
     "configs/raspberry_pi_4.json": {
       "bytes": 3059,
@@ -1151,8 +1151,8 @@
       "sha256": "5554cee719969285189416a457e7e8051b720851ae367aada8609e94f91f0239"
     },
     "requirements-pi.txt": {
-      "bytes": 221,
-      "sha256": "9e6b182e96cc33373adab9398b03bda35ed71bc8f872f7e8cf653e74bf4cbb9f"
+      "bytes": 212,
+      "sha256": "6b240922f0c64642b678b06a12e341dabe2e2b6720076bcc600f8a6d12bc8745"
     },
     "rust/CAI_NUT_MO_RUST_PI4.sh": {
       "bytes": 2522,
@@ -2675,8 +2675,8 @@
       "sha256": "ddee431260b637918aed1d9b950470aeeaf279f8c9f33a3eb97f826384237f3a"
     },
     "tools/check_object_audio_catalog.py": {
-      "bytes": 5011,
-      "sha256": "d76fe045605d231338ecfde24849eeb2ae1301b71b223fa0b1cdc3ee36cd03ac"
+      "bytes": 5010,
+      "sha256": "5732e1b502e44ddd5a9cb7f39af1d9f842768fdc4089b870a0f99138b8e727f9"
     },
     "tools/install_pi4_launcher.py": {
       "bytes": 4649,
@@ -2691,8 +2691,8 @@
       "sha256": "49329bfd0c9b9640c2abd73a362220890755f8c69158a39ec6eea1317a731b83"
     },
     "tools/target_acceptance.py": {
-      "bytes": 19667,
-      "sha256": "87232106cd355e35b550774439b009d4eb32e3fcf4ed41f519a07b5f0347a5de"
+      "bytes": 19301,
+      "sha256": "dc5a73ba3c96b2ee9264d8cffa8a55e262beeb306b51a2b2888812e53a631684"
     },
     "assets/real_sounds/catalog/everyday_doorbell.wav": {
       "bytes": 115244,
