@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Run after enabling I2C bus 1 in Raspberry Pi OS and wiring the powered-down board.
+# Chạy sau khi bật bus I2C 1 trong Raspberry Pi OS và nối dây khi bo mạch đã tắt nguồn.
 set -euo pipefail
 task_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd -- "$task_root"
 if [[ ! -x .venv/bin/python ]]; then
-    printf '%s\n' 'Run bash scripts/setup_pi4.sh first.' >&2
+    printf '%s\n' 'Trước tiên hãy chạy bash scripts/setup_pi4.sh.' >&2
     exit 2
 fi
 if [[ ! -e /dev/i2c-1 ]]; then
-    printf '%s\n' 'Enable I2C bus 1 in Raspberry Pi OS, then rerun this optional setup.' >&2
+    printf '%s\n' 'Bật bus I2C 1 trong Raspberry Pi OS, sau đó chạy lại bước thiết lập tùy chọn này.' >&2
     exit 2
 fi
 .venv/bin/python -m pip install --disable-pip-version-check -r requirements-pi-sensors.txt
 .venv/bin/python -m pip check
-printf '%s\n' 'Read peripherals with .venv/bin/python tools/pi_sensor_stream.py --duration 60'
+printf '%s\n' 'Đọc thiết bị ngoại vi bằng .venv/bin/python tools/pi_sensor_stream.py --duration 60'

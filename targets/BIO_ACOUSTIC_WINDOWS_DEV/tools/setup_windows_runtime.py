@@ -1,4 +1,4 @@
-"""Install the Windows runtime appropriate for the detected hardware."""
+"""Cài môi trường chạy Windows phù hợp với phần cứng đã phát hiện."""
 import argparse
 from importlib.metadata import PackageNotFoundError, version
 import os
@@ -45,13 +45,13 @@ def main():
     args = parser.parse_args()
     gpu = args.device == "cuda" or (args.device == "auto" and has_nvidia())
     flavor = "cu126" if gpu else "cpu"
-    print("Installing Windows runtime:", flavor, flush=True)
+    print("Đang cài môi trường chạy Windows:", flavor, flush=True)
     pip("install", "--upgrade", "pip", "setuptools", "wheel", "--index-url", PYPI)
     pip("install", "--only-binary=:all:", "torch==2.11.0+" + flavor,
         "torchvision==0.26.0+" + flavor,
         "--index-url", "https://download.pytorch.org/whl/" + flavor,
         "--extra-index-url", PYPI)
-    # CPU and GPU ONNX wheels share the onnxruntime package. Never leave both installed.
+    # Gói ONNX CPU và GPU cùng dùng tên gói onnxruntime. Không để cả hai cùng được cài.
     ort = "onnxruntime-gpu" if gpu else "onnxruntime"
     other = "onnxruntime" if gpu else "onnxruntime-gpu"
     if installed(other):

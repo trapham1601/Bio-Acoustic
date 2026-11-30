@@ -1,12 +1,28 @@
-# Expanding everyday object recognition
+# Mở rộng nhận diện vật thể đời thường
 
-The installed COCO detector already includes common classes such as people, vehicles, bottles, cups, chairs, refrigerators, and household appliances. The optional Windows YOLOE model has a separate finite prompt list. These are separate model capabilities: a sound file in the catalog does not add a detector class.
+Bộ nhận diện COCO đang cài đã có các lớp phổ biến như người, phương tiện, chai, cốc,
+ghế, tủ lạnh và thiết bị gia dụng. Mô hình YOLOE Windows tùy chọn có danh sách
+câu nhắc giới hạn riêng. Đây là hai năng lực mô hình khác nhau: thêm tệp âm vào
+danh mục không làm bộ nhận diện có thêm lớp.
 
-Candidate additions are listed in `configs/daily_object_training_candidates.json`. The first priority is mobility aids and obstacles: wheelchair, walking cane, stroller, shopping cart, traffic cone, fire extinguisher, trash bin, handrail, curb, and glass door. Home items follow after that. Add a class only when its name, examples, and expected audio behavior are defined.
+Các lớp ứng viên được liệt kê trong
+`configs/daily_object_training_candidates.json`. Ưu tiên đầu là phương tiện hỗ
+trợ di chuyển và chướng ngại: xe lăn, gậy đi bộ, xe đẩy trẻ em, xe đẩy hàng, cọc
+tiêu giao thông, bình chữa cháy, thùng rác, tay vịn, lề đường và cửa kính. Sau đó
+mới mở rộng vật dụng trong nhà. Chỉ thêm lớp khi đã xác định tên, ví dụ và cách
+âm thanh dự kiến hoạt động.
 
-## Training data
+## Dữ liệu huấn luyện
 
-There is no labeled dataset for these new classes in this checkout, so no new checkpoint has been trained. An empty 99-class workspace is already prepared at `C:\Users\Administrator\Documents\BIO-ACOUSTIC-DATA\daily_objects_v1` (80 starting COCO classes plus 19 candidate additions). It contains no images or labels. The starting YOLO26n detection checkpoint is stored separately at `C:\Users\Administrator\Documents\BIO-ACOUSTIC-TRAINING\base_models\yolo26n.pt`; its SHA256 is `9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef`. Both files are outside the app source tree. The prepare tool refuses to overwrite a non-empty workspace; to create another template, choose a fresh path:
+Trong bản sao kho mã này chưa có tập dữ liệu được gán nhãn cho các lớp mới nên chưa
+huấn luyện tệp trọng số mới. Không gian rỗng 99 lớp đã được chuẩn bị tại
+`C:\Users\Administrator\Documents\BIO-ACOUSTIC-DATA\daily_objects_v1` (80 lớp
+COCO ban đầu và 19 lớp ứng viên). Thư mục chưa có ảnh hay nhãn. Tệp trọng số detect
+YOLO26n ban đầu được lưu riêng tại
+`C:\Users\Administrator\Documents\BIO-ACOUSTIC-TRAINING\base_models\yolo26n.pt`;
+SHA-256 là `9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef`.
+Cả hai đường dẫn đều nằm ngoài cây mã nguồn ứng dụng. Công cụ chuẩn bị từ chối
+ghi đè không gian làm việc đã có dữ liệu; muốn tạo mẫu khác, chọn đường dẫn mới:
 
 ```powershell
 python tools\prepare_daily_object_dataset.py `
@@ -14,15 +30,36 @@ python tools\prepare_daily_object_dataset.py `
   --output C:\Users\Administrator\Documents\BIO-ACOUSTIC-DATA\daily_objects_v2
 ```
 
-Each new workspace has the starting model's classes followed by the prioritized additions, plus empty train/validation folders. The prepare tool does not download or copy images. Collect and label images from varied rooms, sidewalks, distances, angles, lighting, and partial occlusion. Include hard negatives and scenes with several objects. If using public images, keep the source and license record with the dataset. Open Images has bounding boxes for 600 classes, but download only selected classes and verify the licenses for the actual images rather than pulling the entire collection: [Open Images Dataset](https://storage.googleapis.com/openimages/web/index.html).
+Mỗi không gian mới có các lớp của mô hình ban đầu rồi đến các lớp bổ sung theo
+thứ tự ưu tiên, cùng thư mục huấn luyện/kiểm định rỗng. Công cụ không tải hay
+chép ảnh. Hãy thu thập và gán nhãn ảnh ở nhiều phòng, vỉa hè, khoảng cách, góc
+nhìn, điều kiện sáng và mức che khuất khác nhau. Thêm mẫu khó phủ định và cảnh
+có nhiều vật thể. Nếu dùng ảnh công khai, lưu nguồn và giấy phép cùng tập dữ
+liệu. Open Images Dataset có nhãn hộp bao quanh cho 600 lớp; chỉ tải các lớp cần thiết
+và kiểm tra giấy phép của từng ảnh thực tế, không tải toàn bộ bộ dữ liệu:
+[Open Images Dataset](https://storage.googleapis.com/openimages/web/index.html).
 
-Use the YOLO detection layout with `images/train`, `images/val`, `labels/train`, and `labels/val`. Every image must have a matching label text file; an intentional background image uses an empty file. Each nonempty row must be `class_id center_x center_y width height`, with normalized coordinates. Keep `class_names.json` unchanged; the data YAML defines its contiguous class IDs and validation split. The trainer's default minimum is 20 distinct training images and 30 labeled boxes, plus 5 distinct validation images and 10 boxes, for every class. It rejects exact duplicate image files across the two splits. Treat these as a low data floor, not evidence of accuracy; use substantially more varied scenes and evaluate on separate locations.
+Dùng cấu trúc YOLO cho tác vụ phát hiện (`detect`) gồm `images/train`, `images/val`, `labels/train` và
+`labels/val`. Mỗi ảnh phải có tệp nhãn văn bản cùng tên; ảnh nền có chủ đích dùng
+tệp rỗng. Mỗi dòng có dữ liệu phải theo dạng `class_id center_x center_y width
+height`, với tọa độ đã chuẩn hóa. Giữ nguyên `class_names.json`; YAML dữ liệu xác
+định ID lớp liên tục và phần chia kiểm định. Mặc định, công cụ yêu cầu tối thiểu
+20 ảnh huấn luyện khác nhau và 30 hộp có nhãn, cùng 5 ảnh kiểm định khác nhau và
+10 hộp cho mỗi lớp. Công cụ từ chối ảnh trùng khớp tuyệt đối giữa hai tập. Hãy
+xem đây là ngưỡng dữ liệu thấp, không phải bằng chứng độ chính xác; cần nhiều
+cảnh đa dạng hơn và đánh giá ở địa điểm khác.
 
-To preserve current behavior in a unified model, include labeled replay data for **all classes in the starting checkpoint**, as well as the new classes. A YAML that lists only the additions makes a new model that no longer predicts the old classes. The training script blocks that configuration unless `--allow-reduced-classes` is explicitly passed for research.
+Để giữ hành vi hiện tại trong một mô hình thống nhất, phải gồm dữ liệu gán nhãn
+cho **tất cả các lớp trong tệp trọng số ban đầu** cùng lớp mới. YAML chỉ liệt kê
+lớp bổ sung sẽ tạo mô hình không còn dự đoán các lớp cũ. Tập lệnh huấn luyện chặn
+cấu hình đó trừ khi dùng rõ `--allow-reduced-classes` cho mục đích nghiên cứu.
 
-## Fine-tune on the Windows GPU
+## Tinh chỉnh trên GPU Windows
 
-Use a detect-only pretrained checkpoint such as `yolo26n.pt`; the existing `yolo26m-seg.pt` is a segmentation model and is deliberately rejected by the detect trainer. Keep the pretrained checkpoint untouched. From the Windows target directory, after the checkpoint and labeled data are ready:
+Dùng tệp trọng số cho tác vụ phát hiện (`detect`) đã huấn luyện trước, chẳng hạn `yolo26n.pt`; tệp
+`yolo26m-seg.pt` hiện có là mô hình phân đoạn và bị công cụ phát hiện từ chối có
+chủ đích. Giữ nguyên tệp trọng số gốc. Từ thư mục bản Windows, sau khi đã có
+tệp trọng số và dữ liệu gán nhãn:
 
 ```powershell
 python tools\train_custom_detector.py `
@@ -33,12 +70,28 @@ python tools\train_custom_detector.py `
   --device 0
 ```
 
-Artifacts go outside the source tree. The run creates a new `best.pt`, a raw-head `best.onnx` for CPU ONNX Runtime, the ordered `best.labels.json` sidecar, a dataset audit, and a manifest containing source hashes. Training output is marked `TRAINED_NOT_ACCEPTANCE_TESTED`; it is not installed into the default profile.
+Tệp sinh ra nằm ngoài cây mã nguồn. Mỗi lượt tạo `best.pt` mới, `best.onnx` cho
+ONNX Runtime CPU, tệp nhãn có thứ tự `best.labels.json`, báo cáo kiểm toán tập
+dữ liệu và tệp kê khai có mã băm nguồn. Kết quả được đánh dấu
+`TRAINED_NOT_ACCEPTANCE_TESTED`; chưa được cài vào hồ sơ mặc định.
 
-To try the output, make a separate copy of each profile. Point the Windows Python `detector.model` to `best.pt`; point Pi Python and a generic Rust ONNX profile to `best.onnx`, keeping `best.labels.json` beside it. Do not switch the pinned Rust P10 CUDA export profile to this model. The current shipped Pi Rust executable also needs a rebuild before it can read custom labels.
+Muốn thử kết quả, tạo bản sao riêng cho từng hồ sơ. Trỏ `detector.model` của
+Python Windows tới `best.pt`; trỏ Python Pi và hồ sơ Rust ONNX thông thường tới
+`best.onnx`, đồng thời đặt `best.labels.json` cạnh mô hình. Không đổi hồ sơ xuất
+Rust P10 CUDA đang được ghim sang mô hình này. Tệp thực thi Rust Pi hiện đóng gói cũng
+cần được dựng lại trước khi đọc được nhãn tùy chỉnh.
 
-For the Pi Python detector or the generic Rust ONNX detector, set `detector.model` to the exported ONNX file and transfer the matching `.labels.json` next to it. The runtimes then use the sidecar class order instead of assuming 80 COCO classes. Keep the current model/config as rollback until accuracy, false positives, FPS, RAM, heat, and long-run behavior are measured on the intended hardware.
+Với bộ nhận diện Python Pi hoặc bộ nhận diện Rust ONNX thông thường, đặt `detector.model`
+tới tệp ONNX đã xuất và chép đúng `*.labels.json` cạnh mô hình. Khi đó chương trình
+dùng thứ tự lớp trong tệp đi kèm thay vì mặc định 80 lớp COCO. Giữ mô hình/cấu
+hình hiện tại để quay lui cho tới khi đo độ chính xác, báo nhầm, FPS, RAM, nhiệt
+độ và hoạt động dài hạn trên phần cứng dự kiến.
 
-## Acceptance before activation
+## Điều kiện trước khi bật
 
-Evaluate each added class and the retained baseline classes on a held-out set from different scenes. Record per-class precision/recall, confusion pairs, missed small/thin objects, and false alarms per minute. Then measure 720p capture and detector load on Windows and the actual Pi 4. The Pi remains unverified until the real board and camera have run the same model. A detector or wall hypothesis must not be described as a certified clear path.
+Đánh giá từng lớp mới và các lớp gốc được giữ lại trên tập dữ liệu riêng từ cảnh
+khác. Ghi độ chính xác/độ bao phủ từng lớp, các cặp nhầm lẫn, vật thể nhỏ/mảnh bị bỏ
+sót và số báo nhầm mỗi phút. Sau đó đo tải máy quay 720p và bộ nhận diện trên Windows
+cũng như Pi 4 thật. Pi chưa được xác minh cho tới khi chạy cùng mô hình trên bo mạch
+thật và máy quay. Không mô tả bộ nhận diện hoặc giả thuyết về tường như xác nhận lối
+đi an toàn.

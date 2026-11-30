@@ -1,4 +1,4 @@
-//! Explicit playback of a cue WAV through the operating system audio API.
+//! Phát tệp WAV âm báo rõ ràng qua API âm thanh của hệ điều hành.
 #[cfg(target_os = "linux")]
 use anyhow::Context;
 use anyhow::{Result, ensure};
@@ -14,7 +14,7 @@ pub fn play_wav(path: &Path, device: Option<&str>) -> Result<()> {
 
     ensure!(
         device.is_none_or(|device| device == "default"),
-        "WinMM playback uses the default device"
+        "WinMM phát qua thiết bị mặc định"
     );
     let path = path.canonicalize()?;
     let name: Vec<_> = path
@@ -22,9 +22,9 @@ pub fn play_wav(path: &Path, device: Option<&str>) -> Result<()> {
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
-    // SND_FILENAME | SND_NODEFAULT. PlaySoundW is synchronous by default.
+    // SND_FILENAME | SND_NODEFAULT. PlaySoundW mặc định chạy đồng bộ.
     let played = unsafe { PlaySoundW(name.as_ptr(), 0, 0x0002_0002) };
-    ensure!(played != 0, "WinMM could not play {}", path.display());
+    ensure!(played != 0, "WinMM không phát được {}", path.display());
     Ok(())
 }
 
@@ -49,10 +49,10 @@ mod alsa {
     impl Library {
         fn symbol<T: Copy>(&self, name: &CStr) -> Result<T> {
             let pointer = unsafe { dlsym(self.0, name.as_ptr()) };
-            ensure!(!pointer.is_null(), "missing ALSA symbol {name:?}");
+            ensure!(!pointer.is_null(), "thiếu ký hiệu ALSA {name:?}");
             ensure!(
                 std::mem::size_of::<T>() == std::mem::size_of_val(&pointer),
-                "incompatible ALSA symbol"
+                "ký hiệu ALSA không tương thích"
             );
             Ok(unsafe { std::mem::transmute_copy(&pointer) })
         }
@@ -70,7 +70,7 @@ mod alsa {
     fn read_wav(raw: &[u8]) -> Result<(u32, u32, &[u8])> {
         ensure!(
             raw.len() >= 12 && &raw[..4] == b"RIFF" && &raw[8..12] == b"WAVE",
-            "expected a WAV file"
+            "cần tệp WAV"
         );
         let u16_at = |bytes: &[u8]| u16::from_le_bytes(bytes[..2].try_into().unwrap());
         let u32_at = |bytes: &[u8]| u32::from_le_bytes(bytes[..4].try_into().unwrap());
@@ -80,8 +80,8 @@ mod alsa {
         while pos + 8 <= raw.len() {
             let size = u32_at(&raw[pos + 4..]) as usize;
             let start = pos + 8;
-            let end = start.checked_add(size).context("invalid WAV chunk size")?;
-            let chunk = raw.get(start..end).context("truncated WAV chunk")?;
+            let end = start.checked_add(size).context("kích thước khối WAV không hợp lệ")?;
+            let chunk = raw.get(start..end).context("khối WAV bị cắt cụt")?;
             match &raw[pos..pos + 4] {
                 b"fmt " => format = Some(chunk),
                 b"data" => audio = Some(chunk),
@@ -89,20 +89,20 @@ mod alsa {
             }
             pos = end + (size & 1);
         }
-        let format = format.context("missing WAV format")?;
+        let format = format.context("thiếu định dạng WAV")?;
         ensure!(
             format.len() >= 16 && u16_at(format) == 1 && u16_at(&format[14..]) == 16,
-            "expected PCM16"
+            "cần PCM16"
         );
         let channels = u16_at(&format[2..]) as u32;
         let rate = u32_at(&format[4..]);
-        let audio = audio.context("missing WAV data")?;
+        let audio = audio.context("thiếu dữ liệu WAV")?;
         ensure!(
             (1..=2).contains(&channels)
                 && (8_000..=192_000).contains(&rate)
                 && !audio.is_empty()
                 && audio.len() % (channels as usize * 2) == 0,
-            "invalid WAV stream"
+            "luồng WAV không hợp lệ"
         );
         Ok((channels, rate, audio))
     }
@@ -112,7 +112,7 @@ mod alsa {
         let (channels, rate, audio) = read_wav(&data)?;
         let name = CString::new(device.unwrap_or("default"))?;
         let library = unsafe { dlopen(c"libasound.so.2".as_ptr(), 2) };
-        ensure!(!library.is_null(), "libasound.so.2 is unavailable");
+        ensure!(!library.is_null(), "libasound.so.2 không khả dụng");
         let lib = Library(library);
         let open: unsafe extern "C" fn(*mut Device, *const c_char, c_int, c_int) -> c_int =
             lib.symbol(c"snd_pcm_open")?;
@@ -141,7 +141,7 @@ mod alsa {
         };
 
         let mut handle = std::ptr::null_mut();
-        // SND_PCM_STREAM_PLAYBACK, default blocking device.
+        // SND_PCM_STREAM_PLAYBACK, thiết bị mặc định ở chế độ chặn.
         check(unsafe { open(&mut handle, name.as_ptr(), 0, 0) })?;
         let pcm = Pcm(handle, close);
         // SND_PCM_FORMAT_S16_LE, SND_PCM_ACCESS_RW_INTERLEAVED.
@@ -155,12 +155,12 @@ mod alsa {
                 unsafe { write(pcm.0, audio[cursor..].as_ptr().cast(), frames as c_ulong) };
             if written < 0 {
                 attempts += 1;
-                ensure!(attempts <= 4, "ALSA exhausted recovery attempts");
+                ensure!(attempts <= 4, "ALSA đã dùng hết số lần khôi phục");
                 check(unsafe { recover(pcm.0, written as c_int, 1) })?;
             } else {
                 ensure!(
                     written > 0 && written as usize <= frames,
-                    "ALSA returned an invalid frame count"
+                    "ALSA trả về số khung hình không hợp lệ"
                 );
                 cursor += written as usize * block;
                 attempts = 0;
@@ -177,5 +177,5 @@ pub fn play_wav(path: &Path, device: Option<&str>) -> Result<()> {
 
 #[cfg(not(any(windows, target_os = "linux")))]
 pub fn play_wav(_path: &Path, _device: Option<&str>) -> Result<()> {
-    anyhow::bail!("native WAV playback is unavailable on this platform")
+    anyhow::bail!("không hỗ trợ phát WAV gốc trên nền tảng này")
 }

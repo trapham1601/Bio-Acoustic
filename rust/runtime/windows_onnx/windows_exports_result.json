@@ -138,7 +138,7 @@
             "washing machine"
           ],
           "prefix_embeddings_sha256": "3aed8656deeddbdc0cfb596bdcdbe966bb1394968869d4fdf6d494892729f926",
-          "note": "The exported ONNX remains a static 17-class model. The active 21-prompt bundle preserves the exact 17 exported names and float32 vectors, then appends four names."
+          "note": "Mô hình ONNX đã xuất vẫn cố định ở 17 lớp. Bộ 21 câu nhắc đang dùng giữ nguyên 17 tên lớp và vector float32 đã xuất, sau đó thêm bốn tên."
         }
       ]
     }

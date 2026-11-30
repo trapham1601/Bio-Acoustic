@@ -1,4 +1,4 @@
-"""Camera-relative angle conversion, not world-locked spatial positioning."""
+"""Chuyển góc tương đối theo máy quay, không định vị cố định theo tọa độ thế giới."""
 import math
 
 
@@ -17,12 +17,12 @@ def bbox_iou(a, b):
 
 def normalize_box(box, width, height):
     if width <= 0 or height <= 0:
-        raise ValueError("Image dimensions must be positive")
+        raise ValueError("Kích thước ảnh phải là số dương.")
     x1, y1, x2, y2 = [float(v) for v in box]
     x1, x2 = clamp(x1 / width, 0, 1), clamp(x2 / width, 0, 1)
     y1, y2 = clamp(y1 / height, 0, 1), clamp(y2 / height, 0, 1)
     if x1 >= x2 or y1 >= y2:
-        raise ValueError("Degenerate bbox")
+        raise ValueError("Khung bao bị suy biến.")
     return x1, y1, x2, y2
 
 
@@ -31,7 +31,7 @@ def center(box):
 
 
 def image_angle(box, horizontal_fov_deg=70.0, vertical_fov_deg=43.0):
-    """Pinhole mapping of normalized box centre; assumes optical centre at 0.5."""
+    """Ánh xạ tâm khung giới hạn đã chuẩn hóa theo mô hình lỗ kim; giả định tâm quang học ở 0,5."""
     x, y = center(box)
     hf = math.radians(float(horizontal_fov_deg))
     vf = math.radians(float(vertical_fov_deg))
@@ -41,7 +41,7 @@ def image_angle(box, horizontal_fov_deg=70.0, vertical_fov_deg=43.0):
 
 
 def size_proxy(box):
-    """Square-root area fraction, NOT metric or learned monocular depth."""
+    """Căn bậc hai tỷ lệ diện tích, KHÔNG phải độ sâu đơn mắt theo mét hay do mô hình học."""
     return math.sqrt(max(0.0, (box[2]-box[0])*(box[3]-box[1])))
 
 
@@ -49,9 +49,9 @@ def size_band(box, near=0.22, mid=0.09):
     value = size_proxy(box)
     return "NEAR" if value >= near else "MID" if value >= mid else "FAR"
 
-# Typical *illustrative* object dimensions; NOT measured sizes, calibration or
-# a substitute for real range sensors. Perspective and object pose change bbox.
-# Values are deliberately used only for qualitative audio bands, never metres.
+# Kích thước vật thể *minh họa điển hình*; KHÔNG phải kích thước đo được, hiệu chuẩn hoặc
+# thay cho cảm biến khoảng cách thật. Phối cảnh và tư thế vật thể làm thay đổi bbox.
+# Các giá trị chỉ dùng có chủ ý cho nhóm âm thanh định tính, không bao giờ dùng làm mét.
 APPROX_OBJECT_SPAN = {
     'person': ('height', 1.7), 'bicycle': ('height', 1.1),
     'car': ('width', 1.8), 'truck': ('width', 2.5),
@@ -62,11 +62,11 @@ APPROX_OBJECT_SPAN = {
 
 
 def qualitative_proximity(box, class_name, hfov=70, vfov=43):
-    """Return (ordinal band, apparent-closeness cue, method), never metric range.
+    """Trả về (mức tương đối, dấu hiệu gần biểu kiến, phương pháp), không bao giờ trả khoảng cách đo bằng mét.
 
-    Known classes use coarse size priors. Unknown classes use box area only.
-    In both cases apparent size is ambiguous; class/pose/occlusion can invalidate
-    the ordinal near/mid/far cue and *must not* drive collision warnings.
+    Lớp đã biết dùng ước lượng kích thước thô. Lớp chưa biết chỉ dùng diện tích khung bao.
+    Trong cả hai trường hợp, kích thước biểu kiến vẫn không chắc chắn; lớp/tư thế/vật che khuất có thể làm sai
+    dấu hiệu gần/vừa/xa và dấu hiệu này *không được* dùng để tạo cảnh báo va chạm.
     """
     from math import tan, radians
     w=max(1e-5,float(box[2]-box[0]))
@@ -75,8 +75,8 @@ def qualitative_proximity(box, class_name, hfov=70, vfov=43):
         axis, span = APPROX_OBJECT_SPAN[class_name]
         angular = (w*2*tan(radians(hfov)/2) if axis=='width' else
                    h*2*tan(radians(vfov)/2))
-        approx_scale=span/max(angular,0.01)  # dimensionless-ish size ratio
-        # Thresholds produce only *coarse qualitative bands*. They are NOT metres.
+        approx_scale=span/max(angular,0.01)  # Tỷ lệ kích thước không có đơn vị.
+        # Các ngưỡng chỉ tạo ra *nhóm định tính thô*. Chúng KHÔNG phải đơn vị mét.
         band='NEAR' if approx_scale<3 else 'MID' if approx_scale<8 else 'FAR'
         strength=clamp((9-approx_scale)/8,0,1)
         return band, strength, 'uncalibrated_class_size_prior'

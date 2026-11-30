@@ -1,4 +1,4 @@
-"""Check P10/P10 Quality configuration schema without loading GPU models."""
+"""Kiểm tra cấu trúc cấu hình P10/P10 Quality mà không nạp mô hình GPU."""
 import argparse
 import json
 from pathlib import Path

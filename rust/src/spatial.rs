@@ -1,4 +1,4 @@
-//! Recorded object cues rendered with the same stereo impulse responses as the SOFA asset.
+//! Âm báo vật thể đã ghi được kết xuất bằng cùng đáp ứng xung hai kênh như tài nguyên SOFA.
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use std::fs;
@@ -8,11 +8,11 @@ const RATE: u32 = 48_000;
 const FILTERS: &[u8] = include_bytes!("../assets/hrtf_48khz.bin");
 
 fn little_u16(raw: &[u8]) -> u16 {
-    u16::from_le_bytes(raw[..2].try_into().expect("checked chunk size"))
+    u16::from_le_bytes(raw[..2].try_into().expect("kích thước khối đã được kiểm tra"))
 }
 
 fn little_u32(raw: &[u8]) -> u32 {
-    u32::from_le_bytes(raw[..4].try_into().expect("checked chunk size"))
+    u32::from_le_bytes(raw[..4].try_into().expect("kích thước khối đã được kiểm tra"))
 }
 
 #[derive(Deserialize)]
@@ -36,10 +36,10 @@ fn recording_path(folder: &Path, label: &str) -> Result<PathBuf> {
         let file = fs::read_to_string(&path)?;
         let catalog: Catalog = serde_json::from_str(file.trim_start_matches('\u{feff}'))?;
         for row in catalog.recordings.into_iter().filter(|row| row.label == label) {
-            ensure!(selected.is_none(), "duplicate recording for {label}");
+            ensure!(selected.is_none(), "bản thu bị trùng cho {label}");
             ensure!(Path::new(&row.filename).file_name().and_then(|name| name.to_str())
                 == Some(row.filename.as_str()) && row.filename.to_lowercase().ends_with(".wav"),
-                "invalid recording filename");
+                "tên tệp bản thu không hợp lệ");
             selected = Some(folder.join("catalog").join(row.filename));
         }
     }
@@ -59,21 +59,21 @@ fn recording_path(folder: &Path, label: &str) -> Result<PathBuf> {
         "bottle" => "bottle_rattle.wav",
         "shoe rack" | "shelf" | "bookcase" | "cabinet" | "table" | "warning contact" => "wood_knock.wav",
         "car horn" => "car_horn.wav",
-        _ => bail!("no recording for {label}"),
+        _ => bail!("không có bản thu cho {label}"),
     };
     Ok(folder.join(name))
 }
 
 pub(crate) fn read_mono_pcm16(raw: &[u8]) -> Result<(Vec<f32>, u32)> {
-    ensure!(raw.len() >= 12 && &raw[..4] == b"RIFF" && &raw[8..12] == b"WAVE", "not a PCM WAV file");
+    ensure!(raw.len() >= 12 && &raw[..4] == b"RIFF" && &raw[8..12] == b"WAVE", "không phải tệp WAV PCM");
     let mut format = None;
     let mut samples = None;
     let mut pos = 12;
     while pos + 8 <= raw.len() {
         let n = little_u32(&raw[pos + 4..]) as usize;
         let start = pos + 8;
-        let tail = start.checked_add(n).context("invalid WAV length")?;
-        let chunk = raw.get(start..tail).context("truncated WAV chunk")?;
+        let tail = start.checked_add(n).context("độ dài WAV không hợp lệ")?;
+        let chunk = raw.get(start..tail).context("khối WAV bị cắt cụt")?;
         match &raw[pos..pos + 4] {
             b"fmt " => format = Some(chunk),
             b"data" => samples = Some(chunk),
@@ -82,14 +82,14 @@ pub(crate) fn read_mono_pcm16(raw: &[u8]) -> Result<(Vec<f32>, u32)> {
         pos = tail + (n & 1);
     }
 
-    let format = format.context("missing WAV format")?;
+    let format = format.context("thiếu định dạng WAV")?;
     ensure!(format.len() >= 16 && little_u16(format) == 1 && little_u16(&format[14..]) == 16,
-        "only PCM16 recordings are supported by the Rust cue renderer");
+        "bộ kết xuất âm báo Rust chỉ hỗ trợ bản thu PCM16");
     let channels = little_u16(&format[2..]) as usize;
     let rate = little_u32(&format[4..]);
-    ensure!((1..=8).contains(&channels) && (4_000..=192_000).contains(&rate), "invalid WAV channels or sample rate");
-    let samples = samples.context("missing WAV PCM data")?;
-    ensure!(samples.len() >= channels * 2 && samples.len() % (channels * 2) == 0, "invalid WAV data length");
+    ensure!((1..=8).contains(&channels) && (4_000..=192_000).contains(&rate), "số kênh hoặc tần số lấy mẫu WAV không hợp lệ");
+    let samples = samples.context("thiếu dữ liệu WAV PCM")?;
+    ensure!(samples.len() >= channels * 2 && samples.len() % (channels * 2) == 0, "độ dài dữ liệu WAV không hợp lệ");
     let mono = samples.chunks_exact(channels * 2).map(|sample| {
         sample.chunks_exact(2).map(|ch| i16::from_le_bytes([ch[0], ch[1]]) as f32).sum::<f32>()
             / (channels as f32 * 32768.0)
@@ -98,13 +98,13 @@ pub(crate) fn read_mono_pcm16(raw: &[u8]) -> Result<(Vec<f32>, u32)> {
 }
 
 fn filters(angle: f32) -> Result<(Vec<f32>, Vec<f32>)> {
-    ensure!(angle.is_finite(), "invalid azimuth");
-    ensure!(FILTERS.len() >= 20 && &FILTERS[..8] == b"BIOHRTF1", "invalid HRTF resource");
-    ensure!(little_u32(&FILTERS[8..]) == RATE, "unexpected HRTF rate");
+    ensure!(angle.is_finite(), "góc phương vị không hợp lệ");
+    ensure!(FILTERS.len() >= 20 && &FILTERS[..8] == b"BIOHRTF1", "tài nguyên HRTF không hợp lệ");
+    ensure!(little_u32(&FILTERS[8..]) == RATE, "tần số HRTF không đúng dự kiến");
     let positions = little_u32(&FILTERS[12..]) as usize;
     let taps = little_u32(&FILTERS[16..]) as usize;
     let entry_len = (2 + 2 * taps) * 4;
-    ensure!(positions >= 3 && taps > 0 && FILTERS.len() == 20 + positions * entry_len, "invalid HRTF shape");
+    ensure!(positions >= 3 && taps > 0 && FILTERS.len() == 20 + positions * entry_len, "hình dạng HRTF không hợp lệ");
     let float = |bytes: &[u8]| f32::from_bits(little_u32(bytes));
     let mut distances: Vec<_> = FILTERS[20..].chunks_exact(entry_len).map(|entry| {
         let azimuth = -float(entry);
@@ -126,13 +126,13 @@ fn filters(angle: f32) -> Result<(Vec<f32>, Vec<f32>)> {
             float(&entry[tap * 4..]) * weight * 30.0
         }).sum::<f32>()
     }).collect();
-    ensure!(response.iter().all(|sample| sample.is_finite()), "invalid HRTF tap");
+    ensure!(response.iter().all(|sample| sample.is_finite()), "mẫu lọc HRTF không hợp lệ");
     Ok((response[..taps].to_vec(), response[taps..].to_vec()))
 }
 
 fn cue_samples(mono: &[f32], source_rate: u32) -> Result<Vec<f32>> {
     let peak = mono.iter().map(|value| value.abs()).fold(0.0, f32::max);
-    ensure!(peak >= 1e-5, "recording is silent");
+    ensure!(peak >= 1e-5, "bản thu không có tiếng");
     let threshold = (peak * 0.07).max(0.0002);
     let first = mono.iter().position(|sample| sample.abs() >= threshold).unwrap_or(0);
     let start = first.saturating_sub((source_rate as f32 * 0.006) as usize);
@@ -149,7 +149,7 @@ fn cue_samples(mono: &[f32], source_rate: u32) -> Result<Vec<f32>> {
 }
 
 fn stereo_wave(pcm: &[[f32; 2]]) -> Result<Vec<u8>> {
-    let bytes = u32::try_from(pcm.len() * 4).context("WAV is too large")?;
+    let bytes = u32::try_from(pcm.len() * 4).context("WAV quá lớn")?;
     let mut out = Vec::with_capacity(44 + bytes as usize);
     out.extend(b"RIFF");
     out.extend((36 + bytes).to_le_bytes());
@@ -174,7 +174,7 @@ fn stereo_wave(pcm: &[[f32; 2]]) -> Result<Vec<u8>> {
 pub fn render_object_cue(recording_root: &Path, label: &str, azimuth: f32, output: &Path) -> Result<()> {
     use std::io::Write;
     let input = recording_path(recording_root, label)?;
-    let (mono, rate) = read_mono_pcm16(&fs::read(&input).with_context(|| format!("reading {}", input.display()))?)?;
+    let (mono, rate) = read_mono_pcm16(&fs::read(&input).with_context(|| format!("đọc {}", input.display()))?)?;
     let mono = cue_samples(&mono, rate)?;
     let (left, right) = filters(azimuth)?;
     let mut pcm = vec![[0.0; 2]; mono.len() + left.len() - 1];

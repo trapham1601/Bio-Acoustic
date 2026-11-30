@@ -1,7 +1,7 @@
-"""Optional open-vocabulary segmentation for walls/doors/stairs.
+"""Tùy chọn phân đoạn từ vựng mở để nhận diện tường/cửa/cầu thang.
 
-A detected 'wall' is a *model hypothesis*, NOT a safe-walking certificate.
-False negatives, transparent surfaces and regions outside FOV are expected.
+Một vùng được nhận diện là 'wall' chỉ là *giả thuyết của mô hình*, KHÔNG phải chứng nhận lối đi an toàn.
+Có thể bỏ sót vật thể, bề mặt trong suốt và vùng ngoài trường nhìn.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -31,7 +31,7 @@ class SemanticRegion:
 
 @dataclass(frozen=True)
 class SurfaceAlert:
-    status:str  # POSSIBLE_OBSTRUCTION, UNKNOWN
+    status:str  # POSSIBLE_OBSTRUCTION, UNKNOWN là các trạng thái nội bộ.
     direction:str
     label:str
     estimated_surface_m:object=None
@@ -40,7 +40,7 @@ class SurfaceAlert:
 
 @dataclass(frozen=True)
 class CorridorObservation:
-    """Image-space paired-wall hypothesis; never a physical width estimate."""
+    """Giả thuyết về hai tường dựa trên ảnh; không phải số đo bề rộng thực tế."""
     status:str
     gap_top_ratio:object=None
     gap_bottom_ratio:object=None
@@ -49,10 +49,10 @@ class CorridorObservation:
 
 
 def detect_paired_wall_corridor(regions, min_conf=.48):
-    """Find two persistent wall masks whose image-space gap widens downward.
+    """Tìm hai mặt nạ tường ổn định có khoảng cách trên ảnh tăng dần về phía dưới.
 
-    Uses only camera segmentation. It cannot measure real corridor width, map
-    the floor, see transparent/missed walls, or certify traversability.
+    Chỉ dùng phân đoạn từ máy quay. Hệ thống không đo được bề rộng hành lang thật, không lập bản đồ
+    sàn, không nhìn thấy tường trong suốt hoặc tường bị bỏ sót, và không xác nhận lối đi có thể qua được.
     """
     walls=[]
     for region in regions or ():
@@ -98,8 +98,8 @@ def detect_paired_wall_corridor(regions, min_conf=.48):
     if not top or not bottom:
         return CorridorObservation('UNKNOWN')
     gap_top=float(np.median(top));gap_bottom=float(np.median(bottom))
-    # A perspective corridor normally opens toward the camera. Require a
-    # repeatable image-space trend to reduce false pairs from isolated objects.
+    # Hành lang theo phối cảnh thường mở rộng về phía máy quay. Yêu cầu xu hướng
+    # xu hướng lặp lại trong ảnh để giảm ghép nhầm các vật thể riêng lẻ.
     if gap_bottom-gap_top < .025:
         return CorridorObservation('UNKNOWN')
     confidence=float(np.mean([score for _,score in walls]))
@@ -107,7 +107,7 @@ def detect_paired_wall_corridor(regions, min_conf=.48):
 
 
 class YOLOESurfaceModel:
-    """YOLOE-26 with text prompts configured at installation, not at live boot."""
+    """YOLOE-26 với câu lệnh văn bản được cấu hình khi cài đặt, không phải lúc khởi động trực tiếp."""
     def __init__(self,path,prompts=PROMPTS,device=0,imgsz=640,model=None,apply_prompts=False,
                  prompt_embeddings=None,single_frame_cuda=False):
         if model is None:
@@ -118,7 +118,7 @@ class YOLOESurfaceModel:
         elif apply_prompts:
             model.set_classes(list(prompts))
         else:
-            raise ValueError('P10 YOLOE requires offline-pregenerated prompt embeddings')
+            raise ValueError('YOLOE P10 cần vector câu nhắc được tạo sẵn khi ngoại tuyến.')
         self.model=model;self.device=device;self.imgsz=int(imgsz)
         self.prompts=tuple(prompts)
         self.provider='YOLOE_'+str(device)
@@ -151,10 +151,10 @@ class YOLOESurfaceModel:
 
 def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
                                 min_region_fraction=.06, max_est_m=3.0):
-    """Identify visible obstructions from masks within the walking field.
+    """Nhận diện vật cản nhìn thấy từ các mặt nạ trong vùng di chuyển.
 
-    A narrow corner or pole can qualify from its height within the field.
-    Matching depth provides an unverified estimate for diagnostics.
+    Góc hẹp hoặc cột có thể được nhận diện dựa trên chiều cao trong trường nhìn.
+    Độ sâu tương ứng chỉ cung cấp ước lượng chưa kiểm chứng để chẩn đoán.
     """
     valid=[]
     depth=None if depth_m is None else np.asarray(depth_m,dtype=np.float32)
@@ -206,9 +206,9 @@ def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
     paired=corridor.status=='PAIRED_WALLS_CANDIDATE'
     if valid:
         best=max(valid,key=lambda t:t[0])[1]
-        # Preserve any front obstruction and non-wall side obstruction. Paired
-        # walls explain a side-only wall cue, which should be announced once as
-        # a corridor hypothesis instead of as two independent hazards.
+        # Giữ nguyên mọi vật cản phía trước và vật cản bên không phải tường. Cặp
+        # tường giải thích dấu hiệu tường chỉ ở một bên; cần thông báo một lần dưới dạng
+        # thành một giả thuyết hành lang thay vì hai nguy cơ riêng biệt.
         if best.direction=='FRONT' or best.label not in ('wall','corner of wall'):
             return SurfaceAlert(best.status,best.direction,best.label,
                                 best.estimated_surface_m,best.source,paired)
@@ -222,5 +222,5 @@ def surface_speech(alert):
     if alert.status!='POSSIBLE_OBSTRUCTION':return None
     places={'FRONT':'phía trước','LEFT':'bên trái','RIGHT':'bên phải'}
     return (f'Có thể có {OBSTACLE_NAMES_VI.get(alert.label,"vật cản")} '
-            f'{places.get(alert.direction,"gần camera")}. '
+            f'{places.get(alert.direction,"gần máy quay")}. '
             'Chưa xác nhận khoảng cách an toàn. Hãy dừng và kiểm tra bằng gậy.')

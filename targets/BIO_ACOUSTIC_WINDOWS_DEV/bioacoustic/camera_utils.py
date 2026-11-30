@@ -1,4 +1,4 @@
-"""Webcam negotiation and frame health: diagnostic hints, not camera repair claims."""
+"""Thương lượng chế độ máy quay và kiểm tra khung hình; chỉ đưa ra gợi ý chẩn đoán, không khẳng định đã khắc phục sự cố."""
 import numpy as np
 
 
@@ -6,25 +6,25 @@ BACKENDS = {"auto": "CAP_ANY", "dshow": "CAP_DSHOW", "msmf": "CAP_MSMF", "v4l2":
 
 
 def capture_backend(cv2, name):
-    """Resolve an explicit backend; do not silently substitute when unsupported."""
+    """Chọn cơ chế kết nối đã chỉ định; không tự ý thay thế nếu cơ chế đó không được hỗ trợ."""
     key = str(name or "auto").lower()
     if key not in BACKENDS:
-        raise ValueError(f"Unsupported camera backend {name!r}: {', '.join(BACKENDS)}")
+        raise ValueError(f"Cơ chế kết nối máy quay {name!r} không được hỗ trợ; các lựa chọn: {', '.join(BACKENDS)}")
     attr = BACKENDS[key]
     if not hasattr(cv2, attr):
-        raise ValueError(f"OpenCV does not have camera backend {attr}")
+        raise ValueError(f"OpenCV không hỗ trợ cơ chế kết nối máy quay {attr}")
     return getattr(cv2, attr)
 
 
 def request_camera_mode(cap, cfg, cv2):
-    """Try MJPG before setting resolution/fps, important for some USB webcams.
+    """Thử MJPG trước khi đặt độ phân giải/FPS; bước này cần thiết với một số máy quay USB.
 
-    The device is free to reject settings. Always inspect actual mode afterward.
+    Thiết bị có thể từ chối các thiết lập. Luôn kiểm tra chế độ thực tế sau đó.
     """
     fourcc = str(cfg.get("fourcc", "") or "").upper()
     if fourcc:
         if len(fourcc) != 4 or not fourcc.isascii():
-            raise ValueError("camera.fourcc must be exactly four ASCII characters")
+            raise ValueError("camera.fourcc phải gồm chính xác bốn ký tự ASCII.")
         cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*fourcc))
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(cfg["width"]))
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(cfg["height"]))
@@ -53,14 +53,14 @@ def actual_camera_mode(cap, cv2):
 
 
 def available_cameras(cv2, requested, max_index=9, backend_names=None):
-    """Probe Windows camera indices and report only devices that return a frame.
+    """Dò các mã máy quay Windows và chỉ báo thiết bị trả về được khung hình.
 
-    OpenCV does not expose Windows' friendly device names, so entries are shown
-    by camera index and backend. A returned frame proves only that one frame was
-    delivered; it does not prove sustained FPS or that the image is useful.
+    OpenCV không cung cấp tên thiết bị dễ nhận biết của Windows, vì vậy danh sách
+    hiển thị mã máy quay và cơ chế kết nối. Có khung hình trả về chỉ chứng minh một
+    khung hình đã được gửi; không chứng minh FPS duy trì ổn định hay ảnh có ích.
     """
     if max_index < 0 or max_index > 31:
-        raise ValueError("max_index must be between 0 and 31")
+        raise ValueError("max_index phải nằm trong khoảng từ 0 đến 31.")
     if backend_names is None:
         preferred = str(requested.get("backend", "msmf")).lower()
         if preferred in ("msmf", "dshow"):
@@ -70,7 +70,7 @@ def available_cameras(cv2, requested, max_index=9, backend_names=None):
     else:
         backend_names = tuple(str(name).lower() for name in backend_names)
         if not backend_names or any(name not in ("msmf", "dshow") for name in backend_names):
-            raise ValueError("Windows camera probe backends must be msmf and/or dshow")
+            raise ValueError("Cơ chế kết nối dùng để dò máy quay Windows phải là msmf và/hoặc dshow.")
 
     found = []
     for device in range(max_index + 1):
@@ -104,8 +104,8 @@ def available_cameras(cv2, requested, max_index=9, backend_names=None):
                     "requested_size_matches": frame_size_matches_request(image, requested),
                 })
             except Exception:
-                # One driver failing must not prevent the remaining cameras
-                # from being offered to the user.
+                # Một trình điều khiển lỗi không được ngăn các máy quay còn lại
+                # vẫn được hiển thị cho người dùng.
                 continue
             finally:
                 if cap is not None:
@@ -126,16 +126,16 @@ def can_retrieve_directshow_frames(cap, mode):
 def read_camera_frame(cap, directshow=False):
     if not directshow:
         return cap.read()
-    # OpenCV read() can return an allocated image despite a DirectShow
-    # retrieve failure. Inspect both results before accepting the frame.
+    # OpenCV read() có thể trả về ảnh đã cấp phát dù DirectShow
+    # lấy ảnh bị lỗi. Kiểm tra cả hai kết quả trước khi nhận khung hình.
     return cap.retrieve() if cap.grab() else (False, None)
 
 
 def frame_size_matches_request(image, cfg):
-    """Trust pixels over driver-advertised dimensions.
+    """Ưu tiên kích thước điểm ảnh thực thay vì kích thước do trình điều khiển công bố.
 
-    A webcam may acknowledge a mode change but continue to output a different
-    shape. Strict checking is opt-in so legacy diagnostic fixtures still work.
+    Máy quay có thể chấp nhận yêu cầu đổi chế độ nhưng vẫn xuất khung hình có
+    kích thước khác. Kiểm tra nghiêm ngặt là tùy chọn để các cấu hình chẩn đoán cũ vẫn hoạt động.
     """
     if image is None or not hasattr(image, "shape") or len(image.shape) < 2:
         return False
@@ -144,7 +144,7 @@ def frame_size_matches_request(image, cfg):
 
 
 def measured_frame_rate(timestamps):
-    """Measured delivered camera frames/sec, never the driver's CAP_PROP_FPS."""
+    """Đo số khung hình máy quay thực nhận mỗi giây, không dùng CAP_PROP_FPS do trình điều khiển báo."""
     if len(timestamps) < 2:
         return None
     elapsed = float(timestamps[-1] - timestamps[0])
@@ -152,9 +152,9 @@ def measured_frame_rate(timestamps):
 
 
 def frame_health(image):
-    """Fast, downsampled brightness heuristic. 'blank' is only a suspicion."""
+    """Ước lượng nhanh độ sáng trên ảnh thu nhỏ. Nhãn 'trống' chỉ là dấu hiệu nghi vấn."""
     if image is None or not hasattr(image, "shape") or image.ndim != 3 or image.shape[2] < 3:
-        raise ValueError("Expected color camera frame H x W x 3")
+        raise ValueError("Khung hình màu từ máy quay cần có kích thước H x W x 3.")
     h, w = image.shape[:2]
     sample = image[::max(1,h//48), ::max(1,w//64), :3].astype(np.float32)
     gray = 0.114 * sample[...,0] + 0.587 * sample[...,1] + 0.299 * sample[...,2]
@@ -165,11 +165,11 @@ def frame_health(image):
 
 
 def recovery_camera_profiles(config):
-    """Ordered fallback modes for a single RGB camera.
+    """Các chế độ dự phòng được sắp thứ tự cho một máy quay RGB.
 
-    An opened camera and driver-advertised FPS do not imply usable pixels.
-    The initial user mode always comes first. Other device indices are only
-    scanned when explicitly permitted by configuration.
+    Máy quay đã mở và FPS do trình điều khiển công bố không đồng nghĩa ảnh nhận được dùng được.
+    Chế độ người dùng chọn luôn được thử đầu tiên. Chỉ dò chỉ số thiết bị khác
+    khi cấu hình cho phép rõ ràng.
     """
     original = dict(config)
     profiles = []
@@ -193,8 +193,8 @@ def recovery_camera_profiles(config):
     if not original.get('auto_recover', False):
         return profiles
 
-    # The requested MJPG negotiation is rejected by some Windows drivers.
-    # Try another uncompressed mode, backend, and finally other USB indices.
+    # Một số trình điều khiển Windows từ chối thương lượng MJPG được yêu cầu.
+    # Thử chế độ không nén khác, cơ chế kết nối khác, cuối cùng mới thử các chỉ số USB khác.
     if backend in ('dshow', 'msmf', 'auto'):
         add(device, 'dshow', 'YUY2')
         add(device, 'msmf', 'MJPG')
@@ -221,7 +221,7 @@ def recovery_camera_profiles(config):
 
 
 def camera_mode_mismatch(requested, actual):
-    """The driver may report ignored width/height/fourcc; only advisory."""
+    """Trình điều khiển có thể báo sai width/height/fourcc; thông tin này chỉ để tham khảo."""
     if not actual:
         return False
     for key in ('width', 'height'):

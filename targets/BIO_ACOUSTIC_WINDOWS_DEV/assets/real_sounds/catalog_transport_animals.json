@@ -10,7 +10,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "Passenger jet engine passing overhead.",
+      "description": "Động cơ máy bay chở khách bay ngang phía trên.",
       "output_sha256": "9fab93cd4e4f4222785efd5b5e7abed21c5bf139b78b112179d76734fe611d1d",
       "original_sha256": "ed11ef8ea23f0b688edc0a5030df32891e80bad66fe888129b961771b70b6785",
       "source_crop_seconds": [
@@ -22,7 +22,7 @@
       "sample_rate": 48000,
       "peak": 0.54256,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "tacos_168079"
     },
@@ -36,7 +36,7 @@
       "license": "Public domain (NPS work)",
       "license_url": "https://www.nps.gov/aboutus/disclaimer.htm",
       "sound_kind": "natural",
-      "description": "Grizzly bear jaw-popping and huffing. Captured by an NPS Bear Management Technician during fieldwork.",
+      "description": "Tiếng gấu xám nghiến hàm và khịt mũi. Được chuyên viên quản lý gấu của NPS ghi lại trong chuyến khảo sát thực địa.",
       "output_sha256": "3abaacd7b781b041ac3ad6454479c1755f3a0366b3996ad606ac501ec57be9c7",
       "original_sha256": "1ec17f7a35de22b2a65a78c187b25e4d5e74262bab58892c60397f60d38cca29",
       "source_crop_seconds": [
@@ -48,7 +48,7 @@
       "sample_rate": 48000,
       "peak": 0.60619,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV."
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16."
     },
     {
       "label": "bench",
@@ -60,7 +60,7 @@
       "license": "CC BY 3.0",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "sound_kind": "contact",
-      "description": "Fingers tapping on a bench.",
+      "description": "Các ngón tay gõ lên ghế băng.",
       "output_sha256": "7df31cc8b49c8e5329ef64a983af6f1a2c188abb47f31ca6df7d09be5535e1e1",
       "original_sha256": "c96737bcc0b05ccbb4e5a55e89c19f346e1af0af83ca9a5b96f0745abef11a9b",
       "source_crop_seconds": [
@@ -72,7 +72,7 @@
       "sample_rate": 48000,
       "peak": 0.67,
       "rms": 0.06244,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Fhrozen/FSD50k",
       "mirror_clip_id": "219934"
     },
@@ -86,7 +86,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "natural",
-      "description": "Late summer evening blackbird song recorded close to the singing bird.",
+      "description": "Tiếng chim sáo đen hót vào buổi tối cuối hè, được thu ở gần con chim.",
       "output_sha256": "b281569b5d294ebeb7745db7c556f58bb76c66fab2f27b998d54e2d04e697db6",
       "original_sha256": "dfa67f531c6e8428a3963c4066dd32003d2efe25430849aa7f96a1a3355e2e7f",
       "source_crop_seconds": [
@@ -98,7 +98,7 @@
       "sample_rate": 48000,
       "peak": 0.52307,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "811988"
     },
@@ -112,7 +112,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "Outboard motor and propeller of a flat-bottomed Loire riverboat.",
+      "description": "Động cơ gắn ngoài và chân vịt của thuyền đáy phẳng chạy trên sông Loire.",
       "output_sha256": "aefc172db88bcbe9a67e6f0083866549ec23fe6e44b9318cf0feb37fc2b5c0e7",
       "original_sha256": "692c743582d5294e0dfb2f18081fae4b112d5a8eee3fe56c7887e4a37bef8cdd",
       "source_crop_seconds": [
@@ -124,7 +124,7 @@
       "sample_rate": 48000,
       "peak": 0.31366,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "tacos_690160"
     },
@@ -138,7 +138,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "natural",
-      "description": "A recorded cow moo.",
+      "description": "Tiếng bò kêu được ghi âm.",
       "output_sha256": "41e1ed5d7a576a727e9c39b2bb466a9041a23d5885a79bcf53fba8aa2c208fd7",
       "original_sha256": "1bc4298714e22b7028e606ff0f9e909eab744342d9bdbb92a13b1377e60b5012",
       "source_crop_seconds": [
@@ -150,7 +150,7 @@
       "sample_rate": 48000,
       "peak": 0.36083,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV."
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16."
     },
     {
       "label": "elephant",
@@ -162,7 +162,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "natural",
-      "description": "An elephant vocalizing with a short trumpet call.",
+      "description": "Voi phát ra tiếng kêu ngắn như tiếng kèn.",
       "output_sha256": "18a4141c5623f4408e4f29db68d30366f35ed698aab3baec3d68addfc0a60aa2",
       "original_sha256": "e5f3120e5eaca87cc080bbf57bd185c96d52fd0f63cc1dfe33228c8bfa29f3bc",
       "source_crop_seconds": [
@@ -174,7 +174,7 @@
       "sample_rate": 48000,
       "peak": 0.60168,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV."
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16."
     },
     {
       "label": "fire hydrant",
@@ -186,7 +186,7 @@
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "sound_kind": "operation",
-      "description": "Hiss and sputter from a leaking fire hydrant.",
+      "description": "Tiếng rít và phì nước từ trụ cứu hỏa bị rò rỉ.",
       "output_sha256": "3e7fdfceac5ea6668b81b84871407950d5f3a6ff0a82b0e935c4d52fee982bb3",
       "original_sha256": "206adb762a7a7c29f3284de2afc1f4ffa3995612b1fdb912eb6960fc0e613180",
       "source_crop_seconds": [
@@ -198,7 +198,7 @@
       "sample_rate": 48000,
       "peak": 0.56796,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "fsd50k_2155"
     },
@@ -212,7 +212,7 @@
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "sound_kind": "natural",
-      "description": "Giraffe snort recorded for the peer-reviewed field study. DOI 10.1186/s13104-015-1394-3.",
+      "description": "Tiếng hắt hơi của hươu cao cổ được ghi cho nghiên cứu thực địa đã qua bình duyệt. DOI 10.1186/s13104-015-1394-3.",
       "output_sha256": "39cbf164d1b9b140ef33da83cdc78a3af79d180ae654d253c1df6b44c990ab0f",
       "original_sha256": "5a01837d8b294cc3e296bff1f44e2d1f1f0e6da309e3f8f98c7804390332ff0e",
       "source_crop_seconds": [
@@ -224,7 +224,7 @@
       "sample_rate": 48000,
       "peak": 0.29306,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV."
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16."
     },
     {
       "label": "horse",
@@ -236,7 +236,7 @@
       "license": "CC BY 4.0",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "sound_kind": "natural",
-      "description": "A real horse whinny recorded close to the horse.",
+      "description": "Tiếng ngựa hí thật được thu ở gần con ngựa.",
       "output_sha256": "20a967daf11fc152d81a7be0104b432787245c3d91073c3e86e1530a54cb19eb",
       "original_sha256": "2cf3ed59e0d05279563204e35c65498fef4bda6948f7d594a20154649dd58923",
       "source_crop_seconds": [
@@ -248,7 +248,7 @@
       "sample_rate": 48000,
       "peak": 0.67,
       "rms": 0.08098,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Fhrozen/FSD50k",
       "mirror_clip_id": "419231"
     },
@@ -262,7 +262,7 @@
       "license": "Public domain by author (PDSounds)",
       "license_url": "https://commons.wikimedia.org/wiki/File:Buzzing_parking_ticket_aparatus.ogg#Licensing",
       "sound_kind": "operation",
-      "description": "Coins and buzzer of an operating parking-ticket payment machine. This is a parking-payment-machine cue.",
+      "description": "Tiếng xu và còi báo của máy thanh toán vé đỗ xe đang hoạt động. Đây là âm thanh đại diện cho máy thanh toán phí đỗ xe.",
       "output_sha256": "0150236ca00f2c6d6613a92c13f221b6dc2579c63b41ce60e2f4f356666342a9",
       "original_sha256": "fed0120414b1bbba48e77914b133d2077b6dbb451831a5caaf85df0f75c7b7fc",
       "source_crop_seconds": [
@@ -274,7 +274,7 @@
       "sample_rate": 48000,
       "peak": 0.67,
       "rms": 0.0914,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV."
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16."
     },
     {
       "label": "sheep",
@@ -286,7 +286,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "natural",
-      "description": "Bleating recorded from sheep.",
+      "description": "Tiếng cừu kêu be be được ghi âm.",
       "output_sha256": "8907dd556b6f94f9ca432fc035c9411f111e08b38a3d078b44d3a125c10f4ba0",
       "original_sha256": "56418cddfca50b1fe84b77f651f115324096b9ab60c7cf0d8254a3268d625b32",
       "source_crop_seconds": [
@@ -298,7 +298,7 @@
       "sample_rate": 48000,
       "peak": 0.47612,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "383144"
     },
@@ -312,7 +312,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "Shinkansen train passing a railway platform.",
+      "description": "Tàu Shinkansen chạy ngang sân ga.",
       "output_sha256": "498e5f2168d454b436494874434734417828fdd8ce3fdec8d4e1ff128dbc219f",
       "original_sha256": "b61aa8401321da79f71f853ca10334a82918a91dc4ef50e439895b745bf66ee4",
       "source_crop_seconds": [
@@ -324,7 +324,7 @@
       "sample_rate": 48000,
       "peak": 0.49047,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "fsd50k_17204"
     },
@@ -338,7 +338,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "Diesel truck idling outside.",
+      "description": "Xe tải chạy dầu nổ máy không tải ở ngoài trời.",
       "output_sha256": "14ee0259705a24138c20f8ffc6b65530b502bea56d9c682102dbb3df221176f9",
       "original_sha256": "5e1ea8fac11a5a6c829545be788c245896adb8a75d532363b1f2affc0062eb73",
       "source_crop_seconds": [
@@ -350,7 +350,7 @@
       "sample_rate": 48000,
       "peak": 0.62404,
       "rms": 0.11,
-      "processing": "Cropped to an active excerpt, downmixed to mono, DC removed, resampled, level adjusted and edge fades added. PCM16 WAV.",
+      "processing": "Cắt đoạn có âm thanh hoạt động, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh mức âm lượng và làm mờ dần hai mép. WAV PCM16.",
       "source_audio_mirror": "https://huggingface.co/datasets/Iuda/sescape-library",
       "mirror_clip_id": "tacos_128160"
     },
@@ -364,7 +364,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "natural",
-      "description": "Three short brays from a recorded Grant's zebra.",
+      "description": "Ba tiếng ngựa vằn Grant kêu ngắn được ghi âm.",
       "output_sha256": "1f2468d9d71402fb3fd44159c9a16e8cdadcc00cd11bc403eabba051e005d488",
       "original_sha256": "27676ec134bbb99e047872f65d474387f628a5c4a9366a716845c82847403633",
       "source_crop_seconds": [
@@ -376,7 +376,7 @@
       "sample_rate": 48000,
       "peak": 0.52002,
       "rms": 0.07268,
-      "processing": "Cropped from the public HQ preview, converted to mono, DC removed, level adjusted, and faded. 48 kHz PCM16 WAV."
+      "processing": "Cắt từ bản nghe thử HQ công khai, chuyển sang đơn kênh, khử thành phần DC, chỉnh mức âm lượng và làm mờ dần. WAV PCM16 48 kHz."
     },
     {
       "label": "stop sign",
@@ -388,7 +388,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "contact",
-      "description": "A stick striking a real metal street sign. Representative contact cue for a stop sign.",
+      "description": "Que gõ vào biển báo đường phố bằng kim loại thật. Dùng làm âm thanh va chạm đại diện cho biển báo dừng.",
       "output_sha256": "49284dc3268a5a6501fe278a79627de0699d37510a0b35a696452210a3c3d102",
       "original_sha256": "825bba0a3781a4f225fecef7953b4d1869e390a6a55e2acc82c400271b499422",
       "source_crop_seconds": [
@@ -400,7 +400,7 @@
       "sample_rate": 48000,
       "peak": 0.51999,
       "rms": 0.06375,
-      "processing": "Cropped from the public HQ preview, converted to mono, DC removed, level adjusted, and faded. 48 kHz PCM16 WAV. A 25 ms silent lead-in preserves the attack during playback."
+      "processing": "Cắt từ bản nghe thử HQ công khai, chuyển sang đơn kênh, khử thành phần DC, chỉnh mức âm lượng và làm mờ dần. WAV PCM16 48 kHz. Thêm 25 ms im lặng ở đầu để giữ rõ tiếng va chạm khi phát."
     },
     {
       "label": "traffic light",
@@ -412,7 +412,7 @@
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "contact",
-      "description": "Single physical click isolated from a field recording of pressing a pedestrian crossing button in Albi, France.",
+      "description": "Một tiếng nhấp cơ học được tách từ bản ghi thực địa khi nhấn nút sang đường cho người đi bộ ở Albi, Pháp.",
       "output_sha256": "7b2e9a1af826353731c27b1b7594d1a9d96e1d68803d0b876d36de51dce48c03",
       "original_sha256": "1427da747219f1ea07441c0a9e713c43366f67ab74001c08f13b4a766a00600b",
       "source_crop_seconds": [
@@ -424,7 +424,7 @@
       "sample_rate": 48000,
       "peak": 0.44998,
       "rms": 0.05492,
-      "processing": "Cropped from the public HQ preview, converted to mono, DC removed, level adjusted, and faded. 48 kHz PCM16 WAV."
+      "processing": "Cắt từ bản nghe thử HQ công khai, chuyển sang đơn kênh, khử thành phần DC, chỉnh mức âm lượng và làm mờ dần. WAV PCM16 48 kHz."
     }
   ]
 }

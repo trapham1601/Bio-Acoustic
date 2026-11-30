@@ -24,12 +24,12 @@
     "electric fan",
     "shoe rack"
   ],
-  "source": "Ultralytics YOLO26/YOLOE26; download via library",
-  "license_note": "Ultralytics license may require AGPL-3.0 or Enterprise; review before commercial distribution",
-  "not_validated": "hardware speed, false negatives, real-world distance and volume",
+  "source": "Ultralytics YOLO26/YOLOE26; tải bằng thư viện",
+  "license_note": "Giấy phép Ultralytics có thể yêu cầu AGPL-3.0 hoặc Enterprise; cần rà soát trước khi phân phối thương mại.",
+  "not_validated": "tốc độ phần cứng, trường hợp bỏ sót, khoảng cách thực tế và mức âm lượng",
   "supplementary_audio_classes": {
     "electric fan": "fan",
     "shoe rack": "shoe rack"
   },
-  "prompt_extension_note": "Original prompt order and embedding vectors preserved; extra class accuracy needs scene validation."
+  "prompt_extension_note": "Giữ nguyên thứ tự câu nhắc gốc và các vector nhúng; cần đánh giá độ chính xác của lớp bổ sung trong cảnh thực tế."
 }

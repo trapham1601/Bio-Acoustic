@@ -20,7 +20,7 @@ use std::{
 };
 
 #[derive(Parser)]
-#[command(about = "BIO-ACOUSTIC native Rust development CLI")]
+#[command(about = "Giao diện dòng lệnh phát triển Rust gốc của BIO-ACOUSTIC")]
 struct Cli {
     #[arg(long, global = true, default_value = ".")]
     project_root: PathBuf,
@@ -30,7 +30,7 @@ struct Cli {
     ort_lib: Option<PathBuf>,
     #[arg(long, global = true)]
     cpu: bool,
-    /// Verified ONNX export directory for the balanced Windows P10 CUDA profile.
+    /// Thư mục bản xuất ONNX đã xác minh cho hồ sơ Windows P10 CUDA cân bằng.
     #[arg(long, global = true)]
     windows_onnx_dir: Option<PathBuf>,
     #[command(subcommand)]
@@ -39,19 +39,19 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Read the profile and check local asset paths without opening devices.
+    /// Đọc hồ sơ và kiểm tra đường dẫn tài nguyên cục bộ mà không mở thiết bị.
     Check,
-    /// Inspect live camera frames without starting ONNX inference or audio.
+    /// Xem khung hình máy quay trực tiếp mà không chạy suy luận ONNX hoặc âm thanh.
     CheckCamera {
         #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u64).range(1..=60))]
         seconds: u64,
     },
-    /// Run the detector once on a local photograph; also run relative depth if enabled.
+    /// Chạy bộ nhận diện một lần trên ảnh cục bộ; chạy cả độ sâu tương đối nếu được bật.
     Infer {
         #[arg(long)]
         image: PathBuf,
     },
-    /// Run current native stages through the bounded latest-frame pipeline.
+    /// Chạy các bước gốc hiện có qua luồng xử lý khung hình mới nhất có giới hạn.
     Run {
         #[arg(long, conflicts_with = "camera")]
         replay: Option<PathBuf>,
@@ -63,22 +63,22 @@ enum Command {
         seconds: u64,
         #[arg(long)]
         cues_dir: Option<PathBuf>,
-        /// Opt in to native audio. Windows supports "default"; Linux accepts an ALSA PCM name.
+        /// Bật đầu ra âm thanh gốc. Windows hỗ trợ "default"; Linux nhận tên ALSA PCM.
         #[arg(long, requires = "cues_dir")]
         audio_device: Option<String>,
-        /// Enable YAMNet classification on a live microphone and queue Vietnamese sound-event speech.
+        /// Bật phân loại YAMNet từ micrô trực tiếp và xếp hàng câu đọc sự kiện âm thanh tiếng Việt.
         #[arg(long, requires = "audio_device")]
         audio_events: bool,
-        /// Input device index, exact name, or "default". Lists devices with --list-audio-inputs.
+        /// Chỉ số thiết bị đầu vào, tên chính xác hoặc "default". Liệt kê thiết bị bằng --list-audio-inputs.
         #[arg(long, requires = "audio_events")]
         audio_input_device: Option<String>,
-        /// Native Piper executable for Vietnamese phrases that are not in the bundled cache.
+        /// Đường dẫn tới chương trình Piper gốc để đọc câu tiếng Việt chưa có trong bộ nhớ đệm đi kèm.
         #[arg(long, requires = "audio_device")]
         piper_exe: Option<PathBuf>,
     },
-    /// List microphone inputs available to the current operating system.
+    /// Liệt kê các micrô đầu vào mà hệ điều hành hiện tại nhận được.
     ListAudioInputs,
-    /// Write a validated object sample as a spatial stereo WAV.
+    /// Ghi mẫu vật thể đã xác thực thành WAV hai kênh có vị trí không gian.
     Cue {
         #[arg(long)]
         label: String,
@@ -87,7 +87,7 @@ enum Command {
         #[arg(long)]
         output: PathBuf,
     },
-    /// Synthesize Vietnamese offline through the native Piper executable.
+    /// Tổng hợp tiếng Việt ngoại tuyến bằng chương trình Piper gốc.
     Speak {
         #[arg(long)]
         engine: PathBuf,
@@ -96,14 +96,14 @@ enum Command {
         #[arg(long)]
         output: PathBuf,
     },
-    /// Play a WAV through the selected native audio device.
+    /// Phát WAV qua thiết bị âm thanh gốc đã chọn.
     PlayWav {
         #[arg(long)]
         input: PathBuf,
         #[arg(long)]
         device: Option<String>,
     },
-    /// Run the Linux I2C sensor stream.
+    /// Chạy luồng cảm biến I2C trên Linux.
     Sensors {
         #[arg(long, default_value_t = 1)]
         bus: u8,
@@ -126,7 +126,7 @@ fn local_ort(override_path: Option<PathBuf>, root: &Path) -> Result<PathBuf> {
     candidates
         .into_iter()
         .find(|path| path.is_file())
-        .context("Provide a native ONNX Runtime library with --ort-lib or ORT_DYLIB_PATH")
+        .context("Hãy cung cấp thư viện ONNX Runtime gốc bằng --ort-lib hoặc ORT_DYLIB_PATH")
 }
 
 #[cfg(all(feature = "native-camera", any(windows, target_os = "linux")))]
@@ -196,7 +196,7 @@ fn check_camera(profile: &Profile, seconds: u64) -> Result<()> {
     });
     if valid_frames == 0 && error.is_none() {
         error = Some(format!(
-            "No non-dark {} × {} frames within the camera probe",
+            "Không nhận được khung hình sáng {} × {} trong thời gian dò máy quay",
             config.width, config.height
         ));
     }
@@ -229,7 +229,7 @@ fn check_camera(profile: &Profile, seconds: u64) -> Result<()> {
 
 #[cfg(not(all(feature = "native-camera", any(windows, target_os = "linux"))))]
 fn check_camera(_profile: &Profile, _seconds: u64) -> Result<()> {
-    bail!("This binary has no native camera backend");
+    bail!("Tệp chạy này không có bộ kết nối máy quay gốc");
 }
 
 fn main() -> Result<()> {
@@ -242,14 +242,14 @@ fn main() -> Result<()> {
     let root = cli
         .project_root
         .canonicalize()
-        .context("Locate project root")?;
+        .context("Tìm thư mục gốc dự án")?;
     let mut profile = Profile::load(&root.join(&cli.config), &root)?;
     if let Command::CheckCamera { seconds } = cli.command {
         return check_camera(&profile, seconds);
     }
     if cli.cpu {
         if profile.inference.require_cuda {
-            bail!("The selected profile requires CUDA and cannot be run using --cpu");
+            bail!("Hồ sơ đã chọn cần CUDA nên không thể chạy bằng --cpu");
         }
         profile.inference.provider_preference = vec!["CPUExecutionProvider".into()];
     }
@@ -271,7 +271,7 @@ fn main() -> Result<()> {
             engines::validate(&profile, cli.windows_onnx_dir.as_deref())?;
             initialize(&local_ort(cli.ort_lib, &root)?)?;
             let frame = image::open(&image)
-                .with_context(|| format!("Decode {}", image.display()))?
+                .with_context(|| format!("Giải mã {}", image.display()))?
                 .to_rgb8();
             let Engines { mut detector, mut depth, mut semantics } =
                 Engines::open(&profile, cli.windows_onnx_dir.as_deref())?;
@@ -337,15 +337,15 @@ fn main() -> Result<()> {
                 }
                 #[cfg(not(all(feature = "native-camera", any(windows, target_os = "linux"))))]
                 {
-                    bail!("This binary has no native camera backend");
+                    bail!("Tệp chạy này không có bộ kết nối máy quay gốc");
                 }
             } else {
-                bail!("Select either --camera or --replay MANIFEST");
+                bail!("Chỉ chọn --camera hoặc --replay MANIFEST");
             };
             initialize(&local_ort(cli.ort_lib, &root)?)?;
             let models = Engines::open(&profile, cli.windows_onnx_dir.as_deref())?;
             let mut playback = if let Some(device) = audio_device {
-                ensure!(profile.audio.enabled, "The profile disables audio");
+                ensure!(profile.audio.enabled, "Hồ sơ đã tắt âm thanh");
                 let cache = root.join("assets/piper_phrase_cache");
                 let piper = piper_exe
                     .map(|executable| {
@@ -354,7 +354,7 @@ fn main() -> Result<()> {
                     .transpose()?;
                 ensure!(
                     !profile.audio.speech_enabled || cache.is_dir() || piper.is_some(),
-                    "Speech requires the project's Piper phrase cache or --piper-exe"
+                    "Đọc lời nói cần bộ nhớ đệm câu Piper của dự án hoặc --piper-exe"
                 );
                 Some(LiveOutput::open(device, cache, piper, profile.audio.volume)?)
             } else {
@@ -362,8 +362,8 @@ fn main() -> Result<()> {
             };
             let start_audio_events = audio_events || profile.audio_events.enabled;
             let mut microphone = if start_audio_events {
-                ensure!(profile.audio.speech_enabled, "The profile disables speech output");
-                ensure!(playback.is_some(), "YAMNet microphone alerts need --audio-device for audible Vietnamese speech");
+                ensure!(profile.audio.speech_enabled, "Hồ sơ đã tắt đầu ra lời nói");
+                ensure!(playback.is_some(), "Cảnh báo: YAMNet cần --audio-device để phát lời nói tiếng Việt");
                 Some(AudioEventMonitor::open(
                     &profile.audio_events,
                     audio_input_device.as_deref(),
@@ -383,7 +383,7 @@ fn main() -> Result<()> {
             let microphone_stats = microphone.as_mut().map(AudioEventMonitor::close);
             let statistics = playback.as_mut().map(LiveOutput::close);
             if let Some(stats) = &microphone_stats {
-                ensure!(stats.error.is_none(), "Microphone sound classification failed: {}", stats.error.as_deref().unwrap_or("unknown error"));
+                ensure!(stats.error.is_none(), "Phân loại âm thanh micrô gặp lỗi: {}", stats.error.as_deref().unwrap_or("lỗi chưa rõ"));
             }
             if let Some(stats) = &statistics {
                 println!("{}", json!({"event":"playback_stats", "stats":stats}));
@@ -391,7 +391,7 @@ fn main() -> Result<()> {
             result?;
             ensure!(
                 statistics.is_none_or(|stats| stats.failures == 0),
-                "The selected audio device or a speech job failed. See playback_error events."
+                "Thiết bị âm thanh đã chọn hoặc tác vụ đọc gặp lỗi. Xem các sự kiện playback_error."
             );
         }
         Command::ListAudioInputs => {
@@ -406,7 +406,7 @@ fn main() -> Result<()> {
                 .audio
                 .real_sounds_dir
                 .as_deref()
-                .context("Missing recording catalog")?;
+                .context("Thiếu danh mục bản thu")?;
             render_object_cue(folder, &label, azimuth, &output)?;
             println!(
                 "{}",

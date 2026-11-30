@@ -142,7 +142,7 @@
   "capabilities": {
     "camera": "USB UVC 1280x720 at requested 30 FPS",
     "detector": "YOLOv8n ONNX COCO 80 labels",
-    "depth": "Depth Anything V2 Small relative depth only",
+    "depth": "Depth Anything V2 Small, chỉ cung cấp độ sâu tương đối.",
     "semantic_wall_segmentation": false,
     "corridor_hypothesis": "relative_depth_left_right_surfaces_unverified",
     "forward_range_sensor": "VL53L1X_single_spot_requires_mount_calibration",
@@ -157,6 +157,6 @@
     ],
     "metric_distance_calibrated": false,
     "readiness": "NOT_TESTED_ON_PI4",
-    "same_functionality_gate": "BLOCKED wall/corner and custom identity coverage incomplete"
+    "same_functionality_gate": "BLOCKED: phạm vi nhận diện tường/góc tường và nhãn tùy chỉnh chưa đầy đủ."
   }
 }

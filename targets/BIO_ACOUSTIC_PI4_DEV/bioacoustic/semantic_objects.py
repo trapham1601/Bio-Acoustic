@@ -1,4 +1,4 @@
-"""Map fresh extra YOLOE classes to stable spatial object identities."""
+"""Ánh xạ các lớp YOLOE bổ sung mới sang danh tính vật thể không gian ổn định."""
 from dataclasses import replace
 
 import numpy as np
@@ -39,7 +39,7 @@ def semantic_object_detections(regions, min_confidence=.50, classes=None):
 
 
 class SemanticObjectScene:
-    """Track sparse semantic outputs once, then expire cues using capture age."""
+    """Theo dõi từng đầu ra ngữ nghĩa thưa, sau đó hết hạn dấu hiệu dựa trên thời điểm thu ảnh."""
 
     def __init__(self, scene_config, max_age_s=2.0, max_depth_gap_ms=1200, include_all_labels=False):
         self.classes = _ALL_AUDIO_CLASSES if include_all_labels else EXTRA_AUDIO_CLASSES

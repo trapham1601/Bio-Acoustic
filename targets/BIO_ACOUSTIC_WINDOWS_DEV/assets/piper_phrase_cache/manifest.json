@@ -1,7 +1,7 @@
 {
   "voice": "vi_VN-vais1000-medium.onnx",
   "voice_sha256": "ec7c89e2c85f4d1edc24b6120c18aaf1bda614f06b511567eb9c7c0de15e2dab",
-  "key_rule": "SHA-256 of exact UTF-8 phrase text",
+  "key_rule": "SHA-256 của chính xác nội dung câu được mã hóa UTF-8.",
   "clips": [
     {
       "phrase": "Ba lô.",

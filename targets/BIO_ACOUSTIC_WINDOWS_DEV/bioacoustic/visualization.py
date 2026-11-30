@@ -1,14 +1,14 @@
-"""Deterministic, offline-testable frame annotation (visual development aid)."""
+"""Chú thích khung hình xác định, có thể kiểm tra ngoại tuyến (công cụ hỗ trợ phát triển giao diện)."""
 from .measurements import preview_measurement_lines
 
 
 def draw_detection_measurements(image_bgr, scene_objects):
     import cv2
     if image_bgr.ndim != 3 or image_bgr.shape[2] != 3:
-        raise ValueError('Expected HxWx3 BGR image')
+        raise ValueError('Ảnh BGR có kích thước HxWx3 theo yêu cầu')
     height,width=image_bgr.shape[:2]
     if not height or not width:
-        raise ValueError('Image has empty dimensions')
+        raise ValueError('Ảnh có kích thước rỗng.')
     for obj in scene_objects:
         x1,y1,x2,y2=obj.bbox_xyxy_norm
         a,b,c,d=(int(x1*width),int(y1*height),int(x2*width),int(y2*height))
@@ -37,13 +37,13 @@ def make_depth_thumbnail(depth_map, width, height):
 
 
 def draw_path_diagnostic(frame_bgr, observation, depth_map=None, *, thumbnail=None):
-    """Supervised-developer overlay; no visual clear-path guarantee."""
+    """Lớp phủ chẩn đoán có giám sát; không xác nhận bằng hình ảnh rằng đường đi thông thoáng."""
     import cv2
     h, w=frame_bgr.shape[:2]
-    title={'POSSIBLE_OBSTRUCTION':'POSSIBLE OBSTRUCTION - VERIFY WITH CANE',
-           'UNKNOWN':'FORWARD SPACE UNKNOWN - DO NOT RELY',
-           'NO_INDICATION':'NO INDICATION - PATH NOT CERTIFIED'}.get(
-               observation.status,'PATH NOT CERTIFIED')
+    title={'POSSIBLE_OBSTRUCTION':'NGHI CÓ VẬT CẢN - KIỂM TRA BẰNG GẬY',
+           'UNKNOWN':'CHƯA BIẾT KHOẢNG TRỐNG PHÍA TRƯỚC - KHÔNG DỰA VÀO THÔNG TIN NÀY',
+           'NO_INDICATION':'CHƯA CÓ DẤU HIỆU - LỐI ĐI CHƯA ĐƯỢC XÁC NHẬN'}.get(
+               observation.status,'LỐI ĐI CHƯA ĐƯỢC XÁC NHẬN')
     color=(0,0,255) if observation.status=='POSSIBLE_OBSTRUCTION' else (0,180,255)
     cv2.putText(frame_bgr,title,(8,min(h-10,110)),cv2.FONT_HERSHEY_SIMPLEX,.46,color,2)
     if thumbnail is None and depth_map is not None:
@@ -52,6 +52,6 @@ def draw_path_diagnostic(frame_bgr, observation, depth_map=None, *, thumbnail=No
         th, tw = thumbnail.shape[:2]
         if h > th + 10 and w > tw + 10:
             frame_bgr[h-th-8:h-8, w-tw-8:w-8] = thumbnail
-            cv2.putText(frame_bgr,'RELATIVE ONLY',(w-tw-8,h-th-13),
+            cv2.putText(frame_bgr,'CHỈ MANG TÍNH TƯƠNG ĐỐI',(w-tw-8,h-th-13),
                         cv2.FONT_HERSHEY_SIMPLEX,.40,(255,255,255),1)
     return frame_bgr

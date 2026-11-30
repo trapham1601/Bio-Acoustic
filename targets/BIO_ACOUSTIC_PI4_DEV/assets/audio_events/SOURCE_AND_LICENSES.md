@@ -1,15 +1,15 @@
-# Environmental sound model notices
+# Thông tin nguồn và giấy phép của mô hình âm thanh môi trường
 
-This target contains the Qualcomm AI Hub Models ONNX export of YAMNet v0.59.0 (`yamnet.onnx`, `yamnet.data`, `labels.txt`, and `metadata.json`). The model artifact is distributed in the official Qualcomm AI Hub Models release archive; the export/package project is BSD-3-Clause. The underlying YAMNet implementation and pretrained model originate from TensorFlow Models / Google and are Apache-2.0. The classifier has 521 AudioSet event classes. AudioSet is the source training corpus; this app does not redistribute AudioSet audio.
+Gói này chứa bản xuất ONNX Qualcomm AI Hub Models của YAMNet v0.59.0 (`yamnet.onnx`, `yamnet.data`, `labels.txt` và `metadata.json`). Mô hình được phân phối trong kho phát hành chính thức của Qualcomm AI Hub Models; dự án xuất/đóng gói dùng giấy phép BSD-3-Clause. Phần triển khai YAMNet gốc và mô hình huấn luyện trước thuộc TensorFlow Models / Google, theo giấy phép Apache-2.0. Bộ phân loại có 521 lớp sự kiện AudioSet. AudioSet là kho dữ liệu dùng để huấn luyện; ứng dụng này không phân phối lại âm thanh AudioSet.
 
-Sources:
+Nguồn:
 - Qualcomm AI Hub Models YAMNet card: https://github.com/qualcomm/ai-hub-models/tree/main/src/qai_hub_models/models/yamnet
 - Qualcomm model project license: https://github.com/qualcomm/ai-hub-models/blob/main/LICENSE
 - Qualcomm v0.59.0 ONNX export archive: https://qaihub-public-assets.s3.us-west-2.amazonaws.com/qai-hub-models/models/yamnet/releases/v0.59.0/yamnet-onnx-float.zip
 - TensorFlow YAMNet implementation and license headers: https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
 - TensorFlow Models root license: https://github.com/tensorflow/models/blob/master/LICENSE
 
-Qualcomm BSD-3-Clause notice:
+Thông báo giấy phép BSD-3-Clause của Qualcomm:
 Copyright 2025 Qualcomm Technologies, Inc. and/or its subsidiaries.
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.

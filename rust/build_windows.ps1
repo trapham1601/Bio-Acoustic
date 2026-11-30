@@ -18,15 +18,15 @@ if ([string]::IsNullOrWhiteSpace($cargoPath)) {
     }
 }
 if ([string]::IsNullOrWhiteSpace($cargoPath)) {
-    throw 'Rust 1.88+ and Cargo are required. Install the official Rust toolchain, then rerun this script.'
+    throw 'Cần Rust 1.88+ và Cargo. Hãy cài bộ công cụ Rust chính thức rồi chạy lại tập lệnh này.'
 }
 
 & $cargoPath build --release --locked --manifest-path $manifest
 if ($LASTEXITCODE -ne 0) {
-    throw "Cargo build failed with exit code $LASTEXITCODE."
+    throw "Cargo không thể biên dịch, mã thoát $LASTEXITCODE."
 }
 if (-not (Test-Path -LiteralPath $built -PathType Leaf)) {
-    throw "Cargo did not create the expected binary: $built"
+    throw "Cargo không tạo được tệp chạy dự kiến: $built"
 }
 
 [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
@@ -36,7 +36,7 @@ if (Test-Path -LiteralPath $destination -PathType Leaf) {
     [IO.Directory]::CreateDirectory($backupRoot) | Out-Null
     $backup = Join-Path $backupRoot ('bioacoustic-rust-{0}.exe' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
     Copy-Item -LiteralPath $destination -Destination $backup
-    Write-Output "Previous launcher binary backed up to $backup"
+    Write-Output "Đã sao lưu tệp chạy cũ của bộ mở đến $backup"
 }
 Copy-Item -LiteralPath $built -Destination $destination -Force
-Write-Output "Updated launcher binary: $destination"
+Write-Output "Đã cập nhật tệp chạy của bộ mở: $destination"

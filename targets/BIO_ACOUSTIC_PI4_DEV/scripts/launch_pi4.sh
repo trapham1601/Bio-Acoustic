@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Single launcher for the two Raspberry Pi 4 editions.
+# Trình khởi chạy duy nhất cho hai phiên bản Raspberry Pi 4.
 set -euo pipefail
 
 project="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"

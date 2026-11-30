@@ -2743,7 +2743,7 @@
     "python_source_syntax": "PASS",
     "linux_shell_lf": "PASS",
     "target_hardware": "NOT_TESTED",
-    "native_dependencies": "Install with scripts/setup_pi4.sh on the Pi",
+    "native_dependencies": "Cài bằng lệnh scripts/setup_pi4.sh trên Pi.",
     "rust_target_hardware": "NOT_TESTED_PI4_OFFLINE",
     "unified_launcher_fixture": "PASS",
     "pi_python_audio_regression_amd64": "PASS_55",
@@ -2777,5 +2777,5 @@
     "rust_pi4_emulated_executable_runtime": "NOT_TESTED",
     "pi_python_microphone_event_runtime": "NOT_TESTED_NO_PI4_MICROPHONE"
   },
-  "historical_checks_note": "These earlier results were recorded before the current microphone, tracker, or custom-label edits; they are preserved as history and do not validate the current tree."
+  "historical_checks_note": "Các kết quả trước đây được ghi nhận trước khi chỉnh sửa micrô, bộ theo dõi hoặc nhãn tùy chỉnh; chúng được giữ lại làm lịch sử và không xác nhận trạng thái mã nguồn hiện tại."
 }

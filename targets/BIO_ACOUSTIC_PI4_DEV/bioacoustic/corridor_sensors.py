@@ -1,4 +1,4 @@
-"""Optional, non-blocking Pi I2C assist for corridor and front-range cues."""
+"""Hỗ trợ tùy chọn, không chặn luồng Pi I2C cho dấu hiệu hành lang và khoảng cách phía trước."""
 import copy
 import math
 import threading
@@ -6,10 +6,10 @@ import time
 
 
 class PiCorridorSensorWorker:
-    """Poll existing VL53L1X/BNO055 in a daemon thread.
+    """Đọc định kỳ VL53L1X/BNO055 hiện có trong luồng nền.
 
-    Camera and detector startup never waits for I2C initialization. Sensor
-    values remain diagnostic until physical mounting is explicitly calibrated.
+    Khởi động máy quay và bộ nhận diện không bao giờ phải chờ I2C khởi tạo. Giá trị
+    cảm biến chỉ dùng để chẩn đoán cho tới khi vị trí lắp thực tế được hiệu chuẩn rõ ràng.
     """
     def __init__(self, config):
         self.config=dict(config or {})
@@ -55,7 +55,7 @@ class PiCorridorSensorWorker:
             while not self._stop.is_set():
                 try:
                     if int(self.config.get('i2c_bus',1)) != 1:
-                        raise ValueError('This Python sensor adapter currently supports Pi I2C bus 1 only')
+                        raise ValueError('Bộ kết nối cảm biến Python hiện chỉ hỗ trợ bus I2C 1 trên Pi.')
                     bus,tof,imu,errors=open_sensors(
                         int(str(self.config.get('vl53l1x_address','0x29')),0),
                         int(str(self.config.get('bno055_address','0x28')),0))
@@ -134,7 +134,7 @@ class PiCorridorSensorWorker:
 
 
 def calibrated_front_tof_assessment(assessment, snapshot, config):
-    """Use the forward ToF only when data is fresh and its mount is calibrated."""
+    """Chỉ dùng ToF hướng trước khi dữ liệu còn mới và vị trí lắp đã hiệu chuẩn."""
     if not config.get('use_tof_for_front_warning',True):
         return assessment
     if not snapshot or not snapshot.get('mounting_calibrated',False):

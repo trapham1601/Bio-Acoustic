@@ -1,16 +1,16 @@
-# Audio recordings — attribution and provenance
+# Bản thu âm thanh - ghi công và xuất xứ
 
-The seven original recordings are obtained at install time from Wikimedia Commons; these are not currently embedded in the P6 source ZIP.
+Bảy bản thu ban đầu được tải từ Wikimedia Commons trong lúc cài đặt; hiện chúng chưa được tích hợp sẵn trong tệp ZIP mã nguồn P6.
 
-Please see `HUONG_DAN_P6_GPU_AM_THANH_THUC.md` for the full creator, licensing, and source table. The installer saves `SOUND_PROVENANCE.json` next to the converted WAV files.
+Xem bảng đầy đủ về người tạo, giấy phép và nguồn trong `HUONG_DAN_P6_GPU_AM_THANH_THUC.md`. Trình cài đặt lưu `SOUND_PROVENANCE.json` cạnh các tệp WAV đã chuyển đổi.
 
-Car engine, bus, footsteps, and cat are CC BY-SA with attribution and share-alike conditions. Bicycle bell is CC0. Dog bark is public domain. Motorcycle audio is CC BY 4.0. Converted recordings remain subject to their original license. No sounds are AI-generated clones or claimed to be microphone recordings of the detected objects in real time.
+Tiếng động cơ ô tô, xe buýt, bước chân và mèo thuộc giấy phép CC BY-SA, yêu cầu ghi công và chia sẻ tương tự. Chuông xe đạp thuộc CC0. Tiếng chó sủa thuộc phạm vi công cộng. Âm thanh xe máy thuộc CC BY 4.0. Các bản thu đã chuyển đổi vẫn chịu điều kiện của giấy phép gốc. Không âm thanh nào là bản sao do AI tạo ra hoặc được tuyên bố là bản thu microphone trực tiếp từ vật thể đang nhận diện.
 
-## Refrigerator and water bottle audio icons
+## Âm thanh nhận diện tủ lạnh và chai nước
 
-Both new recordings are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The processed mono WAV files are excerpts of their public HQ previews. The refrigerator clip identifies the class with the compressor hum. The bottle clip identifies the class with water moving inside a plastic bottle.
+Cả hai bản thu mới được phát hành theo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Các tệp WAV mono đã xử lý là đoạn trích từ bản nghe thử HQ công khai. Đoạn tủ lạnh nhận diện lớp bằng tiếng ù của máy nén. Đoạn chai nhận diện lớp bằng tiếng nước chuyển động bên trong chai nhựa.
 
 - Refrigerator by FOSSarts. [Large Frigidaire fridge humming - 1](https://freesound.org/people/FOSSarts/sounds/761930/)
 - Bottle by mewpudding101. [Liquid moving in a plastic bottle](https://freesound.org/people/mewpudding101/sounds/265632/)
 
-See `OBJECT_SOUND_PROVENANCE.json` for the exact source excerpts, processing and SHA-256 hashes.
+Xem `OBJECT_SOUND_PROVENANCE.json` để biết chính xác đoạn trích nguồn, cách xử lý và mã băm SHA-256.

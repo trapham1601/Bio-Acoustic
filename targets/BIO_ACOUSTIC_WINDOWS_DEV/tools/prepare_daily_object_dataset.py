@@ -1,4 +1,4 @@
-"""Create an empty, ordered YOLO dataset workspace outside the app tree."""
+"""Tạo không gian dữ liệu YOLO rỗng, có thứ tự, nằm ngoài thư mục ứng dụng."""
 import argparse
 import json
 from pathlib import Path
@@ -8,10 +8,10 @@ from train_custom_detector import TARGET_ROOT, model_names
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepare a labeling workspace for COCO plus everyday-object classes")
-    parser.add_argument("--base", required=True, help="Local detect-only checkpoint used to preserve its class names")
+    parser = argparse.ArgumentParser(description="Chuẩn bị không gian gán nhãn cho COCO và các lớp vật thể đời thường.")
+    parser.add_argument("--base", required=True, help="Tệp trọng số chỉ nhận diện lưu cục bộ, dùng để giữ nguyên tên các lớp.")
     parser.add_argument("--output", default=str(Path.home() / "Documents" / "BIO-ACOUSTIC-DATA" / "daily_objects_v1"),
-                        help="New dataset root outside the application source tree")
+                        help="Thư mục gốc tập dữ liệu mới, nằm ngoài cây mã nguồn ứng dụng.")
     args = parser.parse_args()
 
     base_path = Path(args.base).expanduser()
@@ -20,16 +20,16 @@ def main():
     base_path = base_path.resolve()
     output = Path(args.output).expanduser().resolve()
     if not base_path.is_file():
-        raise FileNotFoundError(f"Detect checkpoint not found: {base_path}")
+        raise FileNotFoundError(f"Không tìm thấy tệp trọng số nhận diện: {base_path}")
     if TARGET_ROOT == output or TARGET_ROOT in output.parents:
-        raise ValueError("Dataset images and labels must be kept outside the BIO-ACOUSTIC source tree")
+        raise ValueError("Ảnh và nhãn của tập dữ liệu phải được lưu ngoài cây mã nguồn BIO-ACOUSTIC.")
     if output.exists() and any(output.iterdir()):
-        raise FileExistsError(f"Dataset folder is not empty; refusing to overwrite: {output}")
+        raise FileExistsError(f"Thư mục tập dữ liệu không rỗng; từ chối ghi đè: {output}")
 
     from ultralytics import YOLO
     base_model = YOLO(str(base_path))
     if getattr(base_model, "task", None) != "detect":
-        raise ValueError("Dataset class template requires a detect-only checkpoint")
+        raise ValueError("Mẫu lớp tập dữ liệu cần tệp trọng số chỉ nhận diện.")
     names = model_names(base_model)
     candidate_path = TARGET_ROOT / "configs" / "daily_object_training_candidates.json"
     candidates = json.loads(candidate_path.read_text(encoding="utf-8"))["priority_additions"]
@@ -50,18 +50,18 @@ def main():
     (output / "data.yaml").write_text("\n".join(yaml_lines) + "\n", encoding="utf-8")
     (output / "class_names.json").write_text(json.dumps(all_names, ensure_ascii=False, indent=2), encoding="utf-8")
     readme = (
-        "BIO-ACOUSTIC daily-object dataset workspace\n\n"
-        "Put source images in images/train or images/val. Create a matching text label file under labels/train or labels/val for every image.\n"
-        "Use one YOLO detection row per object: class_id center_x center_y width height; all box coordinates must be normalized to 0..1.\n"
-        "Create an empty label file for an intentional background image. Keep the class order in class_names.json unchanged.\n"
-        "Before training, include labeled replay examples for every original checkpoint class in both splits. The default trainer requires at least 20 distinct train images and 30 boxes, plus 5 distinct validation images and 10 boxes, for each class.\n"
-        "The trainer rejects exact image file duplicates shared between train and validation.\n"
-        "Do not upload personal camera captures without consent.\n"
+        "Không gian tập dữ liệu vật thể đời thường BIO-ACOUSTIC\n\n"
+        "Đặt ảnh nguồn trong images/train hoặc images/val. Tạo tệp nhãn văn bản tương ứng trong labels/train hoặc labels/val cho từng ảnh.\n"
+        "Mỗi vật thể dùng một dòng nhận diện YOLO: class_id center_x center_y width height; mọi tọa độ khung bao phải chuẩn hóa trong khoảng 0..1.\n"
+        "Tạo tệp nhãn rỗng cho ảnh nền được chủ ý để trống. Giữ nguyên thứ tự lớp trong class_names.json.\n"
+        "Trước khi huấn luyện, thêm ví dụ đã gán nhãn cho mọi lớp của tệp trọng số gốc vào cả hai phần dữ liệu. Công cụ mặc định yêu cầu tối thiểu 20 ảnh huấn luyện riêng biệt và 30 khung bao, cùng 5 ảnh kiểm định riêng biệt và 10 khung bao cho mỗi lớp.\n"
+        "Công cụ từ chối các tệp ảnh trùng khớp hoàn toàn giữa phần huấn luyện và kiểm định.\n"
+        "Không tải ảnh chụp từ máy quay cá nhân lên khi chưa có sự đồng ý.\n"
     )
     (output / "README_DATA.txt").write_text(readme, encoding="utf-8")
-    print(f"Created dataset template: {output}")
-    print(f"Classes: {len(all_names)} ({len(names)} base + {len(additions)} candidates)")
-    print("No images or labels were copied; annotate representative local/public data before training.")
+    print(f"Đã tạo mẫu tập dữ liệu: {output}")
+    print(f"Số lớp: {len(all_names)} ({len(names)} lớp gốc + {len(additions)} lớp bổ sung)")
+    print("Không có ảnh hoặc nhãn nào được sao chép; hãy gán nhãn dữ liệu đại diện từ nguồn cục bộ/công khai trước khi huấn luyện.")
     return 0
 
 

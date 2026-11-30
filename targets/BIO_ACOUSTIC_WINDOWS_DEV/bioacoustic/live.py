@@ -1,4 +1,4 @@
-"""Standalone BIO-ACOUSTIC 2.0 live prototype entry point."""
+"""Điểm vào độc lập để chạy thử BIO-ACOUSTIC 2.0 trực tiếp."""
 import argparse
 from contextlib import ExitStack
 import json
@@ -22,7 +22,7 @@ from .measurements import measurement_record
 from .visualization import draw_detection_measurements, draw_path_diagnostic, make_depth_thumbnail
 from .path_obstruction import PathObstructionMonitor, path_speech
 from .modern_models import build_detector, build_metric_depth
-from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses, surface_speech)
+from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses, surface_speech, OBSTACLE_NAMES_VI)
 from .range_debug import estimate_object_geometry
 from .cross_model_review import review_conflicting_labels
 from .hazard_reliability import decide_hazard, VisualHazardLatch
@@ -30,9 +30,9 @@ from .hazard_reliability import decide_hazard, VisualHazardLatch
 
 def execute(cfg,headless=False,no_audio=False,seconds=0):
     import cv2
-    # Validate the backend contract BEFORE opening the camera or audio devices.
-    # P10 Ultralytics configurations do not require legacy ONNX-only keys (iou,
-    # input_width, input_height). Never evaluate the unused backend's arguments.
+    # Xác thực yêu cầu của bộ thực thi TRƯỚC KHI mở máy quay hoặc thiết bị âm thanh.
+    # Hồ sơ P10 Ultralytics không cần các khóa cũ chỉ dành cho ONNX (iou,
+    # input_width, input_height). Không bao giờ tính đối số của cơ chế kết nối không dùng.
     from .config import validate_backend_contract
     validate_backend_contract(cfg)
     gate=None
@@ -53,7 +53,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         if need_cuda:
             detector_options["require_cuda"] = True
         detector = YoloDetector(*detector_args, **detector_options)
-    print("Detector provider:",detector.provider)
+    print("Bộ nhận diện:",detector.provider)
     depth=None
     if cfg["depth"].get("enabled"):
         dp=cfg["depth"]
@@ -67,9 +67,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             if need_cuda:
                 depth_options["require_cuda"] = True
             depth = MonocularDepthONNX(*depth_args, **depth_options)
-        print("Depth model provider:",depth.provider)
+        print("Bộ thực thi mô hình độ sâu:",depth.provider)
     else:
-        print("Depth AI disabled: using bounding-box SIZE PROXY only (NOT depth, NOT metres)")
+        print("Đã tắt AI độ sâu: chỉ dùng KÍCH THƯỚC KHUNG GIỚI HẠN LÀM DẤU HIỆU (không phải độ sâu hay mét).")
     hr=cfg["hrtf"]
     hrtf=SofaHRTF(hr["file"],cfg["audio"]["sample_rate"],
                   hr.get("elevation_deg",0),hr.get("azimuth_sign",1),
@@ -84,18 +84,18 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                             recording_mode=cfg["audio"].get("recording_mode","loop"))
     if (mixer.sound_style == 'real_samples' and cfg["audio"].get("recorded_alerts", False)
             and not mixer.recorded_alerts):
-        raise FileNotFoundError("Recorded alert sample wood_knock.wav is missing from real_sounds_dir")
+        raise FileNotFoundError("Thiếu bản thu cảnh báo wood_knock.wav trong real_sounds_dir.")
     if not no_audio and not cfg["audio"].get("enabled",True):
-        raise RuntimeError("Assistive device must not run silently: audio.enabled=false")
+        raise RuntimeError("Thiết bị hỗ trợ không được chạy im lặng: audio.enabled=false.")
     audio_device = cfg["audio"].get("device")
     preferred_device = cfg["audio"].get("preferred_device_name")
     if not no_audio and audio_device is None and preferred_device:
         audio_device = find_output_device(preferred_device, cfg["audio"]["sample_rate"])
         print("AUDIO_OUTPUT_SELECTED", preferred_device,
-              audio_device if audio_device is not None else "system default", flush=True)
+              audio_device if audio_device is not None else "mặc định hệ thống", flush=True)
     output=None if no_audio else AudioOutput(mixer,device=audio_device)
     if output is None:
-        print("Audio disabled:","--no-audio" if no_audio else "audio.enabled=false in config",flush=True)
+        print("Đã tắt âm thanh:","--no-audio" if no_audio else "audio.enabled=false trong cấu hình",flush=True)
     tts=TTSWorker(enabled=output is not None and cfg["audio"].get("speech_enabled",False))
     if tts.enabled:
         tts.playback=output.play_speech
@@ -117,7 +117,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     speech_mode=cfg["audio"].get("speech_mode","alerts_only")
     speech_modes = ("alerts_only", "objects_and_alerts", "descriptions")
     if speech_mode not in speech_modes:
-        raise ValueError(f"audio.speech_mode must be one of {speech_modes}")
+        raise ValueError(f"audio.speech_mode phải là một trong các giá trị {speech_modes}")
     narrator=AnnouncementPolicy(near_repeat_s=45,mid_repeat_s=60,far_repeat_s=90)
     object_speech=ObjectSpeechPolicy() if speech_mode == "objects_and_alerts" else None
     alert_speech=AlertSpeechPolicy(
@@ -156,14 +156,14 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         if need_cuda:
             import torch
             if not torch.cuda.is_available():
-                raise RuntimeError('Semantic wall model requires GPU, CUDA not found')
+                raise RuntimeError('Mô hình ngữ nghĩa tường cần GPU nhưng không tìm thấy CUDA.')
         surface_model=YOLOESurfaceModel(surface_cfg['model'],
             device=0 if need_cuda else surface_cfg.get('device','cpu'),
             imgsz=surface_cfg.get('imgsz',640),apply_prompts=False,
             prompt_embeddings=surface_cfg.get('prompt_embeddings'),
             single_frame_cuda=surface_cfg.get('single_frame_cuda',False))
         surface_worker=SurfaceWorker(cam,surface_model,surface_cfg.get('update_hz',1.5),gate=gate)
-        print('Surface model provider:',surface_model.provider,flush=True)
+        print('Bộ thực thi mô hình bề mặt:',surface_model.provider,flush=True)
     last_hazard_key=None
     health_state=HealthState(stale_after_s=1.2,dark_after_s=2.0)
     last_seq=0; start=time.monotonic();last_report=start
@@ -172,9 +172,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     depth_thumbnail = None
     last_detection_time=None;scene_cleared=False
     last_scene_debug=0
-    objects=[]  # most recent synchronised detector/depth measurements
+    objects=[]  # Các phép đo bộ nhận diện và độ sâu đồng bộ mới nhất.
     audio_objects=[]
-    metric_debug=[]  # unverified estimates, never physical guarantees
+    metric_debug=[]  # Các ước lượng chưa kiểm chứng, không phải bảo đảm vật lý.
     try:
         if tts.enabled:
             from .piper_tts import startup_timeout_s
@@ -184,25 +184,25 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         tts.start()
         if tts.enabled:
             if not tts.initialized.wait(timeout=speech_deadline):
-                raise RuntimeError(f"TTS engine did not initialize within {speech_deadline:g} seconds")
+                raise RuntimeError(f"Động cơ TTS không khởi tạo trong vòng {speech_deadline:g} giây")
             if tts.initialization_error:
-                raise RuntimeError("TTS initialization failed: " + tts.initialization_error)
+                raise RuntimeError("Khởi tạo TTS thất bại: " + tts.initialization_error)
         if output:
             mixer.set_health_state("BOOT")
             output.start()
-            # The independent BOOT chime must reach PortAudio callback even
-            # when no YOLO objects exist. It does not prove user audibility.
+            # Âm báo khởi động độc lập phải tới callback PortAudio ngay cả
+            # khi không có vật thể YOLO nào. Điều này không chứng minh người dùng nghe thấy.
             deadline=time.monotonic()+2.0
             while time.monotonic()<deadline and output.audible_callbacks==0:
                 if output.last_prepare_error:
-                    raise RuntimeError("Audio render worker failed: "+output.last_prepare_error)
+                    raise RuntimeError("Luồng nền kết xuất âm thanh gặp lỗi: "+output.last_prepare_error)
                 time.sleep(0.03)
             if output.audible_callbacks==0:
-                raise RuntimeError("Audio stream opened but no non-silent startup samples reached callback")
+                raise RuntimeError("Đã mở luồng âm thanh nhưng không có mẫu khởi động khác 0 tới callback.")
             print("AUDIO_STARTUP_SIGNAL_SENT",output.diagnostics(),flush=True)
         if audio_event_cfg.get("enabled"):
             if not tts.enabled:
-                audio_event_error="TTS/output disabled; microphone events cannot be announced"
+                audio_event_error="Đã tắt TTS/đầu ra; không thể đọc sự kiện qua micrô."
                 print("AUDIO_EVENT_MONITOR_UNAVAILABLE",audio_event_error,flush=True)
             else:
                 try:
@@ -228,29 +228,29 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         if surface_worker:
             surface_worker.start()
         start = last_report = time.monotonic()
-        print("Running continuously. Use stereo headphones at low volume. Press Q in preview or Ctrl+C to quit.", flush=True)
+        print("Đang chạy liên tục. Dùng tai nghe hai kênh ở âm lượng thấp. Nhấn Q ở cửa sổ xem trước hoặc Ctrl+C để thoát.", flush=True)
         while True:
             now=time.monotonic()
             if seconds>0 and now-start>=seconds:break
             if output:
                 if (output.last_nonzero_callback_at is not None and
                         now-output.last_nonzero_callback_at>40):
-                    raise RuntimeError("Audio ran without a non-zero signal for over 40 seconds")
+                    raise RuntimeError("Âm thanh chạy hơn 40 giây nhưng không có tín hiệu khác 0.")
                 if output.last_prepare_error:
-                    raise RuntimeError("Audio render failed: " + output.last_prepare_error)
+                    raise RuntimeError("Kết xuất âm thanh thất bại: " + output.last_prepare_error)
                 if not output.stream or not output.stream.active:
-                    raise RuntimeError("Audio output stream stopped unexpectedly; device cannot run silently")
+                    raise RuntimeError("Luồng âm thanh đầu ra dừng bất ngờ; thiết bị không thể tiếp tục chạy im lặng.")
             if det_worker.last_error:
                 mixer.set_health_state("DETECTOR_STALE")
-                raise RuntimeError("Detector stopped: "+det_worker.last_error)
+                raise RuntimeError("Bộ nhận diện đã dừng: "+det_worker.last_error)
             if dep_worker and dep_worker.last_error:
                 mixer.set_health_state("DETECTOR_STALE")
-                raise RuntimeError("Depth stopped: "+dep_worker.last_error)
+                raise RuntimeError("Mô hình độ sâu đã dừng: "+dep_worker.last_error)
             if surface_worker and surface_worker.last_error:
-                # Fail closed rather than continuing with the user expecting
-                # wall detection when that entire worker has silently stopped.
+                # Dừng ở trạng thái an toàn thay vì tiếp tục trong khi người dùng nghĩ rằng
+                # nhận diện tường khi toàn bộ luồng nền đó đã dừng mà không báo lỗi.
                 mixer.set_health_state('DETECTOR_STALE')
-                raise RuntimeError('Mandatory semantic model stopped: '+surface_worker.last_error)
+                raise RuntimeError('Mô hình ngữ nghĩa bắt buộc đã dừng: '+surface_worker.last_error)
             det=det_worker.latest.get()
             new_scene = det is not None and det.sequence != last_seq
             if new_scene:
@@ -269,14 +269,14 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 depmap=(depth_result.map_01 if depth_result and
                         abs(det.timestamp_ns-depth_result.timestamp_ns)<=max_gap_ns else None)
                 depth_required=bool(depth and cfg["depth"].get("require_fresh_depth_for_audio",True))
-                # Keep visual 2D measurements even when asynchronous depth is
-                # missing. Never let a size-only fallback become audible 3D.
+                # Giữ số đo hình ảnh 2D ngay cả khi độ sâu bất đồng bộ
+                # bị thiếu. Không biến phương án dự phòng chỉ dựa vào kích thước thành âm thanh 3D.
                 objects=scene_mgr.project(
                     tracker.visible(), depmap,
                     frame_width=int(cfg["camera"]["width"]),
                     frame_height=int(cfg["camera"]["height"]))
-                # UNVERIFIED monocular meter estimates are reported separately;
-                # legacy measurement_record.distance_m stays null until validated.
+                # Ước lượng mét đơn mắt CHƯA ĐƯỢC KIỂM CHỨNG được báo cáo riêng;
+                # Trường measurement_record.distance_m cũ giữ giá trị null cho tới khi được xác thực.
                 metric_debug=[]
                 if (depth_result and depth_result.metric_map_m is not None and
                     det.sequence==depth_result.sequence):
@@ -316,12 +316,12 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                         ensure_ascii=False),flush=True)
                     if metric_debug:
                         print('METRIC_ESTIMATES_UNVERIFIED',json.dumps(metric_debug,ensure_ascii=False),flush=True)
-                # Long descriptions remain opt-in.
+                # Mô tả dài chỉ bật khi người dùng chọn.
                 if speech_mode == "descriptions":
                     for track_id, phrase in narrator.candidates(objects):
                         tts.announce(track_id,phrase)
                 scene_meter.record()
-            # A system warning is audible EVEN when no objects are detected.
+            # Cảnh báo hệ thống vẫn phát thành tiếng NGAY CẢ KHI không phát hiện vật thể.
             frame_status=cam.status()
             dark=bool(frame_status["frame_health"] and
                       frame_status["frame_health"].get("suspected_blank_or_dark"))
@@ -330,7 +330,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             slow_camera=(enough_camera_frames and observed_fps is not None and
                          observed_fps<float(frame_status.get("minimum_usable_fps",5)))
             if frame_status.get("frame_size_mismatch"):
-                dark=True  # wrong-size pixels cannot be trusted by downstream perception
+                dark=True  # các pixel sai kích thước không thể được mô-đun nhận thức phía sau tin cậy.
             system_state,changed=health_state.update(now,cam.last_frame_received_at,
                                                last_detection_time,dark=dark,slow=slow_camera)
             if (system_state=="READY" and depth and
@@ -340,10 +340,10 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 if depth_age_ms>float(cfg["depth"].get("max_frame_gap_ms",750)):
                     system_state="DEPTH_STALE"
                     changed=(mixer.diagnostic().get("health_state")!=system_state)
-            # P12 visual warning is INDEPENDENT from YOLO bounding boxes and
-            # independently audible if Windows TTS is busy or fails.
-            # Detector/depth staleness must not suppress a fresh wall mask.
-            # Camera reliability is assessed separately from the detector health.
+            # Cảnh báo hình ảnh P12 hoạt động ĐỘC LẬP với khung giới hạn YOLO và
+            # vẫn nghe độc lập nếu TTS của Windows đang bận hoặc gặp lỗi.
+            # Kết quả cũ của bộ nhận diện hoặc độ sâu không được làm mất mặt nạ tường mới.
+            # Độ tin cậy của máy quay được đánh giá riêng với tình trạng bộ nhận diện.
             frame_time=frame_status.get("last_frame_age_ms")
             camera_reliable=(not dark and not frame_status.get("frame_size_mismatch")
                 and frame_time is not None and float(frame_time)<1200
@@ -362,8 +362,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             elif not relative_fresh and path_monitor.last_key is not None:
                 path_monitor.invalidate()
 
-            # Independently sampled masks and depth can be paired only if they
-            # refer to the same camera frame. Reuse masks until fresh inference.
+            # Chỉ ghép mặt nạ và độ sâu lấy mẫu độc lập khi chúng
+            # tham chiếu cùng khung hình máy quay. Dùng lại mặt nạ cho tới khi có suy luận mới.
             semantic_alert=None
             max_surface_age=float(surface_cfg.get('max_age_s',2))
             fresh_semantic=(camera_reliable and sr is not None and
@@ -440,16 +440,16 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                         print("OBJECT_IDENTITY_SPEECH", json.dumps({"class": label, "text": name},
                                                                    ensure_ascii=False), flush=True)
             last_hazard_key=current_key
-            # HealthState tracks camera/detector only; DEPTH_STALE is an
-            # additional transient state. Restore READY in the mixer once
-            # depth resumes (P8 could remain stuck repeating stale alerts).
+            # HealthState chỉ theo dõi máy quay/bộ nhận diện; DEPTH_STALE là một
+            # là trạng thái tạm thời bổ sung. Khôi phục READY trong bộ trộn khi
+            # độ sâu hoạt động lại (P8 có thể bị kẹt và lặp cảnh báo cũ).
             if mixer.diagnostic().get('health_state') != system_state:
                 changed=True
             if changed:
                 print("DEVICE_HEALTH",system_state,flush=True)
                 mixer.set_health_state(system_state)
-            # A fresh 2D label can still drive a quiet directional recording
-            # when depth is stale. Its gain does not convey distance.
+            # Nhãn 2D mới vẫn có thể phát nhỏ âm thanh có hướng
+            # khi dữ liệu độ sâu cũ. Độ lớn âm thanh không biểu thị khoảng cách.
             valid_2d_audio = identity_ready and mixer.sound_style == "real_samples"
             valid_3d_audio = identity_ready and system_state == "READY"
             if valid_2d_audio or valid_3d_audio:
@@ -463,8 +463,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             elif not scene_cleared:
                 mixer.update_scene([])
                 scene_cleared = True
-            # Preview runs independently of detector: inference can be slow and
-            # camera frames may be missing, but GUI should remain responsive.
+            # Khung xem trước chạy độc lập với bộ nhận diện: suy luận có thể chậm và
+            # có thể thiếu khung hình máy quay, nhưng giao diện vẫn phải phản hồi.
             if not headless:
                 frame=cam.latest.get()
                 frame_seq=frame.sequence if frame is not None else -1
@@ -478,10 +478,12 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                             and frame is not None and not dark):
                         draw_detection_measurements(image,objects)
                     if semantic_alert is not None and semantic_alert.status=='POSSIBLE_OBSTRUCTION':
-                        cv2.putText(image,'POSSIBLE '+semantic_alert.label.upper()+' '+semantic_alert.direction,
+                        kind=OBSTACLE_NAMES_VI.get(semantic_alert.label,'vật cản')
+                        where={'LEFT':'bên trái','RIGHT':'bên phải','FRONT':'phía trước'}.get(semantic_alert.direction,'')
+                        cv2.putText(image,f'CÓ THỂ CÓ {kind.upper()} {where.upper()}'.strip(),
                                     (8,105),cv2.FONT_HERSHEY_SIMPLEX,.6,(0,60,255),2)
                     if corridor_candidate:
-                        cv2.putText(image,'PAIRED WALLS - WIDTH UNKNOWN',
+                        cv2.putText(image,'GIẢ THUYẾT: BỀ MẶT HAI BÊN - CHƯA BIẾT ĐỘ RỘNG',
                                     (8,128),cv2.FONT_HERSHEY_SIMPLEX,.55,(0,180,255),2)
                     if metric_debug and frame is not None and not dark:
                         estimated_by_id={item['id']:item for item in metric_debug}
@@ -494,7 +496,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                             z=record['estimated_surface_m_UNVERIFIED']
                             width=record['estimated_visible_width_m_UNVERIFIED']
                             height=record['estimated_visible_height_m_UNVERIFIED']
-                            label=f'EST ~{z:.1f}m / {width:.1f}x{height:.1f}m UNVERIFIED'
+                            label=f'ƯỚC TÍNH ~{z:.1f}m / {width:.1f} x {height:.1f}m - CHƯA KIỂM CHỨNG'
                             cv2.putText(image,label,(x,y),cv2.FONT_HERSHEY_SIMPLEX,.44,(0,220,255),1)
                     if depth is not None:
                         d=dep_worker.latest.get()
@@ -508,34 +510,34 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                                 depth_thumbnail_key = thumb_key
                         draw_path_diagnostic(image, path_monitor.current,
                                              thumbnail=depth_thumbnail if fresh_d else None)
-                    head_line=("DISTANCE: MODEL ESTIMATES, NOT CALIBRATED / VOLUME: UNKNOWN"
+                    head_line=("KHOẢNG CÁCH: MÔ HÌNH ƯỚC TÍNH, CHƯA HIỆU CHUẨN / ÂM LƯỢNG: CHƯA BIẾT"
                                if getattr(depth,'metric_output_unverified',False) else
-                               "DISTANCE: RELATIVE ONLY / METRES & VOLUME: UNAVAILABLE")
+                               "KHOẢNG CÁCH: CHỈ TƯƠNG ĐỐI / MÉT VÀ ÂM LƯỢNG: CHƯA CÓ")
                     cv2.putText(image,head_line,
                                 (8,22),cv2.FONT_HERSHEY_SIMPLEX,0.48,(0,0,255),1)
                     hz=frame_status.get("observed_capture_fps")
                     hz=hz if hz is not None else 0.0
-                    cv2.putText(image,f"CAMERA {hz:.1f}/{cfg['camera']['target_fps']} FPS | DETECTOR {det_worker.meter.recent_hz():.1f} FPS",
+                    cv2.putText(image,f"MÁY QUAY {hz:.1f}/{cfg['camera']['target_fps']} FPS | NHẬN DIỆN {det_worker.meter.recent_hz():.1f} FPS",
                                 (8,44),cv2.FONT_HERSHEY_SIMPLEX,0.54,(255,220,0),2)
                     if cfg.get("inference", {}).get("runtime_device") == "cpu":
-                        cv2.putText(image,"CPU EXPERIMENTAL - NOT VALIDATED FOR NAVIGATION",
+                        cv2.putText(image,"CPU THỬ NGHIỆM - CHƯA XÁC NHẬN DÙNG ĐỂ ĐIỀU HƯỚNG",
                                     (8,64),cv2.FONT_HERSHEY_SIMPLEX,.46,(0,165,255),1)
                     if frame_status.get("frame_size_mismatch"):
-                        message="WRONG FRAME SIZE: CHECK ACTIVE CAMERA MODE"
+                        message="SAI KÍCH THƯỚC KHUNG HÌNH: KIỂM TRA CHẾ ĐỘ MÁY QUAY ĐANG DÙNG"
                     elif frame_status.get("frame_health") and frame_status["frame_health"].get("suspected_blank_or_dark"):
-                        message="CAMERA RETURNS ALL-BLACK FRAMES: CHECK PRIVACY / DEVICE"
+                        message="MÁY QUAY TRẢ VỀ KHUNG HÌNH ĐEN: KIỂM TRA QUYỀN RIÊNG TƯ / THIẾT BỊ"
                     elif frame is None:
-                        message="WAITING FOR VALID FRAMES: CHECK DEVICE / USB"
+                        message="ĐANG CHỜ KHUNG HÌNH HỢP LỆ: KIỂM TRA THIẾT BỊ / USB"
                     elif depth is not None and system_state=="DEPTH_STALE":
-                        message="DEPTH STALE: DIRECTIONAL OBJECT CUES ONLY; DISTANCE UNKNOWN"
+                        message="DỮ LIỆU ĐỘ SÂU CŨ: CHỈ CÓ DẤU HIỆU HƯỚNG VẬT THỂ; CHƯA BIẾT KHOẢNG CÁCH"
                     elif enough_camera_frames and 0<hz<frame_status.get("minimum_usable_fps",5):
-                        message="LOW CAPTURE FPS: CHECK USB PORT / CAMERA MODE"
+                        message="TỐC ĐỘ KHUNG HÌNH THẤP: KIỂM TRA CỔNG USB / CHẾ ĐỘ MÁY QUAY"
                     else:
                         message=None
                     if message:
                         cv2.putText(image,message,(8,min(h-20,82)),
                                     cv2.FONT_HERSHEY_SIMPLEX,0.53,(0,80,255),2)
-                    cv2.imshow("BIO-ACOUSTIC 2.0 - ASSISTIVE DEV BUILD",image)
+                    cv2.imshow("BIO-ACOUSTIC 2.0 - BẢN PHÁT TRIỂN HỖ TRỢ",image)
                     preview_meter.record()
                 if cv2.waitKey(1)&0xFF in (ord("q"),ord("Q")): break
                 time.sleep(0.005)
@@ -593,42 +595,42 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--config",default=str(root/"configs"/("windows_spatial_audio_30fps.json" if platform.system()=="Windows" else "raspberry_pi_4.json")))
     p.add_argument("--device", choices=("auto", "cpu", "cuda"),
-                   help="Override inference device; auto probes CUDA, then uses experimental CPU mode")
+                   help="Ghi đè thiết bị suy luận; chế độ auto dò CUDA rồi dùng chế độ CPU thử nghiệm.")
     p.add_argument("--cpu-profile", choices=("auto","ultralite","lite","balanced","performance"), default="auto")
     p.add_argument("--headless",action="store_true")
-    p.add_argument("--camera-device",type=int,help="Override camera ID from config")
-    p.add_argument("--camera-backend",choices=["auto","dshow","msmf","v4l2"],help="Override camera backend")
+    p.add_argument("--camera-device",type=int,help="Ghi đè mã máy quay trong cấu hình.")
+    p.add_argument("--camera-backend",choices=["auto","dshow","msmf","v4l2"],help="Ghi đè cơ chế kết nối máy quay.")
     camera_actions=p.add_mutually_exclusive_group()
     camera_actions.add_argument("--list-cameras",action="store_true",
-                                help="Probe available cameras and exit")
+                                help="Dò các máy quay hiện có rồi thoát.")
     camera_actions.add_argument("--select-camera",action="store_true",
-                                help="Choose a camera before starting the Windows app")
+                                help="Chọn máy quay trước khi khởi chạy ứng dụng Windows.")
     p.add_argument("--camera-selection-file",type=Path,
                    help=argparse.SUPPRESS)
     p.add_argument("--camera-probe-backend",choices=["msmf","dshow"],
-                   help="Limit camera selection probing to one Windows backend")
+                   help="Giới hạn việc dò máy quay theo một cơ chế kết nối Windows.")
     p.add_argument("--camera-scan-max-index",type=int,default=9,
-                   help="Highest camera ID to probe with --list-cameras/--select-camera (default: 9)")
+                   help="Mã máy quay cao nhất cần dò bằng --list-cameras/--select-camera (mặc định: 9).")
     p.add_argument("--camera-width",type=int)
     p.add_argument("--camera-height",type=int)
     p.add_argument("--camera-fps",type=int)
-    p.add_argument("--camera-fourcc",help="e.g. MJPG or YUY2")
+    p.add_argument("--camera-fourcc",help="Ví dụ: MJPG hoặc YUY2.")
     p.add_argument("--camera-no-auto-recover",action="store_true",
-                   help="Keep manual camera settings instead of trying alternatives")
-    p.add_argument("--no-audio",action="store_true",help="Turn off audio (not for normal use)")
-    p.add_argument("--audio-device",type=int,help="Output device index from --list-audio-devices")
+                   help="Giữ thiết lập máy quay thủ công, không thử các lựa chọn khác.")
+    p.add_argument("--no-audio",action="store_true",help="Tắt âm thanh (không dùng trong hoạt động thông thường).")
+    p.add_argument("--audio-device",type=int,help="Chỉ số thiết bị đầu ra lấy từ --list-audio-devices.")
     p.add_argument("--list-audio-devices",action="store_true")
-    p.add_argument("--list-audio-input-devices",action="store_true",help="List microphone inputs for optional sound-event detection")
-    p.add_argument("--audio-input-device",type=int,help="Microphone input device index for sound-event detection")
-    p.add_argument("--audio-events",action="store_true",help="Enable optional YAMNet microphone event detection")
-    p.add_argument("--audio-test",action="store_true",help="Play isolated 3D audio demo without camera or YOLO")
-    p.add_argument("--audio-demo-wav",help="Write isolated stereo demo WAV; no sound card needed")
-    p.add_argument("--audio-moving-demo-wav",help="Write synthetic moving-car stereo example")
-    p.add_argument("--speech",action="store_true",help="Enable Vietnamese speech")
+    p.add_argument("--list-audio-input-devices",action="store_true",help="Liệt kê micrô đầu vào để nhận diện sự kiện âm thanh tùy chọn.")
+    p.add_argument("--audio-input-device",type=int,help="Chỉ số micrô đầu vào dùng để nhận diện sự kiện âm thanh.")
+    p.add_argument("--audio-events",action="store_true",help="Bật tính năng nhận diện sự kiện âm thanh bằng YAMNet.")
+    p.add_argument("--audio-test",action="store_true",help="Phát thử âm thanh 3D riêng, không cần máy quay hoặc YOLO.")
+    p.add_argument("--audio-demo-wav",help="Ghi riêng tệp WAV minh họa hai kênh; không cần thiết bị âm thanh.")
+    p.add_argument("--audio-moving-demo-wav",help="Ghi ví dụ âm thanh hai kênh tổng hợp cho xe đang di chuyển.")
+    p.add_argument("--speech",action="store_true",help="Bật giọng nói tiếng Việt")
     p.add_argument("--speech-mode", choices=("alerts_only", "objects_and_alerts", "descriptions"),
-                   help="Override the configured speech policy")
+                   help="Ghi đè chính sách đọc lời đã cấu hình")
     p.add_argument("--seconds",type=int,default=0)
-    p.add_argument("--check",action="store_true",help="Config and assets only; no camera/ONNX device")
+    p.add_argument("--check",action="store_true",help="Chỉ kiểm tra cấu hình và tài nguyên; không mở máy quay/thiết bị ONNX.")
     args=p.parse_args()
     if args.list_audio_devices:
         from .audio_demo import list_output_devices
@@ -638,14 +640,14 @@ def main():
         import sounddevice as sd
         for index,device in enumerate(sd.query_devices()):
             if int(device.get("max_input_channels",0))>0:
-                print(f"{index}: {device['name']} | inputs={device['max_input_channels']} | default_rate={device['default_samplerate']}")
+                print(f"{index}: {device['name']} | đầu_vào={device['max_input_channels']} | tần_số_mặc_định={device['default_samplerate']}")
         return
     if args.camera_selection_file is not None and not args.select_camera:
-        p.error("--camera-selection-file requires --select-camera")
+        p.error("--camera-selection-file cần đi cùng --select-camera")
     selected_camera=None
     if args.list_cameras or args.select_camera:
         if not 0 <= args.camera_scan_max_index <= 31:
-            p.error("--camera-scan-max-index must be between 0 and 31")
+            p.error("--camera-scan-max-index phải nằm trong khoảng từ 0 đến 31.")
         camera_cfg=json.loads(Path(args.config).read_text(encoding="utf-8"))["camera"]
         import cv2
         from .camera_utils import available_cameras
@@ -654,41 +656,41 @@ def main():
         camera_rows=available_cameras(cv2,camera_cfg,args.camera_scan_max_index,probe_backends)
         requested_size=(int(camera_cfg["width"]),int(camera_cfg["height"]))
         if not camera_rows:
-            print("No camera returned a frame. Check Windows camera privacy settings, Camo/webcam source, and USB connection.")
+            print("Không máy quay nào trả về khung hình. Kiểm tra quyền riêng tư máy quay của Windows, nguồn Camo/máy quay USB và kết nối.")
             return
-        print("Camera probe (one frame per entry; this does not verify sustained FPS):")
+        print("Dò máy quay (mỗi thiết bị một khung hình; không xác minh tốc độ khung hình duy trì liên tục):")
         for number,row in enumerate(camera_rows,1):
             labels=[f"{row['width']}x{row['height']}",row["backend"].upper()]
             if row["requested_size_matches"]:
-                labels.append("requested size OK")
+                labels.append("kích thước yêu cầu đạt")
             else:
-                labels.append(f"requested {requested_size[0]}x{requested_size[1]} not met")
+                labels.append(f"không đạt kích thước yêu cầu {requested_size[0]}x{requested_size[1]}")
             if row["suspected_blank_or_dark"]:
-                labels.append("image may be dark/blank")
+                labels.append("ảnh có thể tối/trống")
             fps=row.get("fps_reported_by_driver")
             if fps:
-                labels.append(f"driver reports {fps:g} FPS")
-            print(f"  [{number}] Camera ID {row['device']} — " + "; ".join(labels))
+                labels.append(f"trình điều khiển báo {fps:g} FPS")
+            print(f"  [{number}] Mã máy quay {row['device']} — " + "; ".join(labels))
         if args.list_cameras:
             return
         try:
-            choice=input("Choose an entry number (Enter to cancel): ").strip()
+            choice=input("Chọn số thiết bị (nhấn Enter để hủy): ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("Camera selection cancelled.")
+            print("Đã hủy chọn máy quay.")
             return
         if not choice:
-            print("Camera selection cancelled.")
+            print("Đã hủy chọn máy quay.")
             return
         try:
             choice_index=int(choice)
         except ValueError:
-            p.error(f"Choose a number from 1 to {len(camera_rows)}")
+            p.error(f"Chọn một số từ 1 đến {len(camera_rows)}")
         if not 1 <= choice_index <= len(camera_rows):
-            p.error(f"Choose a number from 1 to {len(camera_rows)}")
+            p.error(f"Chọn một số từ 1 đến {len(camera_rows)}")
         selected_camera=camera_rows[choice_index-1]
         if (camera_cfg.get("strict_frame_size",False)
                 and not selected_camera["requested_size_matches"]):
-            p.error(f"Camera ID {selected_camera['device']} delivered {selected_camera['width']}x{selected_camera['height']}; this profile requires {requested_size[0]}x{requested_size[1]}. It was not started.")
+            p.error(f"Mã máy quay {selected_camera['device']} trả về {selected_camera['width']}x{selected_camera['height']}; hồ sơ này yêu cầu {requested_size[0]}x{requested_size[1]}. Ứng dụng chưa được khởi động.")
         if args.camera_selection_file is not None:
             args.camera_selection_file.parent.mkdir(parents=True,exist_ok=True)
             args.camera_selection_file.write_text(json.dumps({
@@ -708,7 +710,7 @@ def main():
         cfg["camera"]["backend"]=selected_camera["backend"]
         cfg["camera"]["auto_recover"]=False
         cfg["camera"]["fallback_devices"]=[]
-        print(f"Selected Camera ID {selected_camera['device']} via {selected_camera['backend'].upper()}.")
+        print(f"Đã chọn máy quay mã {selected_camera['device']} qua {selected_camera['backend'].upper()}.")
     if args.audio_device is not None:
         cfg['audio']['device']=args.audio_device
     if args.speech:
@@ -745,7 +747,7 @@ def main():
                                 str(event_model.with_name("yamnet.data"))))
         for key in check_files:
             print(Path(key).name,sha256(Path(key).read_bytes()).hexdigest())
-        print("Config/assets PASS. ONNX inference, sound device, camera NOT TESTED.")
+        print("Cấu hình/tài nguyên: ĐẠT. Suy luận ONNX, thiết bị âm thanh và máy quay: CHƯA KIỂM TRA.")
     else:
         from .singleton import SingleInstance,AlreadyRunning
         try:
@@ -756,7 +758,7 @@ def main():
                     selected = cfg["inference"]["runtime_device"]
                     print("AI_DEVICE", selected.upper(), reason, flush=True)
                     if selected == "cpu":
-                        print("CPU EXPERIMENTAL: slower perception; not validated for navigation.", flush=True)
+                        print("CPU THỬ NGHIỆM: nhận biết chậm hơn; chưa xác nhận dùng để điều hướng.", flush=True)
                 execute(cfg,args.headless,args.no_audio,args.seconds)
         except AlreadyRunning as exc:
             p.error(str(exc))
@@ -764,7 +766,7 @@ def main():
             if any(s in str(exc).lower() for s in ("not enough memory","out of memory","cpu_memory_low","defaultcpuallocator")):
                 from .hardware import memory_status
                 print("MEMORY_FAILURE", memory_status(), flush=True)
-                print("Try --device cpu --cpu-profile ultralite; close apps and enable system-managed paging. All three models remain required.", flush=True)
+                print("Thử --device cpu --cpu-profile ultralite; đóng các ứng dụng khác và bật bộ nhớ ảo do hệ thống quản lý. Vẫn cần đủ cả ba mô hình.", flush=True)
             raise
 
 if __name__=="__main__":main()

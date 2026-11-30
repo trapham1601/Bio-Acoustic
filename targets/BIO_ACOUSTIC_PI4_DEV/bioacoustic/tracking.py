@@ -1,8 +1,8 @@
-"""Instance-ID IoU tracker with damped short-term motion prediction.
+"""Bộ theo dõi IoU theo mã đối tượng, có dự đoán chuyển động ngắn hạn đã làm giảm biên độ.
 
-A lightweight baseline, not ByteTrack/DeepSORT. Prediction can preserve an ID
-through a brief missed detection, but IDs are not guaranteed to survive long
-occlusion or scene exit; record ID switches on labelled evaluation sequences.
+Bộ theo dõi nền tảng gọn nhẹ, không phải ByteTrack/DeepSORT. Dự đoán có thể giữ mã đối tượng
+khi bỏ sót phát hiện trong thời gian ngắn, nhưng không bảo đảm mã được giữ qua lần che khuất lâu
+hoặc khi vật thể rời cảnh; hãy ghi nhận việc đổi mã khi đánh giá trên chuỗi video đã gán nhãn.
 """
 from dataclasses import dataclass
 from typing import Tuple
@@ -40,22 +40,22 @@ class IoUTracker:
         self.max_prediction_frames = max(0, int(max_prediction_frames))
         self.prediction_decay = float(prediction_decay)
         if not 0 <= self.smooth <= 1 or not 0 <= self.threshold <= 1:
-            raise ValueError("Invalid tracker smoothing/IoU")
+            raise ValueError("Tham số làm mượt/theo dõi IoU không hợp lệ.")
         if not 0 <= self.prediction_decay <= 1:
-            raise ValueError("Invalid tracker prediction decay")
+            raise ValueError("Hệ số suy giảm dự đoán của bộ theo dõi không hợp lệ.")
 
     def _predicted_box(self, track):
-        """Predict a short occlusion using recent normalized center motion.
+        """Dự đoán một lần che khuất ngắn dựa trên chuyển động tâm đã chuẩn hóa gần đây.
 
-        This is a lightweight motion cue for greedy IoU association. It is not
-        a Kalman filter or a re-identification model, so long occlusions still
-        receive a new identity.
+        Đây là dấu hiệu chuyển động gọn nhẹ cho phép ghép IoU tham lam. Nó không phải
+        bộ lọc Kalman hay mô hình nhận diện lại; vì vậy khi bị che khuất lâu
+        đối tượng vẫn được cấp mã mới.
         """
         steps = min(track.missed + 1, self.max_prediction_frames)
         if steps <= 0:
             return track.box
-        # A geometric sum damps the extrapolation instead of extending the
-        # last measured velocity at a constant rate through a long occlusion.
+        # Tổng cấp số nhân làm giảm dần ngoại suy thay vì kéo dài
+        # vận tốc đo cuối cùng ở tốc độ không đổi khi bị che khuất lâu.
         scale = sum(self.prediction_decay ** n for n in range(steps))
         dx, dy = track.velocity_xy[0] * scale, track.velocity_xy[1] * scale
         x1, y1, x2, y2 = track.box
@@ -63,8 +63,8 @@ class IoUTracker:
                 max(0.0, min(1.0, x2 + dx)), max(0.0, min(1.0, y2 + dy)))
 
     def update(self, detections, timestamp_ns):
-        """Call only once per NEW detection result, never per video display frame."""
-        # Class-aware global greedy assignment over decreasing IoU.
+        """Chỉ gọi một lần cho mỗi kết quả nhận diện MỚI, không gọi theo từng khung hình hiển thị video."""
+        # Ghép tham lam toàn cục có xét lớp theo IoU giảm dần.
         candidates = []
         for tid, tr in self.tracks.items():
             for j, det in enumerate(detections):

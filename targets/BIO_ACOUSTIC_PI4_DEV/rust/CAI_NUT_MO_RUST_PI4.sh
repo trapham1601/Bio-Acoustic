@@ -16,7 +16,7 @@ marker="X-BIOACOUSTIC-RustPi4=true"
     exit 2
 }
 
-# Escape each layer of the freedesktop Exec string in one pass.
+# Thoát ký tự cho từng lớp của chuỗi freedesktop Exec trong một lượt.
 quote_exec() {
     local argument="$1" character
     printf '"'

@@ -104,7 +104,7 @@ try {
         $form.PerformLayout()
         $buttons = @($layout.Controls | Where-Object { $_ -is [System.Windows.Forms.Button] })
         if ($buttons.Count -ne 2) {
-            throw 'Expected exactly two launcher buttons.'
+            throw 'Cần đúng hai nút khởi chạy.'
         }
         [pscustomobject]@{
             Status = 'PASS'

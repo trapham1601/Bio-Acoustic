@@ -99,28 +99,28 @@ impl Replay {
         let manifest = manifest.canonicalize()?;
         let folder = manifest
             .parent()
-            .context("Replay fixture parent directory unavailable")?;
+            .context("Không có thư mục cha của dữ liệu phát lại")?;
         let data: ReplayManifest = serde_json::from_slice(&fs::read(&manifest)?)?;
         ensure!(
             (data.width, data.height, data.fps) == expected,
-            "Replay fixture dimensions or frame rate differ from the selected profile"
+            "Kích thước hoặc tốc độ khung hình của dữ liệu phát lại khác hồ sơ đã chọn"
         );
         let mut frames = HashMap::new();
         for (label, file) in data.scenes {
             let path = folder.join(&file.file).canonicalize()?;
             ensure!(
                 path.starts_with(folder),
-                "Replay frame escapes fixture folder"
+                "Khung hình phát lại nằm ngoài thư mục dữ liệu"
             );
             let raw = fs::read(&path)?;
             ensure!(
                 format!("{:x}", Sha256::digest(&raw)) == file.sha256.to_ascii_lowercase(),
-                "Replay hash mismatch for {label}"
+                "Mã băm phát lại không khớp với {label}"
             );
             let pixels = image::load_from_memory(&raw)?.to_rgb8();
             ensure!(
                 pixels.dimensions() == (data.width, data.height),
-                "Wrong replay image size"
+                "Kích thước ảnh phát lại không đúng"
             );
             frames.insert(label, Arc::new(pixels));
         }
@@ -129,25 +129,25 @@ impl Replay {
         for row in data
             .scenarios
             .get(scenario)
-            .with_context(|| format!("Unknown replay scenario {scenario}"))?
+            .with_context(|| format!("Không rõ kịch bản phát lại {scenario}"))?
         {
             let name = match (&row.scene, &row.event) {
                 (Some(name), None) if frames.contains_key(name) => name,
                 (None, Some(name)) if matches!(name.as_str(), "dark" | "read_error") => name,
-                _ => anyhow::bail!("Unsupported replay timeline step"),
+                _ => anyhow::bail!("Bước dòng thời gian phát lại không được hỗ trợ"),
             };
             ensure!(
                 (0.01..=3600.0).contains(&row.seconds),
-                "Invalid replay step length"
+                "Độ dài bước phát lại không hợp lệ"
             );
             let slots = (row.seconds * f64::from(data.fps)).round() as u64;
-            ensure!(slots > 0, "Replay step is shorter than one frame");
+            ensure!(slots > 0, "Bước phát lại ngắn hơn một khung hình");
             total = total
                 .checked_add(slots)
-                .context("Replay timeline overflow")?;
+                .context("Tràn dòng thời gian phát lại")?;
             timeline.push((total, name.to_string()));
         }
-        ensure!(total > 0, "Replay timeline is empty");
+        ensure!(total > 0, "Dòng thời gian phát lại đang rỗng");
         Ok(Self {
             frames,
             dark: Arc::new(RgbImage::new(data.width, data.height)),
@@ -175,7 +175,7 @@ impl FrameSource for Replay {
             .timeline
             .iter()
             .find(|(end, _)| position < *end)
-            .context("Replay cursor outside the timeline")?;
+            .context("Con trỏ phát lại nằm ngoài dòng thời gian")?;
         match name.as_str() {
             "read_error" => Ok(CameraItem::ReadError),
             "dark" => Ok(CameraItem::Image {
@@ -186,7 +186,7 @@ impl FrameSource for Replay {
                 pixels: self
                     .frames
                     .get(name)
-                    .context("Missing scene frame")?
+                    .context("Thiếu khung hình cảnh")?
                     .clone(),
                 scene: Some(name.clone()),
             }),
@@ -240,17 +240,17 @@ mod native {
                 let com = unsafe {
                     CoInitializeEx(std::ptr::null(), COINIT_APARTMENT_THREADED | COINIT_DISABLE_OLE1DDE)
                 };
-                ensure!(com >= 0, "CoInitializeEx failed with HRESULT 0x{:08X}", com as u32);
+                ensure!(com >= 0, "CoInitializeEx gặp lỗi HRESULT 0x{:08X}", com as u32);
                 let mf = unsafe { MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET) };
                 if mf < 0 {
                     unsafe { CoUninitialize() };
-                    anyhow::bail!("MFStartup failed with HRESULT 0x{:08X}", mf as u32);
+                    anyhow::bail!("MFStartup gặp lỗi HRESULT 0x{:08X}", mf as u32);
                 }
                 Ok(Self(thread::current().id()))
             }
 
             pub fn check_thread(&self) -> Result<()> {
-                ensure!(self.0 == thread::current().id(), "Media Foundation capture changed threads");
+                ensure!(self.0 == thread::current().id(), "Tác vụ thu hình Media Foundation đã đổi luồng");
                 Ok(())
             }
         }
@@ -276,8 +276,8 @@ mod native {
         retry_after: Instant,
         dark_frames: u8,
         format: FrameFormat,
-        // This field is last: Nokhwa drops its reader before our extra MF/COM
-        // references are released. Do not use a thread-exit/TLS destructor for COM.
+        // Trường này đặt cuối: Nokhwa hủy reader trước khi phần MF/COM bổ sung của ta
+        // các tham chiếu được giải phóng. Không dùng bộ hủy COM khi luồng/TLS kết thúc.
         #[cfg(windows)]
         runtime: Option<media_runtime::MediaRuntime>,
     }
@@ -289,26 +289,26 @@ mod native {
                 "auto" | "msmf" => ApiBackend::MediaFoundation,
                 "dshow" if cfg.auto_recover => {
                     eprintln!(
-                        "DirectShow is unavailable in the Rust port. Recovery selects Media Foundation."
+                        "Bản Rust không hỗ trợ DirectShow. Khi khôi phục, hệ thống chọn Media Foundation."
                     );
                     ApiBackend::MediaFoundation
                 }
                 name => {
-                    anyhow::bail!("Camera backend {name} is unavailable in this Rust Windows build")
+                    anyhow::bail!("Bộ kết nối máy quay {name} không có trong bản Rust Windows này")
                 }
             };
             #[cfg(target_os = "linux")]
             let backend = match cfg.backend.as_str() {
                 "auto" | "v4l2" => ApiBackend::Video4Linux,
                 name => {
-                    anyhow::bail!("Camera backend {name} is unavailable in this Rust Linux build")
+                    anyhow::bail!("Bộ kết nối máy quay {name} không có trong bản Rust Linux này")
                 }
             };
             let format = match cfg.fourcc.to_ascii_uppercase().as_str() {
                 "" | "MJPG" => FrameFormat::MJPEG,
                 "YUY2" | "YUYV" => FrameFormat::YUYV,
                 "NV12" => FrameFormat::NV12,
-                value => anyhow::bail!("Camera pixel format {value} is not supported"),
+                value => anyhow::bail!("Định dạng điểm ảnh máy quay {value} không được hỗ trợ"),
             };
             let mut devices = vec![cfg.device];
             if cfg.auto_recover {
@@ -350,11 +350,11 @@ mod native {
                     RequestedFormatType::Closest(format)
                 });
                 Camera::with_backend(CameraIndex::Index(device), requested, self.backend)
-                    .map_err(|error| anyhow::anyhow!("Open camera {device}: {error}"))?
+                    .map_err(|error| anyhow::anyhow!("Mở máy quay {device}: {error}"))?
             };
             camera
                 .open_stream()
-                .map_err(|error| anyhow::anyhow!("Start camera {device}: {error}"))?;
+                .map_err(|error| anyhow::anyhow!("Khởi động máy quay {device}: {error}"))?;
             #[cfg(target_os = "linux")]
             let mode = camera.camera_format();
             println!(
@@ -377,9 +377,9 @@ mod native {
                 RequestedFormat::new::<RgbFormat>(RequestedFormatType::None),
                 self.backend,
             )
-            .map_err(|error| anyhow::anyhow!("Open camera {device} via Media Foundation: {error}"))?;
+            .map_err(|error| anyhow::anyhow!("Mở máy quay {device} qua Media Foundation: {error}"))?;
             let formats = camera.compatible_camera_formats()
-                .map_err(|error| anyhow::anyhow!("Enumerate modes for camera {device}: {error}"))?;
+                .map_err(|error| anyhow::anyhow!("Liệt kê chế độ của máy quay {device}: {error}"))?;
             let mut candidates: Vec<_> = formats
                 .iter()
                 .copied()
@@ -407,14 +407,14 @@ mod native {
                 }
             }
             anyhow::bail!(
-                "Camera {device} has no usable {}x{} mode among {} driver modes{}",
+                "Máy quay {device} không có chế độ {}x{} nào dùng được trong {} chế độ trình điều khiển{}",
                 self.cfg.width, self.cfg.height, formats.len(),
                 last_error.map_or_else(String::new, |error| format!(": {error}"))
             )
         }
 
         fn recover(&mut self) {
-            // Dropping the camera also closes its open stream.
+            // Hủy đối tượng máy quay cũng đóng luồng đang mở.
             self.camera = None;
             self.next_device = (self.next_device + 1) % self.devices.len();
             self.retry_after = Instant::now() + Duration::from_secs_f64(self.cfg.recovery_retry_s);
@@ -445,13 +445,13 @@ mod native {
                     return Ok(CameraItem::ReadError);
                 }
             }
-            let camera = self.camera.as_mut().context("Camera was not opened")?;
+            let camera = self.camera.as_mut().context("Máy quay chưa được mở")?;
             let decoded = camera
                 .frame()
                 .and_then(|buffer| buffer.decode_image::<RgbFormat>());
             let pixels = match decoded {
                 Ok(image) => RgbImage::from_raw(image.width(), image.height(), image.into_raw())
-                    .context("Bad RGB buffer")?,
+                    .context("Bộ đệm RGB không hợp lệ")?,
                 Err(error) if !self.cfg.auto_recover => return Err(anyhow::anyhow!("{error}")),
                 Err(error) => {
                     eprintln!("{}", json!({

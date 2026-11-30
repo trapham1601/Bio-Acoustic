@@ -6,7 +6,7 @@
     "license": "CC BY-SA 4.0",
     "creator": "Jonas Tittmann (LM7805)",
     "source": "https://commons.wikimedia.org/wiki/File:5_cylinder_engine_sound.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -16,7 +16,7 @@
     "license": "CC BY-SA 4.0",
     "creator": "Evan0512",
     "source": "https://commons.wikimedia.org/wiki/File:Merced_The_Bus_Gillig_engine_start.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -26,7 +26,7 @@
     "license": "CC BY-SA 4.0",
     "creator": "MaksimPinigin",
     "source": "https://commons.wikimedia.org/wiki/File:ZapSibAudio-Steps.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -36,7 +36,7 @@
     "license": "CC0 1.0",
     "creator": "AntumDeluge",
     "source": "https://commons.wikimedia.org/wiki/File:Rotating-bicycle-bell.wav",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -46,7 +46,7 @@
     "license": "Public domain",
     "creator": "Broadbeer",
     "source": "https://commons.wikimedia.org/wiki/File:George_vuf_1996.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -56,7 +56,7 @@
     "license": "CC BY-SA 3.0",
     "creator": "Dan Crosby (Dcrosby)",
     "source": "https://commons.wikimedia.org/wiki/File:Meow.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   },
   {
@@ -66,7 +66,7 @@
     "license": "CC BY 4.0",
     "creator": "Work With Sounds / Technical Museum of Slovenia",
     "source": "https://commons.wikimedia.org/wiki/File:WWS_MotorcycleTOMOSD-9.ogg",
-    "processed": "resampled mono to 48 kHz WAV",
+    "processed": "Đổi tần số lấy mẫu thành 48 kHz, âm thanh đơn kênh, định dạng WAV.",
     "error": null
   }
 ]

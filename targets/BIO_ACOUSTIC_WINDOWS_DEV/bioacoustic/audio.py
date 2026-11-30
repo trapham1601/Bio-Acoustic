@@ -1,7 +1,7 @@
-"""Independent binaural per-object audio with real recordings and safe callback.
+"""Âm thanh hai tai độc lập theo từng vật thể, dùng bản ghi thực và hàm phát an toàn.
 
-Synthetic sounds express detected object categories; the system does not record
-or recreate the physical sounds the objects make. Output is NOT a navigation aid.
+Âm thanh tổng hợp biểu thị nhóm vật thể đã nhận diện; hệ thống không ghi âm
+hoặc tái tạo âm thanh thật do vật thể phát ra. Âm thanh KHÔNG dùng để dẫn đường.
 """
 from dataclasses import dataclass
 import queue
@@ -12,7 +12,7 @@ from scipy.signal import fftconvolve, lfilter
 from .alerts import PATTERNS, status_earcon
 from .hazard_audio import VALID as HAZARD_STATES, DIRECTIONS as HAZARD_DIRECTIONS, warning_wave
 
-# Distinct timbre per semantic group. No claim of acoustic similarity.
+# Mỗi nhóm ngữ nghĩa có âm sắc riêng; không khẳng định âm thanh giống ngoài đời.
 CATEGORY_FREQ = {"person":590,"car":350,"bus":295,"truck":280,
                  "bicycle":760,"motorcycle":430,"dog":840,"cat":920,
                  "chair":510,"door":660,"traffic light":690}
@@ -21,7 +21,7 @@ CATEGORY_FREQ = {"person":590,"car":350,"bus":295,"truck":280,
 def frequency_for_class(class_name):
     if class_name in CATEGORY_FREQ:
         return CATEGORY_FREQ[class_name]
-    # Stable portable mapping rather than Python's random per-process hash().
+    # Dùng ánh xạ ổn định, có thể chuyển giữa hệ thống thay vì hash() ngẫu nhiên theo từng tiến trình của Python.
     return 400 + (sum((i+1)*ord(ch) for i,ch in enumerate(class_name)) % 450)
 
 @dataclass
@@ -50,9 +50,9 @@ class _RecordingEncounter:
 
 
 class SpatialAudioMixer:
-    """Offline-testable block renderer; HRTF transitions smoothed in filter domain.
+    """Bộ kết xuất theo khối có thể kiểm tra ngoại tuyến; chuyển tiếp HRTF được làm mượt trong miền bộ lọc.
 
-    It is NOT called from the device callback. There is one source per track ID.
+    Hàm này KHÔNG được gọi từ callback thiết bị. Mỗi mã theo dõi có một nguồn âm.
     """
     BAND_GAIN = {"NEAR":0.09, "MID":0.055, "FAR":0.030, "UNKNOWN":0.035}
     BAND_PRIORITY = {"NEAR":0,"MID":1,"FAR":2}
@@ -69,11 +69,11 @@ class SpatialAudioMixer:
         self.sound_style=str(sound_style)
         self.recording_gain = float(recording_gain)
         if not np.isfinite(self.recording_gain) or not 0 < self.recording_gain <= 32:
-            raise ValueError("recording_gain must be in (0, 32]")
+            raise ValueError("recording_gain phải nằm trong khoảng (0, 32].")
         if self.sound_style not in ("earcon", "sonic_scene", "real_samples"):
-            raise ValueError("sound_style must be earcon, sonic_scene or real_samples")
+            raise ValueError("sound_style phải là earcon, sonic_scene hoặc real_samples.")
         if recording_mode not in ("loop", "on_detection", "tracking"):
-            raise ValueError("recording_mode must be loop, on_detection or tracking")
+            raise ValueError("recording_mode phải là loop, on_detection hoặc tracking.")
         self.recording_mode = str(recording_mode)
         self.play_on_detection = self.sound_style == "real_samples" and recording_mode == "on_detection"
         self.track_sound_with_object = self.sound_style == "real_samples" and recording_mode == "tracking"
@@ -101,7 +101,7 @@ class SpatialAudioMixer:
         self.hazard_transitions=0
         self.hazard_nonzero_blocks=0
         if self.blocksize<128 or self.max_sources<1 or not 0 <= self.volume <= 1:
-            raise ValueError("Invalid mixer configuration")
+            raise ValueError("Cấu hình bộ trộn âm thanh không hợp lệ.")
         positions = np.arange(1, self.blocksize + 1)
         self._gain_ramps = {
             attack: 1 - np.exp(-positions / (attack * hrtf.sample_rate))
@@ -110,7 +110,7 @@ class SpatialAudioMixer:
         self._filter_blend = 1 - np.exp(-self.blocksize / (.08 * hrtf.sample_rate))
 
     def update_scene(self, objects):
-        """Publish current scene. No audio device or ML operations here."""
+        """Cập nhật cảnh hiện tại. Không thao tác thiết bị âm thanh hay học máy tại đây."""
         candidates=[o for o in objects if o.status == "active"]
         if self.sound_library is not None:
             candidates = [obj for obj in candidates if obj.class_name in self.sound_library.recordings]
@@ -122,7 +122,7 @@ class SpatialAudioMixer:
             for obj in selected:
                 tid=obj.track_id; wanted.add(tid)
                 closeness=getattr(obj,'proximity_strength',None)
-                # Do not interpret a pixel proxy as a physical measurement.
+                # Không xem chỉ số ước lượng từ pixel là phép đo vật lý.
                 closeness=0.5 if closeness is None else float(np.clip(closeness,0,1))
                 target=self.BAND_GAIN.get(obj.distance_band,0.02) * self.volume
                 if self.sound_style == 'real_samples':
@@ -155,7 +155,7 @@ class SpatialAudioMixer:
                     voice.distance_band=obj.distance_band
             for tid,v in self._voices.items():
                 if tid not in wanted:
-                    v.target_gain=0.0  # fade out rather than cutting instantly
+                    v.target_gain=0.0  # Giảm âm lượng dần thay vì cắt đột ngột.
 
     def _select_one_shot_sources(self, candidates):
         now = time.monotonic()
@@ -179,8 +179,8 @@ class SpatialAudioMixer:
             elif voice is None and not state.played and now - state.first_seen <= fresh:
                 pending.append((obj, state))
 
-        # Keep already audible cues spatially attached while their short clips play.
-        # New detections can wait briefly for a slot while they remain visible.
+        # Giữ âm báo đang phát ở đúng vị trí không gian trong lúc đoạn âm thanh ngắn vang lên.
+        # Phát hiện mới có thể chờ ngắn để tới lượt nếu vật thể vẫn còn trong ảnh.
         free = max(0, self.max_sources - len(self._voices))
         started = pending[:free]
         for obj, state in started:
@@ -190,9 +190,9 @@ class SpatialAudioMixer:
         return continuing + [obj for obj, _ in started]
 
     def set_health_state(self, new_state):
-        """Switch notification pattern for visible and non-visible users."""
+        """Chuyển kiểu thông báo dành cho người nhìn được và không nhìn được."""
         if new_state not in PATTERNS:
-            raise ValueError("Unsupported health state")
+            raise ValueError("Trạng thái sức khỏe hệ thống không được hỗ trợ.")
         with self._lock:
             if self._alert_state != new_state:
                 self._alert_state = new_state
@@ -200,9 +200,9 @@ class SpatialAudioMixer:
                 self.alert_transitions += 1
 
     def set_visual_hazard(self, status, direction="UNKNOWN"):
-        """Independent continuous warning state; separate from TTS/YOLO tracks."""
+        """Trạng thái cảnh báo liên tục độc lập, tách khỏi luồng TTS/YOLO."""
         if status not in HAZARD_STATES or direction not in HAZARD_DIRECTIONS:
-            raise ValueError("Unsupported visual hazard state")
+            raise ValueError("Trạng thái nguy cơ thị giác không được hỗ trợ.")
         with self._lock:
             if (status,direction)!=(self._visual_hazard,self._visual_hazard_direction):
                 self.hazard_transitions+=1
@@ -231,7 +231,7 @@ class SpatialAudioMixer:
                     "object_sound_classes": sorted({v.class_name for v in self._voices.values()})}
 
     def _recorded_warning(self, n):
-        """Sparse recorded contact signals with the same master volume as objects."""
+        """Tín hiệu tiếp xúc đã ghi được phát thưa, cùng âm lượng tổng với vật thể."""
         sr = self.hrtf.sample_rate
         status = self._visual_hazard
         offset = self._total_samples - self._visual_hazard_started_at
@@ -252,7 +252,7 @@ class SpatialAudioMixer:
         if state is None:
             return np.zeros((n, 2), np.float32)
         if state == 'READY':
-            # A low contact heartbeat only during a quiet scene.
+            # Chỉ phát nhịp báo tiếp xúc nhỏ khi cảnh yên tĩnh.
             if self._voices or self._visual_hazard != 'UNCERTAIN' or offset < 30 * sr:
                 return np.zeros((n, 2), np.float32)
             offset %= 30 * sr
@@ -260,7 +260,7 @@ class SpatialAudioMixer:
         elif state == 'BOOT':
             level = .18
         else:
-            # The independent visual failure signal already covers this state.
+            # Tín hiệu lỗi hình ảnh độc lập đã bao phủ trạng thái này.
             if self._visual_hazard != 'UNCERTAIN':
                 return np.zeros((n, 2), np.float32)
             offset %= 12 * sr
@@ -269,11 +269,11 @@ class SpatialAudioMixer:
         return np.repeat(signal[:, None], 2, axis=1) * self.volume * level
 
     def _sonic_object_wave(self, voice, x):
-        """Non-real, recognizable category motifs, NOT reconstructed field audio.
+        """Âm hiệu nhóm dễ nhận biết nhưng không phải âm thanh thực, KHÔNG phải bản tái tạo âm trường.
 
-        Mildly continuous at near distances so that an object can be followed by
-        ear even when it is not announcing. Spatial and proximity cues are
-        separately applied by HRTF and distance filtering.
+        Âm duy trì nhẹ khi vật thể có vẻ gần để người dùng có thể theo dõi bằng tai
+        ngay cả khi hệ thống không đọc thông báo. HRTF và bộ lọc khoảng cách tạo riêng
+        các dấu hiệu phương hướng và độ gần.
         """
         sr=float(self.hrtf.sample_rate)
         t=x/sr
@@ -299,8 +299,8 @@ class SpatialAudioMixer:
         else:
             freq=frequency_for_class(name)
             wave=(np.sin(2*np.pi*freq*t)+.22*np.sin(4*np.pi*freq*t))/1.22
-        # Distinct distance rhythm. Continuous carriers for vehicles and objects;
-        # intermittent semantic motifs (steps/chimes) preserve natural pauses.
+        # Nhịp riêng biểu thị khoảng cách. Âm nền liên tục cho phương tiện và vật thể;
+        # Các nhịp âm thanh theo nhóm (bước chân/tiếng chuông) tạo khoảng nghỉ tự nhiên.
         rate={'NEAR':2.2,'MID':1.2,'FAR':0.7}.get(voice.distance_band,1.2)
         shimmer=0.63 + 0.30*np.sin(2*np.pi*rate*t)**2
         return wave*shimmer
@@ -318,7 +318,7 @@ class SpatialAudioMixer:
         if voice.filters is None:
             voice.filters = target
         else:
-            # Keep smoothing on every block, including after a position stops changing.
+            # Làm mượt ở mọi khối, kể cả sau khi vị trí không còn thay đổi.
             blend = self._filter_blend if n == self.blocksize else 1 - np.exp(-n / (.08 * sr))
             voice.filters = (1 - blend) * voice.filters + blend * target
         if self.sound_style == 'real_samples':
@@ -342,15 +342,15 @@ class SpatialAudioMixer:
                 progress = np.minimum(position / self.duration, 1.0)
                 gate = np.where(position < self.duration, np.sin(np.pi * progress)**2, 0.0)
                 oscillator = np.sin(phase) + 0.2 * np.sin(2 * phase)
-        # Fast onset preserves short contact transients. Fade-out remains soft.
+        # Tăng âm nhanh giữ được tiếng va chạm ngắn. Âm lượng giảm vẫn mềm mại.
         attack = .008 if (self.play_on_detection or self.track_sound_with_object) and voice.target_gain > voice.gain else .06
         gain_mix = (self._gain_ramps[attack] if n == self.blocksize
                     else 1 - np.exp(-np.arange(1, n + 1) / (attack * sr)))
         gains=voice.gain+(voice.target_gain-voice.gain)*gain_mix
         signal=(oscillator*gate*gains).astype(np.float32)
         if self.sound_style in ('sonic_scene','real_samples'):
-            # Nearer apparent objects have brighter harmonics. Independent
-            # first-order low-pass state avoids block-boundary clicks.
+            # Vật thể có vẻ gần hơn sẽ có họa âm sáng hơn. Các vật thể được xử lý độc lập.
+            # trạng thái lọc thông thấp bậc một tránh tiếng lách cách giữa các khối.
             cutoff = ({'NEAR':8000,'MID':5000,'FAR':3000,'UNKNOWN':5000}
                       if self.sound_style == 'real_samples' else
                       {'NEAR':3400,'MID':1600,'FAR':690}).get(voice.distance_band,1400)
@@ -359,14 +359,14 @@ class SpatialAudioMixer:
             voice.lowpass_state=float(zi[0]);signal=filtered.astype(np.float32)
         voice.gain=float(gains[-1]); voice.sample_index+=n
         x_full=np.concatenate((voice.history,signal))
-        # Transform the mono signal once and broadcast it across both ear filters.
+        # Biến đổi tín hiệu mono một lần rồi đưa qua bộ lọc của cả hai tai.
         stereo = fftconvolve(x_full[None, :], voice.filters, mode="full", axes=-1)
         left, right = stereo[:, taps-1:taps-1+n]
         voice.history=x_full[-(taps-1):].copy() if taps>1 else np.array([],dtype=np.float32)
         if self.sound_style in ('sonic_scene','real_samples'):
-            # Mild supplemental ILD for recognizable side direction, because
-            # low-frequency motor motifs may otherwise barely separate ears.
-            # This is synthetic assistance in addition to measured HRTF IRs.
+            # Bổ sung ILD nhẹ để dễ nhận biết hướng bên, vì
+            # nếu không, âm mô phỏng động cơ tần số thấp khó phân biệt giữa hai tai.
+            # Đây là phần hỗ trợ tổng hợp bổ sung cho các IR HRTF đã đo.
             side=np.sin(np.radians(np.clip(voice.azimuth_deg,-70,70)))
             left *= (1 - 0.30*side)
             right *= (1 + 0.30*side)
@@ -374,7 +374,7 @@ class SpatialAudioMixer:
 
     def render(self, n=None):
         n=self.blocksize if n is None else int(n)
-        if n<=0: raise ValueError("Block length must be positive")
+        if n<=0: raise ValueError("Độ dài khối phải là số dương.")
         out=np.zeros((n,2),dtype=np.float32)
         with self._lock:
             for tid,voice in list(self._voices.items()):
@@ -385,21 +385,21 @@ class SpatialAudioMixer:
                 if (self.play_on_detection
                         and voice.sample_index >= self.sound_library.one_shot_length(voice.class_name)):
                     del self._voices[tid]
-            # A short status notification works without recognized objects.
-            # Repeat failures, not the healthy/boot signals.
+            # Thông báo trạng thái ngắn vẫn hoạt động khi chưa nhận ra vật thể.
+            # Lặp cảnh báo lỗi, không lặp tín hiệu hoạt động/khởi động.
             alert_offset = self._total_samples - self._alert_started_at
             if self._alert_state in ("CAMERA_MISSING", "CAMERA_DARK", "CAMERA_SLOW", "DETECTOR_STALE", "DEPTH_STALE"):
                 alert_offset %= max(1, int(self.hrtf.sample_rate*self._repeat_interval_s))
             elif self._alert_state=="READY":
-                # Gentle heartbeat every 30 s: the device cannot quietly fail
-                # and appear to be healthy when there is no object in view.
+                # Nhịp báo nhẹ mỗi 30 giây: thiết bị không thể âm thầm lỗi
+                # và báo hiệu vẫn khỏe mạnh dù không có vật thể trong tầm nhìn.
                 alert_offset %= int(self.hrtf.sample_rate*30)
             if self.recorded_alerts:
                 out += self._recorded_status(n)
             elif self._alert_state is not None:
                 out += status_earcon(self._alert_state, alert_offset, n, self.hrtf.sample_rate)
-            # Separate alert works when semantic object WAVs are missing/silent
-            # and when OS text-to-speech is busy, but is not proof of hearing.
+            # Cảnh báo riêng vẫn hoạt động khi thiếu tệp WAV vật thể hoặc tệp bị im lặng
+            # cả khi tính năng đọc văn bản của hệ điều hành đang bận, nhưng không xác nhận người dùng đã nghe thấy.
             hazard = (self._recorded_warning(n) if self.recorded_alerts else
                       warning_wave(self._visual_hazard,self._visual_hazard_direction,
                                    self._total_samples-self._visual_hazard_started_at,n,self.hrtf.sample_rate))
@@ -410,7 +410,7 @@ class SpatialAudioMixer:
             self.rendered_blocks+=1
             if np.max(np.abs(out)) > 1e-6:
                 self.nonzero_rendered_blocks+=1
-        # Soft limiting, bounded at +/-0.8. Avoid headphone surprises.
+    # Giới hạn mềm biên độ trong +/-0,8 để tránh âm thanh bất ngờ khi đeo tai nghe.
         return (0.8*np.tanh(out/0.8)).astype(np.float32)
 
     def active_ids(self):
@@ -419,7 +419,7 @@ class SpatialAudioMixer:
 
 
 def find_output_device(preferred_name, sample_rate):
-    """Pick a compatible output by name, preferring WASAPI on Windows."""
+    """Chọn đầu ra tương thích theo tên, ưu tiên WASAPI trên Windows."""
     import sounddevice as sd
 
     devices = sd.query_devices()
@@ -451,7 +451,7 @@ class _SpeechPlayback:
 
 
 class AudioOutput:
-    """Render object cues and finish queued speech through one audio stream."""
+    """Phát âm báo vật thể và hoàn tất lời đọc đang chờ qua cùng một luồng âm thanh."""
 
     SPEECH_STALL_SECONDS = 2.0
     def __init__(self,mixer,queue_depth=None,device=None):
@@ -467,7 +467,7 @@ class AudioOutput:
         self.underruns=0
         self.device_status_events=0
         self.callbacks=0
-        self.audible_callbacks=0  # Non-zero samples delivered to the OS stream, not proof of human audibility.
+        self.audible_callbacks=0  # Mẫu âm khác 0 đã được gửi tới luồng của hệ điều hành; điều này không chứng minh con người nghe thấy âm.
         self.peak_callback_sample=0.0
         self.last_prepare_error=None
         self.last_nonzero_callback_at=None
@@ -523,11 +523,11 @@ class AudioOutput:
             self.last_nonzero_callback_at=now
 
     def play_speech(self,samples,play_before,stop_flag):
-        """Deliver every speech frame on the shared stream before returning."""
+        """Phát hết từng khung lời đọc trên luồng dùng chung trước khi trả về."""
         if stop_flag.is_set() or time.monotonic()>=play_before:
             return None
         if not self.running or self._speech is not None:
-            raise RuntimeError("Shared audio output is not ready for speech")
+            raise RuntimeError("Đầu ra âm thanh dùng chung chưa sẵn sàng để phát lời đọc.")
         playback=_SpeechPlayback(samples,play_before,stop_flag)
         self._speech=playback
         try:
@@ -539,7 +539,7 @@ class AudioOutput:
                     if now>=play_before:
                         return None
                 elif now-(playback.last_progress_at or playback.started_at)>self.SPEECH_STALL_SECONDS:
-                    raise RuntimeError("Shared audio stream stopped accepting speech samples")
+                    raise RuntimeError("Luồng âm thanh dùng chung đã ngừng nhận mẫu lời đọc.")
                 stop_flag.wait(0.01)
             return None
         finally:
@@ -562,15 +562,15 @@ class AudioOutput:
 
     def start(self):
         if self.running: return
-        import sounddevice as sd  # Optional dependency, only needed on actual machine.
+        import sounddevice as sd  # Thư viện phụ thuộc tùy chọn, chỉ cần trên thiết bị thật.
         try:
             self.device_info=sd.query_devices(self.device,kind='output')
             sd.check_output_settings(device=self.device,channels=2,
                 samplerate=self.mixer.hrtf.sample_rate,dtype='float32')
             print("AUDIO_OUTPUT_OPENING",self.device_info.get('name','unknown'),
-                  "device=",self.device,"stereo Hz=",self.mixer.hrtf.sample_rate,flush=True)
+                  "device=",self.device,"kênh=2 Hz=",self.mixer.hrtf.sample_rate,flush=True)
         except Exception as exc:
-            raise RuntimeError("No usable 2-channel 48kHz audio output. Try --list-audio-devices and --audio-device: " + str(exc)) from exc
+            raise RuntimeError("Không có đầu ra âm thanh 2 kênh 48 kHz dùng được. Thử --list-audio-devices và --audio-device: " + str(exc)) from exc
         self.running=True
         try:
             self.blocks = queue.Queue(maxsize=self.blocks.maxsize)
@@ -596,7 +596,7 @@ class AudioOutput:
             self.worker=None
 
 class _QueuedText(str):
-    """A pending utterance expires when the scene that generated it is old."""
+    """Câu đang chờ hết hạn khi cảnh tạo ra câu đó đã cũ."""
 
     def __new__(cls, text, track_id, created_at=None):
         obj = str.__new__(cls, text)
@@ -606,15 +606,15 @@ class _QueuedText(str):
 
 
 class _UrgentText(_QueuedText):
-    """Prioritized warning from one source."""
+    """Cảnh báo ưu tiên từ một nguồn."""
 
 
 class _IdentityText(_QueuedText):
-    """A class name for an object that recently entered view."""
+    """Tên lớp của vật thể vừa xuất hiện trong tầm nhìn."""
 
 
 class TTSWorker:
-    """Serialized speech with bounded recent requests and a pause after speech."""
+    """Lời đọc tuần tự, giới hạn yêu cầu gần đây và có khoảng nghỉ sau mỗi câu."""
 
     def __init__(self, enabled=False, max_pending=8, min_interval_s=2.5):
         self.enabled=enabled
@@ -760,8 +760,8 @@ class TTSWorker:
                 else:
                     if item is None:
                         return None
-                    # Accepted requests stay in FIFO until spoken. Queue wait time
-                    # does not consume Piper's time to finish synthesis.
+                    # Yêu cầu đã nhận được giữ trong hàng FIFO cho tới khi đọc. Thời gian chờ
+                    # Không chiếm thời gian Piper cần để tổng hợp xong câu.
                     item.play_before = time.monotonic() + self.synthesis_timeout_s
                     self._speaking = True
                     return item
@@ -792,8 +792,8 @@ class TTSWorker:
                     engine.setProperty("voice", vi.id)
                 elif sys.platform == "win32":
                     engine.stop()
-                    raise RuntimeError("Install the local Piper Vietnamese runtime and voice, or a Vietnamese Windows voice")
-                self.voice_name = vi.name if vi is not None else "DEFAULT (Vietnamese not confirmed)"
+                    raise RuntimeError("Cài bộ chạy Piper tiếng Việt và giọng đọc cục bộ, hoặc cài giọng tiếng Việt cho Windows.")
+                self.voice_name = vi.name if vi is not None else "MẶC ĐỊNH (chưa xác nhận hỗ trợ tiếng Việt)"
 
                 def speak(text):
                     engine.say(text)

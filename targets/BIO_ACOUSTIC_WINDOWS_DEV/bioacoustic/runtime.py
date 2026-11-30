@@ -1,4 +1,4 @@
-"""Capture/detection/depth workers with latest-only buffers and diagnostic stats."""
+"""Các luồng nền thu hình, nhận diện và ước lượng độ sâu dùng bộ đệm chỉ giữ dữ liệu mới nhất cùng thống kê chẩn đoán."""
 from dataclasses import dataclass
 from contextlib import nullcontext
 import threading
@@ -38,7 +38,7 @@ class StageMeter:
         self.dropped=0
         self.budget_s = float(budget_s) if budget_s is not None else None
         if self.budget_s is not None and self.budget_s <= 0:
-            raise ValueError("Stage deadline must be positive")
+            raise ValueError("Thời hạn của giai đoạn phải là số dương.")
         self.deadline_misses = 0
         self.maximum_latency_ms = 0.0
         self.lock=threading.Lock()
@@ -107,10 +107,10 @@ class LatestBuffer:
             return None
 
 class CameraCapture:
-    """Capture with bounded, observable recovery from black/slow Windows inputs.
+    """Thu hình với cơ chế phục hồi có giới hạn và có thể theo dõi khi đầu vào Windows tối/chậm.
 
-    This is fault recovery, NOT proof the camera is safe for navigation.
-    Only a frame containing real image information can end recovery.
+    Đây là cơ chế phục hồi lỗi, KHÔNG chứng minh máy quay an toàn để dẫn đường.
+    Chỉ khung hình có thông tin ảnh thực mới kết thúc quá trình phục hồi.
     """
     def __init__(self, config):
         self.cfg=config
@@ -134,7 +134,7 @@ class CameraCapture:
         self.frame_timestamps=deque(maxlen=32)
 
     def status(self):
-        """Driver-reported capture mode is NOT the measured frame rate."""
+        """Chế độ thu hình do trình điều khiển báo KHÔNG phải tốc độ khung hình đã đo."""
         age = (time.monotonic()-self.last_frame_received_at)*1000 if self.last_frame_received_at is not None else None
         return {"errors":self.errors, "reconnects":self.reconnects,
                 "actual_mode":self.camera_mode, "frame_health":self.frame_health,
@@ -177,7 +177,7 @@ class CameraCapture:
                     backend=capture_backend(cv2,profile.get('backend','auto'))
                     cap=cv2.VideoCapture(profile.get('device',0),backend)
                     if not cap.isOpened():
-                        raise RuntimeError('Camera could not open')
+                        raise RuntimeError('Không mở được máy quay.')
                     request_camera_mode(cap,profile,cv2)
                     self.active_profile=profile
                     self.camera_mode=actual_camera_mode(cap,cv2)
@@ -186,7 +186,7 @@ class CameraCapture:
                     last_change_at=None
                     self.driver_mode_mismatch=camera_mode_mismatch(profile,self.camera_mode)
                     self.reconnects+=1
-                    self.latest.put(None)  # never reuse a frame from the previous camera mode
+                    self.latest.put(None)  # Không dùng lại khung hình của chế độ camera trước đó.
                     self.last_frame_received_at=None
                     self.frame_health=None
                     self.observed_resolution=None
@@ -212,13 +212,13 @@ class CameraCapture:
                 ok,image=read_camera_frame(cap,directshow)
                 duration=time.monotonic()-start
                 if not ok or image is None:
-                    raise RuntimeError('Camera read failed')
+                    raise RuntimeError('Đọc hình từ máy quay thất bại.')
                 if directshow:
                     signature=image[::8,::8].tobytes()
                     now=time.monotonic()
                     if signature==prior_signature:
                         if now-last_change_at >= 1.2:
-                            raise RuntimeError('DirectShow is repeating a frozen frame')
+                            raise RuntimeError('DirectShow đang lặp lại khung hình bị đứng.')
                         continue
                     prior_signature=signature
                     last_change_at=now
@@ -233,7 +233,7 @@ class CameraCapture:
                 self.frame_timestamps.append(now_frame)
                 self.observed_capture_fps=measured_frame_rate(self.frame_timestamps)
                 seq+=1
-                # Reject blank and wrong-sized frames instead of forwarding to YOLO/depth.
+                # Loại bỏ khung hình tối hoặc sai kích thước, không chuyển tiếp tới YOLO/độ sâu.
                 bad_frame=health['suspected_blank_or_dark'] or self.frame_size_mismatch
                 self.latest.put(None if bad_frame else Frame(seq,time.monotonic_ns(),image))
                 self.meter.record(duration)
@@ -243,9 +243,9 @@ class CameraCapture:
                 low_fps=(len(self.frame_timestamps)>=8 and
                          self.observed_capture_fps is not None and
                          self.observed_capture_fps < min_fps)
-                # A handful of delayed frames is not enough to re-open the camera.
-                # Starting YOLO/depth can saturate CPU temporarily; give the profile
-                # time to warm up and require a sustained measured-FPS failure.
+                # Chỉ vài khung hình bị trễ chưa đủ lý do để mở lại máy quay.
+                # Khởi chạy YOLO/độ sâu có thể tạm thời dùng hết CPU; cho hồ sơ thời gian
+                # chờ máy quay khởi động ổn định và yêu cầu tốc độ khung hình đo được giảm liên tục.
                 warmup=float(self.cfg.get('recovery_slow_warmup_s',3.5))
                 hold=float(self.cfg.get('recovery_low_fps_hold_s',2.5))
                 if low_fps and profile_started_at is not None and now_frame-profile_started_at >= warmup:
@@ -254,8 +254,8 @@ class CameraCapture:
                 else:
                     low_fps_since=None
                 sustained_low_fps=(low_fps_since is not None and now_frame-low_fps_since >= hold)
-                # Read-call duration alone can be a benign 30 FPS blocking wait;
-                # only severe stalls force an immediate recovery.
+                # Chỉ thời lượng lệnh đọc có thể là thời gian chờ bình thường ở 30 FPS;
+                # chỉ tình trạng treo nghiêm trọng mới buộc khôi phục ngay.
                 slow_streak = slow_streak+1 if (duration>float(self.cfg.get('slow_read_threshold_s',0.25))
                                                 or sustained_low_fps) else 0
                 very_slow_streak = very_slow_streak+1 if duration>.7 else 0
@@ -292,16 +292,16 @@ class CameraCapture:
                         ensure_ascii=False),flush=True)
                     cap.release();cap=None
                     index=(index+1)%len(profiles)
-                    # Back off when every candidate failed, e.g. a lens cap or
-                    # all physical cameras disconnected. Never fake READY.
+                    # Tăng thời gian chờ khi mọi lựa chọn đều lỗi, chẳng hạn ống kính bị đậy hoặc
+                    # tất cả máy quay vật lý đã ngắt kết nối. Không giả trạng thái READY.
                     if index==0:
-                        print('CAMERA_RECOVERY_EXHAUSTED: no usable mode verified',flush=True)
+                        print('CAMERA_RECOVERY_EXHAUSTED: không xác minh được chế độ nào dùng được',flush=True)
                         self.stop_flag.wait(float(self.cfg.get('recovery_retry_s',8)))
             except Exception as exc:
                 self.latest.put(None)
                 self.errors+=1
                 if self.errors<=3 or self.errors%30==0:
-                    print('Camera error:',exc,flush=True)
+                    print('Lỗi máy quay:',exc,flush=True)
                 if cap is not None:
                     cap.release();cap=None
                 if len(profiles)>1:
@@ -356,7 +356,7 @@ class DetectorWorker:
             except Exception as exc:
                 if not self.stop_flag.is_set():
                     self.last_error=str(exc)
-                    print("Detector stopped:",exc,flush=True)
+                    print("Bộ nhận diện đã dừng:",exc,flush=True)
                 return
             if self.stop_flag.is_set():
                 return
@@ -384,7 +384,7 @@ class DepthWorker:
         self.update_hz=float(update_hz)
         self.stop_flag=threading.Event();self.thread=None
         self.last_error=None
-        if self.update_hz<=0: raise ValueError("depth update_hz must be >0")
+        if self.update_hz<=0: raise ValueError("Tốc độ cập nhật độ sâu (depth.update_hz) phải lớn hơn 0.")
 
     def start(self):
         enable_cancellation = getattr(self.depth, "enable_cancellation", None)
@@ -418,11 +418,11 @@ class DepthWorker:
                     else:
                         relative=self.depth.infer(frame.image_bgr)
                 if not np.isfinite(relative).any():
-                    raise RuntimeError("Depth map has no valid ordering")
+                    raise RuntimeError("Bản đồ độ sâu không có thứ tự hợp lệ.")
             except Exception as exc:
                 if not self.stop_flag.is_set():
                     self.last_error=str(exc)
-                    print("Depth stopped:",exc,flush=True)
+                    print("Mô hình độ sâu đã dừng:",exc,flush=True)
                 return
             if self.stop_flag.is_set():
                 return
@@ -453,10 +453,10 @@ class SurfaceResult:
 
 
 class SurfaceWorker:
-    """Independent slow semantic recognition; latest-frame only, never blocks camera."""
+    """Nhận diện ngữ nghĩa chậm chạy độc lập; chỉ xử lý khung mới nhất, không chặn máy quay."""
     def __init__(self,camera,model,update_hz=1.5,*,gate=None):
         self.camera=camera;self.model=model;self.update_hz=float(update_hz);self.gate=gate
-        if self.update_hz<=0:raise ValueError('surface update_hz must be positive')
+        if self.update_hz<=0:raise ValueError('Tốc độ cập nhật bề mặt (surface.update_hz) phải là số dương.')
         self.latest=LatestBuffer();self.meter=StageMeter()
         self.stop_flag=threading.Event();self.thread=None;self.last_error=None
 
@@ -482,7 +482,7 @@ class SurfaceWorker:
                         frame=newest;last_seq=frame.sequence;last_at=time.monotonic()
                     regions=tuple(self.model.detect_surfaces(frame.image_bgr))
             except Exception as exc:
-                self.last_error=str(exc);print('Surface worker stopped:',exc,flush=True);return
+                self.last_error=str(exc);print('Luồng nền bề mặt đã dừng:',exc,flush=True);return
             if self.stop_flag.is_set():return
             elapsed=(time.monotonic()-started)*1000
             self.meter.record(elapsed/1000)

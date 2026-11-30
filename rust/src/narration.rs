@@ -1,8 +1,8 @@
-//! Vietnamese object names and speech pacing shared by the native Rust runner.
+//! Tên vật thể tiếng Việt và nhịp đọc được dùng chung trong chương trình Rust gốc.
 
 use std::collections::{HashMap, HashSet};
 
-/// Localized names for the labels used by both detector profiles.
+/// Tên đã Việt hóa cho các nhãn được dùng trong cả hai hồ sơ bộ nhận diện.
 pub fn name_vi(label: &str) -> Option<&'static str> {
     Some(match label {
         "person" => "người",
@@ -90,7 +90,7 @@ pub fn name_vi(label: &str) -> Option<&'static str> {
         "pizza" => "bánh pizza",
         "donut" => "bánh vòng",
         "cake" => "bánh ngọt",
-        "unidentified object" => "vật thể chưa xác định",
+        "vật thể chưa xác định" => "vật thể chưa xác định",
         _ => return None,
     })
 }
@@ -157,7 +157,7 @@ impl Direction {
     }
 }
 
-/// Describe a relative observation. A bounding box alone says nothing about range.
+/// Mô tả quan sát tương đối. Chỉ riêng khung bao không cho biết khoảng cách.
 pub fn description(object: &SpeechObservation<'_>) -> String {
     let label = name_vi(object.class_name).unwrap_or(object.class_name);
     let direction = Direction::from_azimuth(object.azimuth_deg).description();
@@ -188,7 +188,7 @@ struct DescriptionSignature {
     footprint: Option<ImageFootprint>,
 }
 
-/// Announce changed observations, with reminders for objects that remain visible.
+/// Đọc thông báo khi quan sát thay đổi và nhắc lại vật thể còn trong tầm nhìn.
 #[derive(Debug)]
 pub struct AnnouncementPolicy {
     seen: HashMap<u64, (DescriptionSignature, f64)>,
@@ -264,7 +264,7 @@ struct VisibleIdentity {
     confidence: f32,
 }
 
-/// The caller marks a name only after it has accepted an announcement for speech.
+/// Bên gọi chỉ đánh dấu tên sau khi chấp nhận đưa thông báo vào hàng đợi đọc.
 #[derive(Debug)]
 pub struct ObjectSpeechPolicy {
     stable_ns: u64,
@@ -300,7 +300,7 @@ impl ObjectSpeechPolicy {
         self.visible.clear();
         for object in objects {
             let label = object.class_name;
-            if label == "unidentified object" || name_vi(label).is_none() {
+            if label == "vật thể chưa xác định" || name_vi(label).is_none() {
                 continue;
             }
             if self.visible.get(label).is_none_or(|best| object.confidence > best.confidence) {
@@ -360,9 +360,9 @@ impl ObjectSpeechPolicy {
 
 #[derive(Clone, Copy, Debug)]
 pub struct HazardObservation<'a> {
-    /// Current perception state, e.g. POSSIBLE_OBSTRUCTION.
+    /// Trạng thái nhận biết hiện tại, ví dụ POSSIBLE_OBSTRUCTION.
     pub status: &'a str,
-    /// FRONT, LEFT or RIGHT for a localized observation.
+    /// FRONT, LEFT hoặc RIGHT biểu thị hướng của quan sát đã định vị.
     pub direction: &'a str,
     pub label: &'a str,
 }
@@ -374,7 +374,7 @@ enum AlertKey {
     Obstruction(String, String),
 }
 
-/// Require stable evidence and apply a shared cooldown across warnings.
+/// Yêu cầu bằng chứng ổn định và áp dụng chung thời gian chờ giữa các cảnh báo.
 #[derive(Debug)]
 pub struct AlertSpeechPolicy {
     cooldown_s: f64,
@@ -426,7 +426,7 @@ impl AlertSpeechPolicy {
                     "FRONT" => Direction::Front.description(),
                     "LEFT" => Direction::Left.description(),
                     "RIGHT" => Direction::Right.description(),
-                    _ => "gần camera",
+                    _ => "gần máy quay",
                 };
                 let kind = match hazard.label {
                     "wall" => "tường",
@@ -474,7 +474,7 @@ impl AlertSpeechPolicy {
     }
 }
 
-/// Sparse corridor notice with temporal confirmation and brief dropout grace.
+/// Thông báo thưa về hành lang, có xác nhận theo thời gian và dung sai ngắt quãng ngắn.
 #[derive(Debug)]
 pub struct CorridorSpeechPolicy {
     stable_s: f64,

@@ -1,8 +1,8 @@
-//! Raw range and orientation sampling on Linux i2c-dev.
+//! Đọc thô khoảng cách và hướng trên Linux i2c-dev.
 //!
-//! Ported register sequences from the project's pinned MIT Adafruit drivers.
-//! The ToF sample covers its own field of view. Mounting and object fusion
-//! remain uncalibrated.
+//! Các chuỗi thao tác thanh ghi được chuyển từ trình điều khiển Adafruit MIT đã ghim phiên bản trong dự án.
+//! Mẫu ToF chỉ bao phủ trường nhìn của chính nó. Vị trí lắp và hợp nhất vật thể
+//! vẫn chưa được hiệu chuẩn.
 
 use serde::Serialize;
 use std::io;
@@ -62,7 +62,7 @@ fn init_tof(bus: &mut impl RegisterBus, address: u8, timeout: Duration) -> io::R
     if model != [0xea, 0xcc, 0x10] {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "VL53L1X model ID mismatch",
+            "Mã mô hình VL53L1X không khớp",
         ));
     }
 
@@ -76,7 +76,7 @@ fn init_tof(bus: &mut impl RegisterBus, address: u8, timeout: Duration) -> io::R
                 return Err(io::Error::new(
                     io::ErrorKind::TimedOut,
                     format!(
-                        "VL53L1X was not ready within {} s of initialization",
+                        "VL53L1X chưa sẵn sàng trong vòng {} giây kể từ khi khởi tạo",
                         timeout.as_secs_f64()
                     ),
                 ));
@@ -88,7 +88,7 @@ fn init_tof(bus: &mut impl RegisterBus, address: u8, timeout: Duration) -> io::R
     let stopped = tof_write(bus, address, TOF_START, &[0]);
     initial_sample.and(stopped)?;
 
-    // Finish reference calibration, then use long range with a 100 ms budget.
+    // Hoàn tất hiệu chuẩn tham chiếu, sau đó dùng chế độ tầm xa với giới hạn 100 ms.
     for (register, values) in [
         (0x0008, &[0x09][..]),
         (0x000b, &[0x00][..]),
@@ -115,26 +115,26 @@ fn init_imu(bus: &mut impl RegisterBus, address: u8, pause: impl Fn(Duration)) -
     if model != 0xa0 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "BNO055 chip ID mismatch",
+            "Mã chip BNO055 không khớp",
         ));
     }
     bus.write(address, &[0x3d, 0])?;
     pause(Duration::from_millis(20));
-    // Reset may cause the device to NACK the write before the bus transfer ends.
+    // Lệnh đặt lại có thể khiến thiết bị NACK thao tác ghi trước khi truyền bus kết thúc.
     let _ = bus.write(address, &[0x3f, 0x20]);
     pause(Duration::from_millis(700));
     let [model_after_reset] = read(bus, address, &[0x00])?;
     if model_after_reset != 0xa0 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "BNO055 ID mismatch after reset",
+            "Mã BNO055 không khớp sau khi đặt lại",
         ));
     }
     bus.write(address, &[0x3e, 0])?;
     bus.write(address, &[0x07, 0])?;
     bus.write(address, &[0x3f, 0])?;
     bus.write(address, &[0x07, 1])?;
-    // Retain other fields in the page-1 registers.
+    // Giữ nguyên các trường khác trong thanh ghi trang 1.
     for (register, mask, setting) in [(0x08, 0xfc, 1), (0x0a, 0x38, 0), (0x09, 0x78, 5)] {
         let [value] = read(bus, address, &[register])?;
         bus.write(address, &[register, (value & mask) | setting])?;
@@ -242,7 +242,7 @@ impl<B: RegisterBus> SensorSampler<B> {
             bno055: self.read_orientation(),
             mounting_calibrated: false,
             object_distance_fusion: "NOT_CALIBRATED",
-            range_scope: "VL53L1X field of view only",
+            range_scope: "Chỉ trong trường nhìn của VL53L1X",
         }
     }
 
@@ -451,14 +451,14 @@ mod linux {
                 messages: messages.as_mut_ptr(),
                 count: messages.len() as u32,
             };
-            // The layout matches the Linux I2C UAPI structs. Message buffers
-            // remain alive and uniquely borrowed until the synchronous ioctl returns.
+            // Cấu trúc này khớp với struct UAPI I2C của Linux. Bộ đệm thông điệp
+            // tiếp tục tồn tại và chỉ được mượn duy nhất cho tới khi ioctl đồng bộ trả về.
             let result =
                 unsafe { ioctl(self.0.as_raw_fd(), I2C_RDWR, &mut data as *mut I2cTransfer) };
             if result < 0 {
                 Err(io::Error::last_os_error())
             } else if result as usize != messages.len() {
-                Err(io::Error::other("incomplete I2C transaction"))
+                Err(io::Error::other("giao dịch I2C chưa hoàn tất"))
             } else {
                 Ok(())
             }
@@ -467,7 +467,7 @@ mod linux {
 
     fn message(address: u8, flags: u16, bytes: &mut [u8]) -> io::Result<I2cMessage> {
         let len = u16::try_from(bytes.len())
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "I2C message is too long"))?;
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "Thông điệp I2C quá dài"))?;
         Ok(I2cMessage {
             address: address.into(),
             flags,
@@ -528,9 +528,9 @@ pub fn run_sensor_stream(bus: u8, seconds: u64) -> anyhow::Result<()> {
 
     anyhow::ensure!(
         (1..=7200).contains(&seconds),
-        "sensor duration must be 1–7200 seconds"
+        "thời lượng cảm biến phải từ 1 đến 7200 giây"
     );
-    let device = linux::I2cDev::open(bus).with_context(|| format!("cannot open /dev/i2c-{bus}"))?;
+    let device = linux::I2cDev::open(bus).with_context(|| format!("không mở được /dev/i2c-{bus}"))?;
     let stop = Arc::new(AtomicBool::new(false));
     let stop_signal = Arc::clone(&stop);
     ctrlc::set_handler(move || stop_signal.store(true, Ordering::Relaxed))?;
@@ -613,14 +613,14 @@ pub fn run_sensor_stream(bus: u8, seconds: u64) -> anyhow::Result<()> {
             && failures == 0
             && timing.gaps_over_limit == 0
             && observed.len() == 2,
-        "sensor stream interrupted or degraded, see SUMMARY"
+        "luồng cảm biến bị ngắt hoặc suy giảm, xem SUMMARY"
     );
     Ok(())
 }
 
 #[cfg(not(target_os = "linux"))]
 pub fn run_sensor_stream(_bus: u8, _seconds: u64) -> anyhow::Result<()> {
-    anyhow::bail!("native I2C requires a Linux /dev/i2c-N device")
+    anyhow::bail!("I2C gốc cần thiết bị Linux /dev/i2c-N")
 }
 
 #[cfg(test)]
@@ -664,7 +664,7 @@ mod tests {
                 (TOF_ADDRESS, [0, 0x30]) => bytes[0] = 1,
                 (TOF_ADDRESS, [0, 0x89]) => bytes[0] = self.range_status,
                 (TOF_ADDRESS, [0, 0x96]) if self.range_error => {
-                    return Err(io::Error::other("injected ToF read error"));
+                    return Err(io::Error::other("lỗi đọc ToF giả lập"));
                 }
                 (TOF_ADDRESS, [0, 0x96]) => bytes.copy_from_slice(&1250_u16.to_be_bytes()),
                 (IMU_ADDRESS, [0]) if self.imu_missing => {
@@ -672,13 +672,13 @@ mod tests {
                 }
                 (IMU_ADDRESS, [0]) => bytes[0] = 0xa0,
                 (IMU_ADDRESS, [0x1a]) if self.imu_error => {
-                    return Err(io::Error::other("injected IMU read error"));
+                    return Err(io::Error::other("lỗi đọc IMU giả lập"));
                 }
                 (IMU_ADDRESS, [0x1a]) => bytes.copy_from_slice(&[0x40, 0x01, 0xc0, 0xff, 0, 0]),
                 (IMU_ADDRESS, [0x20]) => bytes.copy_from_slice(&[0, 0x40, 0, 0, 0, 0, 0, 0]),
                 (IMU_ADDRESS, [0x35]) => bytes[0] = 0xff,
                 (IMU_ADDRESS, [0x08..=0x0a]) => bytes[0] = 0x80,
-                _ => panic!("unexpected bus read: {address:#x} {command:02x?}"),
+                _ => panic!("lần đọc bus không mong đợi: {address:#x} {command:02x?}"),
             }
             Ok(())
         }
@@ -739,7 +739,7 @@ mod tests {
             ready: false,
             ..Registers::default()
         });
-        assert!(errors["vl53l1x"].contains("was not ready"));
+        assert!(errors["vl53l1x"].contains("chưa sẵn sàng"));
         assert!(!errors.contains_key("bno055"));
         assert_eq!(
             sampler.bus.writes[..3]
@@ -798,7 +798,7 @@ mod tests {
             tof_model: [0x12, 0x34, 0x56],
             ..Registers::default()
         });
-        assert!(errors["vl53l1x"].contains("model ID mismatch"));
+        assert!(errors["vl53l1x"].contains("mã mô hình không khớp"));
         assert!(
             invalid_tof
                 .bus

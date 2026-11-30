@@ -1,19 +1,19 @@
-"""Experimental visible-surface point cloud from single-frame metric depth.
+"""Đám mây điểm bề mặt nhìn thấy đang thử nghiệm, tạo từ độ sâu theo mét của một khung hình.
 
-Unprojecting a single image does NOT recover rear surfaces, complete shapes,
-room geometry outside FOV, physical volume or traversable clearance.
+Chiếu ngược một ảnh đơn KHÔNG khôi phục được bề mặt phía sau, hình dạng đầy đủ,
+hình học ngoài trường nhìn, thể tích vật lý hay khoảng trống có thể đi qua.
 """
 from pathlib import Path
 import numpy as np
 
 
 def unproject_visible_surface(depth_m, fx_px, fy_px, cx_px=None, cy_px=None, stride=4):
-    """Camera xyz from pinhole geometry (x right, y down, z forward)."""
+    """Tọa độ xyz của máy quay theo hình học lỗ kim (x sang phải, y hướng xuống, z hướng trước)."""
     depth=np.asarray(depth_m,dtype=np.float32)
-    if depth.ndim!=2 or min(depth.shape)<2:raise ValueError('depth must be 2D')
+    if depth.ndim!=2 or min(depth.shape)<2:raise ValueError('Bản đồ độ sâu phải là mảng hai chiều.')
     if not np.isfinite([fx_px,fy_px]).all() or fx_px<=0 or fy_px<=0:
-        raise ValueError('positive calibrated focal lengths required')
-    if int(stride)<1:raise ValueError('stride must be positive')
+        raise ValueError('Cần tiêu cự đã hiệu chuẩn có giá trị dương.')
+    if int(stride)<1:raise ValueError('stride phải là số dương.')
     h,w=depth.shape
     cx=(w-1)/2 if cx_px is None else float(cx_px)
     cy=(h-1)/2 if cy_px is None else float(cy_px)
@@ -26,10 +26,10 @@ def unproject_visible_surface(depth_m, fx_px, fy_px, cx_px=None, cy_px=None, str
 
 
 def save_point_cloud_ply(path,xyz):
-    """Write simple ASCII PLY with finite XYZ only; no claim of watertight mesh."""
+    """Ghi PLY ASCII đơn giản chỉ gồm XYZ hữu hạn; không khẳng định lưới kín."""
     cloud=np.asarray(xyz,dtype=np.float32)
     if cloud.ndim!=2 or cloud.shape[1]!=3 or not np.isfinite(cloud).all():
-        raise ValueError('Point cloud needs finite Nx3 coordinates')
+        raise ValueError('Đám mây điểm cần tọa độ Nx3 hữu hạn.')
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     with path.open('w',encoding='ascii') as f:
         f.write('ply\nformat ascii 1.0\n')
@@ -39,7 +39,7 @@ def save_point_cloud_ply(path,xyz):
 
 
 def depth_heatmap(depth_m, max_display_m=12):
-    """Developer-only BGR image; red nearer / green farther / black unknown."""
+    """Ảnh BGR chỉ dành cho nhà phát triển; đỏ là gần hơn / xanh là xa hơn / đen là chưa biết."""
     import cv2
     z=np.asarray(depth_m,dtype=np.float32)
     valid=np.isfinite(z)&(z>0)

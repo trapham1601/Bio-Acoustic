@@ -1,7 +1,7 @@
-"""Sparse, uncertainty-aware Vietnamese scene labels for optional OS TTS.
+"""Nhãn cảnh tiếng Việt phát thưa, có xét độ không chắc chắn, dành cho TTS của hệ điều hành.
 
-The speech engine reads the description in Vietnamese. The independent HRTF
-mixer renders directional cues.
+Bộ đọc phát mô tả bằng tiếng Việt. Bộ trộn HRTF độc lập
+tạo âm thanh chỉ hướng.
 """
 from dataclasses import dataclass
 
@@ -48,7 +48,7 @@ def description(obj):
         obj.distance_band,'chưa rõ khoảng cách')
         if getattr(obj,'relative_depth',None) is not None
         else 'chưa xác định được khoảng cách')
-    # Bounding box priors and relative depth are NOT known physical ranges.
+    # Dữ liệu khung bao và độ sâu tương đối KHÔNG phải khoảng cách vật lý đã biết.
     m=getattr(obj, "measurements", None)
     visible_size=""
     if m is not None:
@@ -60,9 +60,9 @@ def description(obj):
 
 
 class AnnouncementPolicy:
-    """Announce changes and give periodic reminders for *stationary* objects.
+    """Thông báo khi có thay đổi và nhắc lại theo chu kỳ đối với vật thể *đứng yên*.
 
-    No warning implies safety. Timestamps are injectable for deterministic tests.
+    Không có cảnh báo không đồng nghĩa với an toàn. Có thể truyền dấu thời gian vào để kiểm tra kết quả xác định.
     """
     def __init__(self, near_repeat_s=6.0, mid_repeat_s=11.0, far_repeat_s=18.0):
         self.seen={}
@@ -97,7 +97,7 @@ class _IdentityPresence:
 
 
 class ObjectSpeechPolicy:
-    """Name a stable new class once while it stays in view."""
+    """Đọc tên một lớp mới đã ổn định một lần khi vật thể còn trong tầm nhìn."""
 
     def __init__(self, stable_s=.18, interval_s=3.0, rearm_s=4.0, fresh_s=4.5):
         self.stable_ns = int(stable_s * 1e9)
@@ -126,7 +126,7 @@ class ObjectSpeechPolicy:
             if state is None:
                 state = self.presence[label] = _IdentityPresence(obj.last_seen_ns, now, now)
             elif not state.announced and now - state.last_seen_at > .35:
-                # Preserve evidence through a short detector dropout.
+                # Giữ lại bằng chứng trong khoảng ngắn bộ nhận diện mất tín hiệu.
                 state.first_sample_ns = obj.last_seen_ns
                 state.opened_at = now
             state.last_seen_at = now
@@ -152,14 +152,14 @@ class ObjectSpeechPolicy:
 
 
 class AlertSpeechPolicy:
-    """Speak a short stable warning with a shared cooldown across sources."""
+    """Đọc cảnh báo ngắn, ổn định và dùng chung thời gian chờ giữa các nguồn."""
 
     def __init__(self, cooldown_s=25.0, repeat_s=90.0, stable_s=1.5):
         self.cooldown_s = float(cooldown_s)
         self.repeat_s = float(repeat_s)
         self.stable_s = float(stable_s)
         if min(self.cooldown_s, self.repeat_s, self.stable_s) < 0:
-            raise ValueError("Speech intervals must be nonnegative")
+            raise ValueError("Khoảng thời gian đọc phải không âm.")
         self.pending_key = None
         self.pending_since = None
         self.last_announced_at = float("-inf")
@@ -182,7 +182,7 @@ class AlertSpeechPolicy:
             phrase = "Tín hiệu nhận diện gián đoạn."
         elif assessment.status == "POSSIBLE_OBSTRUCTION":
             where = {"FRONT": "phía trước", "LEFT": "bên trái", "RIGHT": "bên phải"}
-            place = where.get(assessment.direction, "gần camera")
+            place = where.get(assessment.direction, "gần máy quay")
             names = {"wall": "tường", "corner of wall": "góc tường",
                      "door": "cửa", "glass door": "cửa kính", "staircase": "cầu thang",
                      "step": "bậc thềm", "pole": "cột", "bollard": "trụ chắn"}
@@ -207,7 +207,7 @@ class AlertSpeechPolicy:
 
 
 class CorridorSpeechPolicy:
-    """Announce a persistent paired-wall candidate sparsely, with dropout grace."""
+    """Thưa lần thông báo giả thuyết hai tường song song còn tồn tại, có dung sai mất tín hiệu."""
     def __init__(self, stable_s=1.5, repeat_s=60.0, dropout_s=2.5):
         self.stable_s=float(stable_s)
         self.repeat_s=float(repeat_s)

@@ -1,7 +1,7 @@
-//! Optional YAMNet microphone event detection.
+//! Tùy chọn nhận diện sự kiện âm thanh từ micrô bằng YAMNet.
 //!
-//! Captured audio stays in a bounded memory ring and is never written to disk.
-//! YAMNet reports sound classes; this module does not locate the source.
+//! Âm thanh thu được chỉ nằm trong bộ đệm vòng có giới hạn trong bộ nhớ, không ghi xuống đĩa.
+//! YAMNet phân loại nhóm âm thanh; mô-đun này không định vị nguồn âm.
 
 use crate::{
     config::{AudioEventsConfig, validate_audio_events},
@@ -59,7 +59,7 @@ pub fn list_input_devices() -> Result<Vec<AudioInputDevice>> {
     for (index, device) in host.input_devices()?.enumerate() {
         let name = device
             .name()
-            .unwrap_or_else(|_| "Unnamed microphone".to_owned());
+            .unwrap_or_else(|_| "Micrô không tên".to_owned());
         result.push(AudioInputDevice {
             index,
             is_default: default.as_deref() == Some(name.as_str()),
@@ -97,7 +97,7 @@ impl CaptureBuffer {
         if channels == 0 {
             return;
         }
-        let mut state = self.state.lock().expect("audio capture buffer");
+        let mut state = self.state.lock().expect("bộ đệm thu âm");
         for frame in input.chunks_exact(channels) {
             let sample = frame.iter().copied().sum::<f32>() / channels as f32;
             if state.samples.len() == self.capacity {
@@ -112,7 +112,7 @@ impl CaptureBuffer {
     }
 
     fn latest(&self, sample_count: usize) -> (Vec<f32>, Option<String>) {
-        let state = self.state.lock().expect("audio capture buffer");
+        let state = self.state.lock().expect("bộ đệm thu âm");
         let start = state.samples.len().saturating_sub(sample_count);
         (
             state.samples.iter().skip(start).copied().collect(),
@@ -121,7 +121,7 @@ impl CaptureBuffer {
     }
 
     fn set_error(&self, error: String) {
-        self.state.lock().expect("audio capture buffer").error = Some(error);
+        self.state.lock().expect("bộ đệm thu âm").error = Some(error);
         self.changed.notify_one();
     }
 }
@@ -162,14 +162,14 @@ impl AudioEventMonitor {
         let sample_rate = supported.sample_rate().0;
         ensure!(
             (16_000..=96_000).contains(&sample_rate),
-            "Microphone rate {sample_rate} Hz is outside the supported 16-96 kHz range"
+            "Tần số micrô {sample_rate} Hz nằm ngoài phạm vi được hỗ trợ từ 16 đến 96 kHz"
         );
         let sample_format = supported.sample_format();
         let stream_config: StreamConfig = supported.into();
         let capture = Arc::new(CaptureBuffer::new(sample_rate as usize));
         let stream =
             build_input_stream(&device, &stream_config, sample_format, Arc::clone(&capture))?;
-        stream.play().context("Start microphone capture stream")?;
+        stream.play().context("Khởi động luồng thu micrô")?;
 
         let stop = Arc::new(AtomicBool::new(false));
         let worker_stop = Arc::clone(&stop);
@@ -196,7 +196,7 @@ impl AudioEventMonitor {
                 "event":"audio_events_started",
                 "model":"YAMNet",
                 "provider":"CPUExecutionProvider",
-                "input_device":device.name().unwrap_or_else(|_| "selected microphone".to_owned()),
+                "input_device":device.name().unwrap_or_else(|_| "micrô đã chọn".to_owned()),
                 "sample_rate":sample_rate,
                 "window_s":config.window_s,
                 "analysis_interval_s":config.analysis_interval_s,
@@ -217,7 +217,7 @@ impl AudioEventMonitor {
         if let Some(worker) = self.worker.take() {
             match worker.join() {
                 Ok(mut stats) => {
-                    let state = self.capture.state.lock().expect("audio capture buffer");
+                    let state = self.capture.state.lock().expect("bộ đệm thu âm");
                     if stats.error.is_none() {
                         stats.error = state.error.clone();
                     }
@@ -225,7 +225,7 @@ impl AudioEventMonitor {
                     stats
                 }
                 Err(_) => AudioEventStats {
-                    error: Some("Microphone classifier thread panicked".to_owned()),
+                    error: Some("Luồng phân loại micrô gặp lỗi nghiêm trọng".to_owned()),
                     ..AudioEventStats::default()
                 },
             }
@@ -248,20 +248,20 @@ impl Drop for AudioEventMonitor {
 fn select_input_device(host: &cpal::Host, selector: Option<&str>) -> Result<(Device, String)> {
     let Some(selector) = selector.map(str::trim).filter(|value| !value.is_empty()) else {
         let device = host.default_input_device().context(
-            "No default microphone is available; pass --audio-input-device or inspect --list-audio-inputs",
+            "Không có micrô mặc định; hãy dùng --audio-input-device hoặc xem --list-audio-inputs",
         )?;
         let name = device
             .name()
-            .unwrap_or_else(|_| "default microphone".to_owned());
+            .unwrap_or_else(|_| "micrô mặc định".to_owned());
         return Ok((device, name));
     };
     if selector.eq_ignore_ascii_case("default") {
         let device = host
             .default_input_device()
-            .context("No default microphone is available; inspect --list-audio-inputs")?;
+            .context("Không có micrô mặc định; hãy xem --list-audio-inputs")?;
         let name = device
             .name()
-            .unwrap_or_else(|_| "default microphone".to_owned());
+            .unwrap_or_else(|_| "micrô mặc định".to_owned());
         return Ok((device, name));
     }
     let devices = host.input_devices()?.collect::<Vec<_>>();
@@ -269,10 +269,10 @@ fn select_input_device(host: &cpal::Host, selector: Option<&str>) -> Result<(Dev
         let device = devices
             .into_iter()
             .nth(index)
-            .context("Microphone index is not in the input device list")?;
+            .context("Chỉ số micrô không có trong danh sách thiết bị đầu vào")?;
         let name = device
             .name()
-            .unwrap_or_else(|_| format!("microphone {index}"));
+            .unwrap_or_else(|_| format!("micrô {index}"));
         return Ok((device, name));
     }
     for device in devices {
@@ -281,7 +281,7 @@ fn select_input_device(host: &cpal::Host, selector: Option<&str>) -> Result<(Dev
             return Ok((device, name));
         }
     }
-    bail!("Microphone '{selector}' was not found; inspect --list-audio-inputs")
+    bail!("Không tìm thấy micrô '{selector}'; hãy xem --list-audio-inputs")
 }
 
 fn choose_input_config(
@@ -291,11 +291,11 @@ fn choose_input_config(
     if requested_rate == 0 {
         return device
             .default_input_config()
-            .context("Read default microphone format");
+            .context("Đọc định dạng mặc định của micrô");
     }
     let mut candidates = device
         .supported_input_configs()
-        .context("Read supported microphone formats")?
+        .context("Đọc các định dạng micrô được hỗ trợ")?
         .filter(|range| {
             range.min_sample_rate().0 <= requested_rate
                 && range.max_sample_rate().0 >= requested_rate
@@ -318,7 +318,7 @@ fn choose_input_config(
         _ => 5,
     });
     let range = candidates.into_iter().next().context(
-        "The microphone has no supported float/int16/uint16/int32/uint32 format at the configured rate",
+        "Micrô không hỗ trợ định dạng float/int16/uint16/int32/uint32 ở tần số đã cấu hình",
     )?;
     Ok(range.with_sample_rate(SampleRate(requested_rate)))
 }
@@ -330,7 +330,7 @@ fn build_input_stream(
     capture: Arc<CaptureBuffer>,
 ) -> Result<Stream> {
     let channels = config.channels as usize;
-    ensure!(channels > 0, "Microphone reports zero channels");
+    ensure!(channels > 0, "Micrô báo không có kênh nào");
     let errors = Arc::clone(&capture);
     let stream = match format {
         SampleFormat::F32 => device.build_input_stream(
@@ -387,9 +387,9 @@ fn build_input_stream(
             move |error| errors.set_error(error.to_string()),
             None,
         ),
-        other => bail!("Unsupported microphone sample format: {other:?}"),
+        other => bail!("Định dạng mẫu micrô không được hỗ trợ: {other:?}"),
     };
-    stream.context("Open microphone capture stream")
+    stream.context("Mở luồng thu micrô")
 }
 
 struct Yamnet {
@@ -403,18 +403,18 @@ impl Yamnet {
     fn open(model: &Path, labels: Vec<String>, threads: usize) -> Result<Self> {
         ensure!(
             model.is_file(),
-            "YAMNet ONNX model missing: {}",
+            "Thiếu mô hình YAMNet ONNX: {}",
             model.display()
         );
         let external = model.with_file_name("yamnet.data");
         ensure!(
             external.is_file(),
-            "YAMNet external tensor data missing: {}",
+            "Thiếu dữ liệu tensor ngoài của YAMNet: {}",
             external.display()
         );
         ensure!(
             labels.len() == CLASS_COUNT,
-            "YAMNet requires {CLASS_COUNT} labels, found {}",
+            "YAMNet cần {CLASS_COUNT} nhãn, nhưng chỉ tìm thấy {}",
             labels.len()
         );
         let session = Session::builder()?
@@ -422,20 +422,20 @@ impl Yamnet {
             .with_intra_threads(threads.max(1))?
             .with_optimization_level(GraphOptimizationLevel::Level3)?
             .commit_from_file(model)
-            .with_context(|| format!("Load YAMNet ONNX model {}", model.display()))?;
-        ensure!(!session.inputs.is_empty(), "YAMNet model has no input");
+            .with_context(|| format!("Nạp mô hình YAMNet ONNX {}", model.display()))?;
+        ensure!(!session.inputs.is_empty(), "Mô hình YAMNet không có đầu vào");
         let ValueType::Tensor { ty, shape, .. } = &session.inputs[0].input_type else {
-            bail!("YAMNet input is not a tensor")
+            bail!("Đầu vào YAMNet không phải tensor")
         };
         ensure!(
             *ty == TensorElementType::Float32 && shape.len() == 4,
-            "YAMNet input must be a float32 rank-4 tensor"
+            "Đầu vào YAMNet phải là tensor float32 bậc 4"
         );
-        ensure!(!session.outputs.is_empty(), "YAMNet model has no output");
+        ensure!(!session.outputs.is_empty(), "Mô hình YAMNet không có đầu ra");
         for (actual, expected) in shape.iter().zip([1_i64, 1, 96, 64]) {
             ensure!(
                 *actual < 0 || *actual == expected,
-                "YAMNet input shape must be [1,1,96,64], got {shape:?}"
+                "Hình dạng đầu vào YAMNet phải là [1,1,96,64], nhưng nhận được {shape:?}"
             );
         }
         Ok(Self {
@@ -453,12 +453,12 @@ impl Yamnet {
         let (_, values) = outputs[0].try_extract_tensor::<f32>()?;
         ensure!(
             values.len() == CLASS_COUNT,
-            "YAMNet returned {} scores; expected {CLASS_COUNT}",
+            "YAMNet trả về {} điểm số; cần {CLASS_COUNT}",
             values.len()
         );
         ensure!(
             values.iter().all(|value| value.is_finite()),
-            "YAMNet returned non-finite scores"
+            "YAMNet trả về điểm số không hữu hạn"
         );
         Ok(values.iter().map(|value| value.clamp(0.0, 1.0)).collect())
     }
@@ -466,7 +466,7 @@ impl Yamnet {
 
 fn read_labels(path: &Path) -> Result<Vec<String>> {
     let text = fs::read_to_string(path)
-        .with_context(|| format!("Read YAMNet labels {}", path.display()))?;
+        .with_context(|| format!("Đọc nhãn YAMNet {}", path.display()))?;
     Ok(text
         .lines()
         .map(|line| line.trim().trim_start_matches('\u{feff}').trim().to_owned())
@@ -506,7 +506,7 @@ fn prepare_rules(config: &AudioEventsConfig, labels: &[String]) -> Result<Vec<Ru
                         .get(&label.to_lowercase())
                         .copied()
                         .with_context(|| {
-                            format!("YAMNet label '{}' not found in labels.txt", label)
+                            format!("Không tìm thấy nhãn YAMNet '{}' trong labels.txt", label)
                         })
                 })
                 .collect::<Result<Vec<_>>>()?;
@@ -639,7 +639,7 @@ fn process_audio(
             }
             continue;
         }
-        let guard = capture.state.lock().expect("audio capture buffer");
+        let guard = capture.state.lock().expect("bộ đệm thu âm");
         let _ = capture
             .changed
             .wait_timeout(guard, Duration::from_millis(40));

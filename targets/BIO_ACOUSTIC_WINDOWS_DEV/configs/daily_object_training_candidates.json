@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "purpose": "Candidate additions for a labeled custom detect dataset. This is not a claim that the installed models already detect these classes.",
+  "purpose": "Các lớp ứng viên để bổ sung vào tập dữ liệu phát hiện tùy chỉnh đã gán nhãn. Điều này không có nghĩa là mô hình đã cài đặt nhận diện được các lớp này.",
   "existing_coco_examples": [
     "person", "bicycle", "car", "motorcycle", "bus", "truck", "bottle", "cup", "chair", "couch", "dining table", "refrigerator", "microwave", "oven", "toaster", "sink", "toilet", "traffic light", "stop sign", "bench", "suitcase", "umbrella"
   ],
@@ -26,12 +26,12 @@
     {"name": "doorbell", "group": "home", "priority": 3}
   ],
   "training_requirements": {
-    "format": "YOLO detection boxes with normalized center_x center_y width height",
+    "format": "Hộp phát hiện YOLO với các trường tọa độ tâm và kích thước đã chuẩn hóa: center_x, center_y, width, height.",
     "each_class_in_train_and_val": true,
     "minimum_coverage_defaults": {"train_distinct_images_per_class": 20, "train_boxes_per_class": 30, "val_distinct_images_per_class": 5, "val_boxes_per_class": 10},
-    "exact_duplicate_images_across_splits": "rejected by the trainer",
-    "keep_original_classes": "Include labeled replay images for every class in the starting model before deploying a unified model.",
-    "viewpoints": ["near and far", "partly occluded", "different lighting", "indoor and outdoor", "multiple objects together"],
-    "deployment": "Export a detect-only ONNX checkpoint with its ordered .labels.json sidecar; never replace the current runtime model before evaluation."
+    "exact_duplicate_images_across_splits": "bị công cụ huấn luyện từ chối",
+    "keep_original_classes": "Bổ sung ảnh phát lại đã gán nhãn cho mọi lớp của mô hình ban đầu trước khi triển khai mô hình hợp nhất.",
+    "viewpoints": ["gần và xa", "bị che khuất một phần", "điều kiện chiếu sáng khác nhau", "trong nhà và ngoài trời", "nhiều vật thể cùng xuất hiện"],
+    "deployment": "Xuất mô hình ONNX chỉ dùng để phát hiện đối tượng cùng tệp nhãn phụ .labels.json theo đúng thứ tự; không thay mô hình đang chạy trước khi đánh giá."
   }
 }

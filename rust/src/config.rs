@@ -256,9 +256,9 @@ pub struct Profile {
 
 impl Profile {
     pub fn load(path: &Path, project_root: &Path) -> Result<Self> {
-        let data = fs::read(path).with_context(|| format!("Open profile {}", path.display()))?;
+        let data = fs::read(path).with_context(|| format!("Mở hồ sơ {}", path.display()))?;
         let mut profile: Self = serde_json::from_slice(&data)
-            .with_context(|| format!("Parse profile {}", path.display()))?;
+            .with_context(|| format!("Phân tích hồ sơ {}", path.display()))?;
         profile.detector.model = project_root.join(&profile.detector.model);
         if !profile.depth.model.as_os_str().is_empty() {
             profile.depth.model = project_root.join(&profile.depth.model);
@@ -281,29 +281,29 @@ impl Profile {
         let cam = &self.camera;
         ensure!(
             cam.width > 0 && cam.height > 0 && (1..=240).contains(&cam.target_fps),
-            "Invalid camera dimensions or capture frame rate"
+            "Kích thước máy quay hoặc tốc độ khung hình thu không hợp lệ"
         );
         ensure!(
             cam.recovery_retry_s.is_finite() && (0.05..=60.0).contains(&cam.recovery_retry_s),
-            "Camera retry must be between 0.05 and 60 seconds"
+            "Thời gian thử lại máy quay phải từ 0,05 đến 60 giây"
         );
         ensure!(
             cam.minimum_usable_fps.is_finite() && (0.0..=240.0).contains(&cam.minimum_usable_fps),
-            "Invalid minimum camera frame rate"
+            "Tốc độ khung hình tối thiểu của máy quay không hợp lệ"
         );
         ensure!(
             ["auto", "dshow", "msmf", "v4l2"].contains(&cam.backend.as_str()),
-            "Unsupported camera backend {}",
+            "Bộ kết nối máy quay không được hỗ trợ: {}",
             cam.backend
         );
         ensure!(
             cam.fourcc.is_empty() || cam.fourcc.is_ascii() && cam.fourcc.len() == 4,
-            "Camera FOURCC must contain four ASCII characters"
+            "FOURCC của máy quay phải gồm bốn ký tự ASCII"
         );
         let detector = &self.detector;
         ensure!(
             ["yolov8_onnx", "ultralytics"].contains(&detector.backend.as_str()),
-            "Unsupported detector backend {}",
+            "Bộ kết nối của bộ nhận diện không được hỗ trợ: {}",
             detector.backend
         );
         ensure!(
@@ -311,15 +311,15 @@ impl Profile {
                 && detector.confidence <= 1.0
                 && detector.iou > 0.0
                 && detector.iou <= 1.0,
-            "Invalid detector thresholds"
+            "Ngưỡng của bộ nhận diện không hợp lệ"
         );
         ensure!(
             detector.cpu_threads != Some(0) && self.depth.cpu_threads != Some(0),
-            "CPU threads must be positive"
+            "Số luồng CPU phải là số dương"
         );
         ensure!(
             self.audio.channels == 2 && self.audio.sample_rate >= 8000,
-            "Expected stereo output and an audio sample rate of at least 8 kHz"
+            "Cần đầu ra âm thanh hai kênh và tần số lấy mẫu tối thiểu 8 kHz"
         );
         ensure!(
             [
@@ -329,7 +329,7 @@ impl Profile {
             ]
             .into_iter()
             .all(|seconds| seconds.is_finite() && seconds >= 0.0),
-            "Speech intervals must be finite and nonnegative"
+            "Khoảng thời gian đọc phải hữu hạn và không âm"
         );
         if self.audio_events.enabled {
             validate_audio_events(&self.audio_events)?;
@@ -342,13 +342,13 @@ impl Profile {
                 && (0.1..=2.0).contains(&self.sensors.stale_after_s)
                 && self.sensors.front_tof_warning_m.is_finite()
                 && (0.1..=4.0).contains(&self.sensors.front_tof_warning_m),
-            "Invalid corridor sensor configuration"
+            "Cấu hình cảm biến hành lang không hợp lệ"
         );
         ensure!(
             self.tracker.min_hits > 0
                 && (0.0..=1.0).contains(&self.tracker.iou_threshold)
                 && (0.0..=1.0).contains(&self.tracker.smooth),
-            "Invalid tracker configuration"
+            "Cấu hình bộ theo dõi không hợp lệ"
         );
         ensure!(
             (0.0..180.0).contains(&self.scene.horizontal_fov_deg)
@@ -357,20 +357,20 @@ impl Profile {
                 && self.scene.vertical_fov_deg > 0.0
                 && (0.0..=1.0).contains(&self.scene.depth_mid)
                 && (self.scene.depth_mid..=1.0).contains(&self.scene.depth_near),
-            "Invalid scene calibration"
+            "Hiệu chuẩn cảnh không hợp lệ"
         );
         for path in [&detector.model, &self.hrtf.file] {
-            ensure!(path.is_file(), "Required asset missing: {}", path.display());
+            ensure!(path.is_file(), "Thiếu tài nguyên bắt buộc: {}", path.display());
         }
         let depth = &self.depth;
         if depth.enabled {
             ensure!(
                 depth.update_hz.is_finite() && (0.01..=240.0).contains(&depth.update_hz),
-                "Invalid depth update rate"
+                "Tốc độ cập nhật độ sâu không hợp lệ"
             );
             ensure!(
                 depth.model.is_file() || depth.backend == "da3_metric" && depth.model.is_dir(),
-                "Required depth asset missing: {}",
+                "Thiếu tài nguyên độ sâu bắt buộc: {}",
                 depth.model.display()
             );
         }
@@ -380,7 +380,7 @@ impl Profile {
     pub fn ensure_vision_supported(&self) -> Result<()> {
         if self.detector.backend != "yolov8_onnx" {
             bail!(
-                "Native Rust inference currently supports YOLOv8 ONNX, requested {}",
+                "Suy luận Rust gốc hiện hỗ trợ YOLOv8 ONNX, nhưng yêu cầu {}",
                 self.detector.backend
             );
         }
@@ -389,23 +389,23 @@ impl Profile {
                 || self.depth.model_family != "depth_anything_v2_small")
         {
             bail!(
-                "Native Rust depth requires Depth Anything V2 Small ONNX, requested {}",
+                "Độ sâu Rust gốc cần Depth Anything V2 Small ONNX, nhưng yêu cầu {}",
                 self.depth.backend
             );
         }
         if self.surfaces.get("enabled").and_then(Value::as_bool) == Some(true) {
-            bail!("The requested semantic surface backend is not implemented in the Rust build");
+            bail!("Bộ kết nối nhận biết bề mặt ngữ nghĩa được yêu cầu chưa được triển khai trong bản Rust");
         }
         Ok(())
     }
 }
 
 pub fn validate_audio_events(config: &AudioEventsConfig) -> Result<()> {
-    ensure!(config.model.is_file(), "YAMNet model missing: {}", config.model.display());
-    ensure!(config.labels.is_file(), "YAMNet labels missing: {}", config.labels.display());
+    ensure!(config.model.is_file(), "Thiếu mô hình YAMNet: {}", config.model.display());
+    ensure!(config.labels.is_file(), "Thiếu nhãn YAMNet: {}", config.labels.display());
     ensure!(
         config.sample_rate == 0 || (16_000..=96_000).contains(&config.sample_rate),
-        "Microphone sample rate must be 0 (device default) or between 16 kHz and 96 kHz"
+        "Tần số lấy mẫu micrô phải là 0 (mặc định thiết bị) hoặc từ 16 kHz đến 96 kHz"
     );
     ensure!(
         config.analysis_interval_s.is_finite() && (0.25..=2.0).contains(&config.analysis_interval_s)
@@ -413,9 +413,9 @@ pub fn validate_audio_events(config: &AudioEventsConfig) -> Result<()> {
             && config.cooldown_s.is_finite() && (1.0..=600.0).contains(&config.cooldown_s)
             && config.min_event_gap_s.is_finite() && (0.0..=60.0).contains(&config.min_event_gap_s)
             && (1..=8).contains(&config.cpu_threads),
-        "Invalid microphone window, interval, cooldown, or CPU thread count"
+        "Cửa sổ, khoảng đánh giá, thời gian chờ micrô hoặc số luồng CPU không hợp lệ"
     );
-    ensure!(!config.rules.is_empty(), "At least one microphone event rule is required");
+    ensure!(!config.rules.is_empty(), "Cần ít nhất một quy tắc sự kiện micrô");
     let mut ids = HashSet::new();
     for rule in &config.rules {
         ensure!(
@@ -425,7 +425,7 @@ pub fn validate_audio_events(config: &AudioEventsConfig) -> Result<()> {
                 && (0.0..=1.0).contains(&rule.threshold) && rule.threshold > 0.0
                 && (1..=16).contains(&rule.confirm_windows)
                 && rule.cooldown_s.is_finite() && (1.0..=600.0).contains(&rule.cooldown_s),
-            "Invalid or duplicate microphone event rule: {}", rule.id
+            "Quy tắc sự kiện micrô không hợp lệ hoặc bị trùng: {}", rule.id
         );
     }
     Ok(())

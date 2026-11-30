@@ -15,7 +15,7 @@
   "maximum_observation_gap_seconds": 20,
   "maximum_storage_bytes": 120000000000,
   "accuracy": {
-    "protocol": "COCO bounding-box AP at IoU 0.50 to 0.95",
+    "protocol": "COCO: AP hộp giới hạn tại IoU từ 0,50 đến 0,95",
     "minimum_ap": null,
     "minimum_per_class_recall": null,
     "required_classes": ["person", "car", "bus", "motorcycle", "bicycle", "refrigerator", "bottle", "fan", "shoe rack", "wall", "corner of wall"]

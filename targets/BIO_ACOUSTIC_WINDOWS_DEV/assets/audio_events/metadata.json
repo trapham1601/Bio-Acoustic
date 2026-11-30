@@ -32,6 +32,6 @@
         }
     },
     "supplementary_files": {
-        "labels.txt": "Mapping of model prediction indices -> string labels."
+        "labels.txt": "Bản ánh xạ chỉ số dự đoán của mô hình sang nhãn dạng văn bản."
     }
 }

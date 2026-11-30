@@ -25,13 +25,13 @@ impl RelativeDepth {
     pub fn open(cfg: &DepthConfig, inference: &InferenceConfig) -> Result<Self> {
         ensure!(
             cfg.backend == "onnx_v2" && cfg.model_family == "depth_anything_v2_small",
-            "Depth Anything V2 Small ONNX export required"
+            "cần bản xuất ONNX Depth Anything V2 Small"
         );
         let (session, provider) = load_session(&cfg.model, inference, cfg.cpu_threads)?;
         let (width, height) = model_dimensions(&session, cfg.input_width, cfg.input_height, 518)?;
         ensure!(
             width.is_multiple_of(14) && height.is_multiple_of(14),
-            "DINOv2 input dimensions must be divisible by 14"
+            "kích thước đầu vào DINOv2 phải chia hết cho 14"
         );
         Ok(Self {
             session,
@@ -64,12 +64,12 @@ impl RelativeDepth {
             spatial.len() == 2
                 && spatial.iter().all(|&n| (1..=2048).contains(&n))
                 && values.iter().all(|value| value.is_finite()),
-            "Invalid depth output {shape:?}"
+            "Đầu ra độ sâu không hợp lệ {shape:?}"
         );
         let (raw_w, raw_h) = (spatial[1] as usize, spatial[0] as usize);
         ensure!(
             values.len() == raw_w * raw_h,
-            "Depth output size differs from declared shape"
+            "kích thước đầu ra độ sâu khác với hình dạng đã khai báo"
         );
         let network = if raw_w == self.width as usize && raw_h == self.height as usize {
             values.to_vec()
@@ -232,14 +232,14 @@ fn cubic_resize(
 fn normalize_relative(data: &mut [f32], near_is_large: bool) -> Result<()> {
     ensure!(
         !data.is_empty() && data.iter().all(|value| value.is_finite()),
-        "Invalid relative depth map"
+        "bản đồ độ sâu tương đối không hợp lệ"
     );
     let mut scratch = data.to_vec();
     let low = percentile(&mut scratch, 0.05);
     let high = percentile(&mut scratch, 0.95);
     ensure!(
         high > low + 1e-7,
-        "Depth map has no useful spatial ordering"
+        "bản đồ độ sâu không có thứ tự không gian hữu ích"
     );
     for value in data {
         let clamped = ((*value - low) / (high - low)).clamp(0.0, 1.0);

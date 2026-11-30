@@ -1,4 +1,4 @@
-//! Bounded native output for time-limited object cues and Vietnamese speech.
+//! Đầu ra gốc có giới hạn thời lượng cho âm báo vật thể và lời nói tiếng Việt.
 use crate::{native_audio::play_wav, native_piper::{MonoPcm, NativePiper}, spatial::read_mono_pcm16};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
@@ -52,8 +52,8 @@ impl OutputHandle {
         self.push(Job { payload: Payload::Cue(path), expires, urgent: false })
     }
     pub fn speech(&self, text: String, expires: Instant, urgent: bool) -> bool {
-        // The caller's scene freshness deadline must not expire a sentence
-        // while it waits behind the current utterance and the speech gap.
+        // Hạn chót độ mới của cảnh do bên gọi đặt không được làm câu nói hết hạn
+        // trong lúc câu chờ sau lời đang phát và khoảng nghỉ giữa các câu.
         let expires = expires.max(Instant::now() + SPEECH_QUEUE_TTL);
         self.push(Job { payload: Payload::Speech(text), expires, urgent })
     }
@@ -91,8 +91,8 @@ pub struct LiveOutput {
 
 impl LiveOutput {
     pub fn open(device: String, cache: PathBuf, piper: Option<NativePiper>, volume: f32) -> Result<Self> {
-        ensure!(!device.trim().is_empty(), "an explicit playback device is required");
-        ensure!(volume.is_finite() && volume > 0.0 && volume <= 1.0, "invalid speech volume");
+        ensure!(!device.trim().is_empty(), "cần chỉ định thiết bị phát âm thanh");
+        ensure!(volume.is_finite() && volume > 0.0 && volume <= 1.0, "âm lượng lời đọc không hợp lệ");
         let gain = volume.min(0.35);
         let shared: Shared = Arc::default();
         let backend = Arc::clone(&shared);
@@ -189,12 +189,12 @@ fn play_speech(text: &str, expires: Instant, device: &str, cache: &Path,
     }
     let cached = cache_path(cache, text);
     let mut pcm = if cached.is_file() {
-        ensure!(fs::metadata(&cached)?.len() <= 256 * 1024, "cached speech exceeds size limit");
+        ensure!(fs::metadata(&cached)?.len() <= 256 * 1024, "lời đọc trong bộ nhớ đệm vượt giới hạn kích thước");
         let (samples, sample_rate) = read_mono_pcm16(&fs::read(&cached)?)?;
-        ensure!(samples.iter().any(|sample| sample.abs() > 1e-5), "cached speech is silent");
+        ensure!(samples.iter().any(|sample| sample.abs() > 1e-5), "lời đọc trong bộ nhớ đệm không có tiếng");
         MonoPcm { sample_rate, samples: samples.iter().map(|sample| (sample * 32768.0) as i16).collect() }
     } else {
-        let piper = piper.context("The phrase is uncached and no native Piper executable was configured")?;
+        let piper = piper.context("Câu này chưa có trong bộ nhớ đệm và chưa cấu hình chương trình Piper gốc")?;
         let remaining = expires.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
             return Ok(false);
@@ -258,15 +258,15 @@ mod tests {
     fn urgent_speech_waits_for_current_sentence_and_preserves_fifo() {
         let handle = OutputHandle(Arc::default());
         let expiry = Instant::now() + Duration::from_secs(4);
-        assert!(handle.speech("current finished by worker".into(), expiry, false));
-        assert!(handle.speech("next object".into(), expiry, false));
-        assert!(handle.speech("important warning".into(), expiry, true));
+        assert!(handle.speech("câu hiện tại do luồng nền phát xong".into(), expiry, false));
+        assert!(handle.speech("đối tượng tiếp theo".into(), expiry, false));
+        assert!(handle.speech("cảnh báo quan trọng".into(), expiry, true));
         let queue = handle.0.0.lock().unwrap();
         let phrases: Vec<_> = queue.jobs.iter().map(|job| match &job.payload {
             Payload::Speech(text) => text.as_str(),
             Payload::Cue(_) => "cue",
         }).collect();
-        assert_eq!(phrases, ["important warning", "current finished by worker", "next object"]);
+        assert_eq!(phrases, ["cảnh báo quan trọng", "câu hiện tại do luồng nền phát xong", "đối tượng tiếp theo"]);
         assert!(queue.jobs.iter().all(|job| job.expires > Instant::now() + Duration::from_secs(100)));
     }
 }

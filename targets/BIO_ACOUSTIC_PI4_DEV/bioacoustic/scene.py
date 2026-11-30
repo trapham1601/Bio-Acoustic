@@ -1,4 +1,4 @@
-"""Canonical per-instance scene-state projection."""
+"""Mô hình hóa trạng thái cảnh chuẩn cho từng đối tượng."""
 from dataclasses import dataclass
 from typing import Optional
 from .geometry import center, image_angle, size_band, qualitative_proximity, clamp
@@ -22,9 +22,9 @@ class SceneObject:
     velocity_xy: tuple
     last_seen_ns: int
     status: str
-    depth_confidence: Optional[float] = None  # No calibrated confidence is available
-    proximity_strength: Optional[float] = None  # ordinal sonification only
-    apparent_motion: str = "UNKNOWN"  # uncorrected camera-relative apparent change
+    depth_confidence: Optional[float] = None  # Không có độ tin cậy đã hiệu chuẩn.
+    proximity_strength: Optional[float] = None  # Chỉ mã hóa âm thanh theo mức tương đối.
+    apparent_motion: str = "UNKNOWN"  # Thay đổi biểu kiến theo camera, chưa hiệu chỉnh.
     measurements: Optional[ObjectMeasurements] = None
 
 class SceneManager:
@@ -54,7 +54,7 @@ class SceneManager:
             if self.proximity_mode == 'class_prior':
                 band,strength,method=qualitative_proximity(tr.box,tr.class_name,self.hfov,self.vfov)
             elif self.proximity_mode != 'box':
-                raise ValueError('Unsupported proximity_mode: ' + self.proximity_mode)
+                raise ValueError('proximity_mode không được hỗ trợ: ' + self.proximity_mode)
             motion='UNKNOWN'
             old=self._history.get(tr.track_id)
             if old is not None and strength is not None:
@@ -64,8 +64,8 @@ class SceneManager:
                     delta=strength-old_strength
                     if delta>=self.motion_threshold: motion='APPARENT_CLOSER'
                     elif delta<=-self.motion_threshold: motion='APPARENT_FARTHER'
-                # Retain a fixed reference over short intervals so a gradual
-                # change can exceed the threshold without 30-FPS noise.
+                # Giữ mốc tham chiếu cố định trong khoảng ngắn để biến đổi từ từ
+                # thay đổi có thể vượt ngưỡng mà không bị nhiễu 30 FPS.
                 if dt>2.5 or motion!='UNKNOWN':
                     self._history[tr.track_id]=(strength,tr.last_seen_ns,tr.class_name)
             elif strength is not None:
@@ -76,7 +76,7 @@ class SceneManager:
                     method="learned_ordinal_relative_depth"
                     band="NEAR" if depth>=self.depth_near else "MID" if depth>=self.depth_mid else "FAR"
                     strength=float(depth)
-                    motion="UNKNOWN" # frame-normalized model output cannot prove approach
+                    motion="UNKNOWN" # Đầu ra mô hình chuẩn hóa theo khung hình không thể chứng minh vật thể đang tiến lại gần.
             measurements=measure_object(tr.box, frame_width, frame_height,
                 self.hfov, self.vfov, metric_depth_map_m, metric_depth_validated)
             scene.append(SceneObject(tr.track_id,tr.class_id,tr.class_name,tr.confidence,

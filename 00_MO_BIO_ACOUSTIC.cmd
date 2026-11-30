@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 setlocal DisableDelayedExpansion
 set "bioacoustic_start=%~dp0targets\BIO_ACOUSTIC_WINDOWS_DEV\START_WINDOWS.cmd"
 set "bioacoustic_panel=%~dp0tools\open_project_windows.ps1"
@@ -19,6 +20,6 @@ if not exist "%bioacoustic_start%" goto missing
 "%bioacoustic_start%" %*
 
 :missing
-echo BIO-ACOUSTIC files are missing. Keep this launcher in the project folder.
+echo Thiếu tệp BIO-ACOUSTIC. Hãy đặt nút mở này trong thư mục dự án.
 pause
 exit /b 2

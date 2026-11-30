@@ -1,10 +1,10 @@
-"""Identify known QEMU device signatures in Linux sysfs."""
+"""Nhận diện dấu hiệu thiết bị QEMU đã biết trong sysfs của Linux."""
 
 from pathlib import Path
 
 
 def read_pi_emulation_indicators(sysfs_root=Path("/sys")):
-    """Return positive markers. An empty list gives no guarantee of physical hardware."""
+    """Trả về các dấu hiệu xác nhận. Danh sách rỗng không chứng minh có phần cứng thực."""
     matches = []
     sources = (
         ("bus/usb/devices/*/manufacturer", "QEMU"),

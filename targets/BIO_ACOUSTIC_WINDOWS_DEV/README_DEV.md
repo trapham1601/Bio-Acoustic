@@ -1,109 +1,110 @@
-# BIO ACOUSTIC Windows development target
+# BIO ACOUSTIC Windows — cấu hình phát triển
 
-This target runs locally on 64-bit Windows with Python 3.11. RTX 3060 was the
-tested GPU for the original CUDA profile. START_WINDOWS.cmd now selects CUDA if a
-small real torch operation succeeds; otherwise it selects experimental CPU mode.
-First-time setup detects NVIDIA via nvidia-smi and installs the matching PyTorch
-CUDA126 or CPU wheels, upgrades pip, and uses PyPI for shared dependencies.
-Existing complete CUDA environments can run CPU inference without downloading
-another torch wheel.
+Mục tiêu này chạy cục bộ trên Windows 64-bit với Python 3.11. RTX 3060 đã được
+dùng để kiểm tra hồ sơ CUDA ban đầu. `START_WINDOWS.cmd` chọn CUDA nếu phép tính
+PyTorch thật chạy được ở GPU; nếu không, nó chọn chế độ CPU thử nghiệm. Lần cài
+đầu kiểm tra NVIDIA bằng `nvidia-smi`, cài wheel PyTorch CUDA 12.6 hoặc CPU phù
+hợp, nâng cấp pip và lấy gói dùng chung từ PyPI. Môi trường CUDA đã cài đầy đủ
+có thể chạy suy luận CPU mà không tải thêm wheel torch.
 
-Use START_WINDOWS.cmd --device cpu to explicitly test CPU mode, or
-START_WINDOWS.cmd --device cuda to require a working CUDA device. To choose CPU
-wheels on a fresh installation even on an NVIDIA machine, run
-`set BIO_ACOUSTIC_INSTALL_DEVICE=cpu` then SETUP_WINDOWS.cmd in CMD.
-All three checkpoints, cached prompts, Vietnamese voice, SOFA and audio recordings
-are retained. CPU mode disables CUDA streams, serializes model inference with a FIFO gate,
-limits torch threads and caps sizes/rates based on physical RAM and Windows commit
-headroom. Presets: ultralite, lite, balanced, performance. Override with
---device cpu --cpu-profile ultralite. These are unverified heuristics, not RAM
-guarantees. All three models stay resident; serial execution reduces overlapping
-working allocations, not model weights. Low commit headroom is reported and severe
-OOM fails closed. CPU auto camera starts with DirectShow 640x480 YUY2 and tries
-other resolutions when needed. Explicit camera arguments win. Strict benchmark
-configuration, hazard logic and freshness limits remain unchanged. Slow inference
-can cause stale or unavailable cues. CPU mode is NOT validated for navigation.
-Do not use this prototype as a substitute for a cane or validated mobility aid.
-Direct bioacoustic.live invocations without --device keep the strict config
-contract for existing acceptance runs. No automatic switch after a model starts
-is attempted, and AMD/Intel GPU acceleration is not included.
+Dùng `START_WINDOWS.cmd --device cpu` để thử rõ chế độ CPU hoặc
+`START_WINDOWS.cmd --device cuda` để bắt buộc có CUDA hoạt động. Muốn chọn wheel
+CPU khi cài mới kể cả trên máy NVIDIA, chạy `set BIO_ACOUSTIC_INSTALL_DEVICE=cpu`
+rồi `SETUP_WINDOWS.cmd` trong CMD. Cả ba tệp trọng số, câu nhắc đã lưu trong bộ đệm, giọng
+tiếng Việt, SOFA và bản thu âm thanh đều được giữ. Chế độ CPU tắt luồng CUDA,
+xếp tuần tự suy luận bằng cổng FIFO, giới hạn số luồng torch và giới hạn kích
+thước/tốc độ theo RAM vật lý cùng dung lượng bộ nhớ cam kết của Windows. Các mức
+có sẵn: `ultralite`, `lite`, `balanced`, `performance`. Có thể ghi đè bằng
+`--device cpu --cpu-profile ultralite`. Đây là ước lượng chưa kiểm chứng, không
+phải cam kết đủ RAM. Cả ba mô hình vẫn nằm trong bộ nhớ; chạy tuần tự giảm vùng
+cấp phát chồng lấn nhưng không giảm trọng số mô hình. Hệ thống báo khi dung
+lượng lần ghi nhận thay đổi thấp và dừng an toàn khi OOM nghiêm trọng. Máy quay tự động ở chế độ
+CPU bắt đầu với DirectShow 640×480 YUY2 rồi thử độ phân giải khác khi cần. Tham
+số máy quay tường minh được ưu tiên. Cấu hình phép đo hiệu năng nghiêm ngặt, logic nguy
+hiểm và giới hạn độ mới vẫn giữ nguyên. Suy luận chậm có thể làm âm báo cũ hoặc
+không khả dụng. Chế độ CPU **chưa được xác nhận dùng cho định hướng di chuyển**.
+Không dùng nguyên mẫu này thay cho gậy hoặc thiết bị hỗ trợ di chuyển đã được
+kiểm định. Gọi trực tiếp `bioacoustic.live` mà không có `--device` vẫn giữ hợp
+đồng cấu hình nghiêm ngặt cho các lượt nghiệm thu hiện có. Hệ thống không tự
+chuyển thiết bị sau khi mô hình khởi chạy; chưa hỗ trợ tăng tốc GPU AMD/Intel.
 
-Run `.venv\Scripts\python.exe -m unittest discover -s tests -p test_hardware.py`
-to check the device selection logic without a real GPU. Real Windows model,
-camera, audio and latency tests are still required.
+Chạy `.venv\Scripts\python.exe -m unittest discover -s tests -p test_hardware.py`
+để kiểm tra logic chọn thiết bị mà không cần GPU thật. Vẫn cần thử mô hình, máy quay,
+âm thanh và độ trễ thực tế trên Windows.
 
-Use START_WINDOWS.cmd --list-audio-devices to inspect output devices and
-START_WINDOWS.cmd --audio-device INDEX to select stereo headphones. The default
-profile looks for CX31993, preferring WASAPI, and falls back to the Windows
-default output. The default Camo camera profile requests 1280x720 at 30 FPS
-with the MSMF backend and MJPG format. Camera and detector rates are measured
-independently.
+Dùng `START_WINDOWS.cmd --list-audio-devices` để xem thiết bị đầu ra và
+`START_WINDOWS.cmd --audio-device INDEX` để chọn tai nghe hai kênh. Hồ sơ mặc định
+tìm CX31993, ưu tiên WASAPI rồi dùng đầu ra mặc định của Windows nếu không thấy.
+Hồ sơ máy quay Camo mặc định yêu cầu 1280×720 ở 30 FPS, cơ chế kết nối MSMF và định dạng
+MJPG. Tốc độ máy quay và bộ nhận diện được đo riêng.
 
-To choose a connected camera before startup, double-click
-`START_WINDOWS_CHOOSE_CAMERA.cmd` (or run `START_WINDOWS.cmd --select-camera`).
-The probe checks camera IDs 0 through 9
-with MSMF/DirectShow and shows the backend, actual frame size, and any suspected
-dark image. It then prompts for a camera entry and starts the app with that exact
-ID/backend; automatic switching to a different camera is disabled for that run.
-Use `START_WINDOWS.cmd --list-cameras` to inspect cameras without starting the
-detector. For the native Rust Windows build, double-click
-`rust\MO_RUST_WINDOWS_CHOOSE_CAMERA.cmd` (or run `rust\MO_RUST_WINDOWS.cmd --select-camera`);
-it uses the same picker, restricted to the MSMF backend
-supported by that Rust build, then passes the selected ID into Rust. A selected
-camera must deliver the configured 1280x720 frame when the profile's strict
-size check is enabled. The probe reads a frame and the driver's reported FPS
-only; it does not establish sustained 30 FPS. Use the live session statistics
-to measure delivered camera and detector rates.
+Để chọn máy quay đang kết nối trước khi chạy, nhấp đúp
+`START_WINDOWS_CHOOSE_CAMERA.cmd` (hoặc chạy `START_WINDOWS.cmd --select-camera`).
+Phép dò kiểm tra ID máy quay từ 0 đến 9 bằng MSMF/DirectShow, rồi hiện cơ chế kết nối,
+kích thước khung hình thực tế và dấu hiệu ảnh tối nếu có. Sau đó chọn máy quay và
+khởi chạy ứng dụng đúng ID/cơ chế kết nối đó; trong lượt chạy ấy không tự chuyển sang
+máy quay khác. Dùng `START_WINDOWS.cmd --list-cameras` để xem máy quay mà chưa mở
+bộ nhận diện. Với bản Rust Windows dùng API gốc, nhấp đúp
+`rust\MO_RUST_WINDOWS_CHOOSE_CAMERA.cmd` (hoặc chạy
+`rust\MO_RUST_WINDOWS.cmd --select-camera`); trình chọn tương tự nhưng chỉ dùng
+cơ chế kết nối MSMF mà bản Rust hỗ trợ, rồi chuyển ID đã chọn cho Rust. Máy quay được
+chọn phải xuất khung 1280×720 khi bật kiểm tra kích thước nghiêm ngặt. Phép dò
+chỉ đọc một khung hình và FPS trình điều khiển báo cáo; chưa chứng minh duy trì 30 FPS.
+Dùng thống kê phiên trực tiếp để đo tốc độ khung máy quay và bộ nhận diện thực nhận.
 
-Object cues use recorded footsteps, engines, horns, fan air, wooden contact,
-refrigerator compressor hum, and the sound of water moving in a plastic bottle.
-audio.volume is the master level. audio.recording_gain controls object recordings.
-At most three object sources play concurrently. YOLOE labels including fan and
-shoe rack can trigger a cue on their first eligible semantic result. New YOLOE
-labels for doorbell, electric kettle, vacuum cleaner and washing machine use
-short CC0 field-recording excerpts and Vietnamese names.
+Âm vật thể dùng bản thu bước chân, động cơ, còi, gió quạt, tiếng gõ gỗ, tiếng
+máy nén tủ lạnh và tiếng nước chuyển động trong chai nhựa. `audio.volume` là âm
+lượng tổng; `audio.recording_gain` điều chỉnh âm lượng bản thu vật thể. Tối đa
+ba âm vật thể phát cùng lúc. Nhãn YOLOE như quạt và kệ giày có thể kích hoạt âm
+ngay ở kết quả ngữ nghĩa đầu tiên đủ điều kiện. Nhãn YOLOE mới cho chuông cửa,
+ấm đun nước, máy hút bụi và máy giặt dùng trích đoạn thu hiện trường CC0 ngắn
+cùng tên tiếng Việt.
 
-Recognized objects with a local recording start a spatial auditory icon that
-repeats with a class-specific quiet gap while the track remains active. The cue's
-stereo position follows the track, fades when tracking expires, and is limited to
-three simultaneous sources. TTS scheduling remains independent. These are recorded
-class cues, not a live microphone recording of the detected object. Recording credits are in
-assets/real_sounds/CATALOG_CREDITS.md. Verify class coverage with
+Vật thể được nhận diện nếu có bản thu cục bộ sẽ phát dấu hiệu âm thanh không
+gian. Âm lặp theo khoảng nghỉ riêng của lớp khi mã theo dõi còn hiệu lực; vị trí âm thanh hai kênh
+bám theo mã theo dõi, âm tắt dần khi mã theo dõi hết hạn và tối đa ba nguồn phát đồng thời.
+Lịch TTS hoạt động độc lập. Đây là âm gán cho lớp đã ghi sẵn, không phải bản thu
+micrô trực tiếp của vật thể. Thông tin nguồn bản thu ở
+`assets/real_sounds/CATALOG_CREDITS.md`. Kiểm tra độ phủ lớp bằng lệnh:
+
+```powershell
 .venv\Scripts\python.exe tools\check_object_audio_catalog.py --profile windows
+```
 
+Chế độ đọc `objects_and_alerts` phát tên tiếng Việt ngắn sau khi lớp ổn định ít
+nhất 0,18 giây qua mẫu máy quay mới. Khoảng mất tối đa 0,35 giây vẫn giữ xác nhận.
+Mỗi lần vật thể hiện diện liên tục chỉ đọc tên một lần, cách nhau ít nhất ba
+giây. Lớp đủ điều kiện đọc lại sau khi vắng mặt bốn giây. Tên cũ sẽ hết hạn,
+cảnh báo ổn định được ưu tiên và sau mỗi câu nghỉ 1,35 giây.
+`START_WINDOWS.cmd --speech-mode alerts_only` chỉ đọc cảnh báo. Các câu được phát
+tuần tự đến hết. Cảnh báo ổn định được đưa lên trước tên đang chờ nhưng không
+ngắt câu đang đọc; luồng âm thanh chung giảm âm vật thể trong lúc TTS phát.
 
-The objects_and_alerts speech mode reads a short Vietnamese name after the class
-is stable for at least 0.18 seconds across new camera samples. Gaps of up to
-0.35 seconds preserve confirmation. Each sustained presence is named once,
-with at least three seconds between object announcements.
-A class becomes eligible again after it has been absent for four seconds. Stale
-names expire, stable warnings take priority, and the post-speech pause is 1.35
-seconds. START_WINDOWS.cmd --speech-mode alerts_only limits speech to warnings.
-Accepted utterances are spoken serially to completion. A stable warning moves
-ahead of waiting object names but never interrupts the sentence already playing;
-the shared audio stream lowers object cues while speech is active.
+Chạy lệnh sau để ghi nhận hai giờ vận hành theo tiêu chí kỹ thuật:
 
-Run .venv\Scripts\python.exe tools\target_acceptance.py run --target windows
---out reports\windows_soak for the declared engineering evidence. A detector
-rate below 30 FPS fails its acceptance check. This is a development target with
-release gate BLOCKED pending sustained throughput, required accuracy, distance,
-and localization measurements.
+```powershell
+.venv\Scripts\python.exe tools\target_acceptance.py run --target windows --out reports\windows_soak
+```
 
-Custom everyday-object training is documented in `docs/CUSTOM_OBJECT_TRAINING.md`.
-The fine-tuning tool writes new weights, ONNX, ordered labels, and a data audit
-outside the source tree; it never replaces the default checkpoint. The runtime
-must keep a separate config until the expanded model passes held-out accuracy
-and device measurements.
+Tốc độ bộ nhận diện dưới 30 FPS sẽ trượt phép kiểm tra nghiệm thu tương ứng. Đây là
+mục tiêu phát triển, điều kiện phát hành đang bị chặn (**BLOCKED**) cho tới khi đo đủ thông lượng
+duy trì, độ chính xác yêu cầu, khoảng cách và định vị.
 
-Optional microphone sound-event classification is documented in
-`docs/AUDIO_EVENT_DETECTION.md`. It is off by default; use
-`START_WINDOWS.cmd --list-audio-input-devices` and then
-`START_WINDOWS.cmd --audio-events --audio-input-device INDEX` to opt in.
-Detected events enter the existing serialized Vietnamese TTS queue. The model
-classifies sound categories but cannot identify the real source or its direction.
+Quy trình huấn luyện vật thể đời thường được mô tả tại
+`docs/CUSTOM_OBJECT_TRAINING.md`. Công cụ tinh chỉnh ghi trọng số mới, ONNX, danh
+sách nhãn có thứ tự và kiểm toán dữ liệu bên ngoài cây mã nguồn; nó không thay
+tệp trọng số mặc định. Môi trường chạy cần cấu hình riêng cho tới khi mô hình mở
+rộng vượt qua đánh giá độ chính xác trên dữ liệu giữ lại và phép đo thiết bị.
 
-Hỗ trợ hành lang hai tường chỉ dùng phân đoạn từ camera Windows: khi hai mặt
+Phân loại sự kiện âm thanh micrô tùy chọn được mô tả ở
+`docs/AUDIO_EVENT_DETECTION.md`. Tính năng mặc định tắt; dùng
+`START_WINDOWS.cmd --list-audio-input-devices`, sau đó bật bằng
+`START_WINDOWS.cmd --audio-events --audio-input-device INDEX`. Sự kiện nhận diện
+được đưa vào hàng đợi TTS tiếng Việt tuần tự hiện có. Mô hình phân loại nhóm âm
+thanh nhưng không xác định được nguồn thật hoặc hướng phát ra.
+
+Hỗ trợ hành lang hai tường chỉ dùng phân đoạn từ máy quay Windows: khi hai mặt
 tường cùng hiện ổn định, hệ thống nói lối có thể hẹp và chưa đo được bề rộng,
-không dùng cảm biến ngoài. Dấu hiệu trái/phải do depth đơn mắt được hạ mức khi
+không dùng cảm biến ngoài. Dấu hiệu trái/phải do độ sâu đơn mắt được hạ mức khi
 đã ghép được hai tường; cảnh báo vật cản phía trước vẫn giữ. Xem
-docs/CORRIDOR_ASSIST.md để biết giới hạn và điều kiện sử dụng.
+`docs/CORRIDOR_ASSIST.md` để biết giới hạn và điều kiện sử dụng.

@@ -1,4 +1,4 @@
-"""Select an explicit runtime device without weakening the strict benchmark profile."""
+"""Chọn thiết bị chạy rõ ràng mà không nới lỏng hồ sơ đo chuẩn nghiêm ngặt."""
 from copy import deepcopy
 from contextlib import contextmanager
 from collections import deque
@@ -54,9 +54,9 @@ def prepare_cpu(cfg):
     print("CPU_PROFILE", inference["cpu_profile"], "MEMORY_BYTES", memory, flush=True)
     commit = memory.get("available_commit")
     if commit is not None and commit < 768*1024**2:
-        raise RuntimeError("CPU_MEMORY_LOW: Windows commit headroom below 768 MiB. Close apps, enable system-managed paging, reboot.")
+        raise RuntimeError("CPU_MEMORY_LOW: Bộ nhớ cam kết còn trống dưới 768 MiB. Hãy đóng ứng dụng khác, bật bộ nhớ ảo do hệ thống quản lý rồi khởi động lại.")
     if commit is not None and commit < 3*GIB:
-        print("CPU_MEMORY_WARNING: three models may not fit.", flush=True)
+        print("CPU_MEMORY_WARNING: có thể không đủ bộ nhớ cho ba mô hình.", flush=True)
     threads = inference["cpu_threads"]
     for key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
         os.environ[key] = str(threads)
@@ -65,13 +65,13 @@ def prepare_cpu(cfg):
     try:
         torch.set_num_interop_threads(1)
     except RuntimeError:
-        print("CPU_THREAD_WARNING: interop pool already initialized", flush=True)
+        print("CPU_THREAD_WARNING: nhóm luồng liên kết đã được khởi tạo.", flush=True)
     import cv2
     cv2.setNumThreads(1)
 
 
 class InferenceGate:
-    """FIFO, stop-aware admission; CPU model working allocations do not overlap."""
+    """Tiếp nhận theo FIFO, có xét tín hiệu dừng; vùng nhớ làm việc của các mô hình CPU không chồng lấn."""
     def __init__(self):
         self.condition = threading.Condition()
         self.queue = deque()
@@ -105,8 +105,8 @@ def cuda_probe():
     import torch
     try:
         if not torch.cuda.is_available():
-            return False, "CUDA unavailable"
-        # A driver can enumerate a device even if this torch build cannot execute on it.
+            return False, "CUDA không khả dụng"
+        # Trình điều khiển vẫn có thể liệt kê thiết bị dù bản torch này không chạy được trên thiết bị đó.
         torch.ones(1, device="cuda:0").add_(1).cpu()
         torch.cuda.synchronize(0)
         return True, torch.cuda.get_device_name(0)
@@ -116,16 +116,16 @@ def cuda_probe():
 
 def configure_device(config, requested="auto", probe=None, *, cpu_profile="auto", memory=None):
     if cpu_profile not in ("auto", *CPU_PROFILES):
-        raise ValueError("Unknown CPU profile: "+str(cpu_profile))
+        raise ValueError("Hồ sơ CPU không xác định: "+str(cpu_profile))
     if requested not in ("auto", "cpu", "cuda"):
-        raise ValueError("Unknown device mode: " + str(requested))
+        raise ValueError("Chế độ thiết bị không xác định: " + str(requested))
     cfg = deepcopy(config)
     usable, reason = (False, "CPU explicitly requested")
     if requested != "cpu":
         usable, reason = (probe or cuda_probe)()
     if requested == "cuda" and not usable:
         raise RuntimeError("CUDA requested but unusable: " + reason +
-                           ". Use --device cpu or --device auto.")
+                           " . Hãy dùng --device cpu hoặc --device auto.")
     gpu = usable and requested != "cpu"
     inference = cfg.setdefault("inference", {})
     inference["require_cuda"] = gpu

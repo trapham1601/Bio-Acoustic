@@ -1,4 +1,4 @@
-"""Read actual VL53L1X range and raw BNO055 orientation on the Pi I2C bus."""
+"""Đọc khoảng cách thực từ VL53L1X và hướng thô từ BNO055 trên bus I2C của Pi."""
 import argparse
 import json
 import logging
@@ -30,7 +30,7 @@ def finite_vector(value, size):
 
 
 class SensorSampler:
-    """Keep acquisition age explicit and stop reusing stale single-spot range."""
+    """Ghi rõ tuổi mẫu thu được và ngừng tái sử dụng khoảng cách điểm đơn đã cũ."""
 
     def __init__(self, tof=None, imu=None, stale_after_s=.5):
         self.tof = tof
@@ -79,7 +79,7 @@ class SensorSampler:
                 orientation['error'] = f'{type(exc).__name__}: {exc}'
         return {'acquired_monotonic_s': now, 'vl53l1x': distance, 'bno055': orientation,
                 'mounting_calibrated': False, 'object_distance_fusion': 'NOT_CALIBRATED',
-                'range_scope': 'VL53L1X field of view only'}
+                'range_scope': 'Chỉ trường nhìn của VL53L1X.'}
 
 
 def close_sensors(bus, tof):
@@ -101,8 +101,8 @@ def open_tof(bus, address):
     import adafruit_vl53l1x
 
     class BoundedVL53L1X(adafruit_vl53l1x.VL53L1X):
-        # Driver 1.2.9 polls data_ready during construction. Bound that poll
-        # while retaining the driver's initialization and normal read behavior.
+        # Trình điều khiển 1.2.9 kiểm tra data_ready khi khởi tạo. Giới hạn thời gian kiểm tra đó
+        # đồng thời giữ nguyên cách khởi tạo trình điều khiển và hoạt động đọc thông thường.
         def __init__(self, bus, address):
             self._ready_deadline = time.monotonic() + TOF_INIT_TIMEOUT_S
             self._ranging_started = False
@@ -127,7 +127,7 @@ def open_tof(bus, address):
         def data_ready(self):
             ready = super().data_ready
             if not ready and self._ready_deadline is not None and time.monotonic() >= self._ready_deadline:
-                raise TimeoutError(f'VL53L1X was not ready within {TOF_INIT_TIMEOUT_S:g} s of initialization')
+                raise TimeoutError(f'VL53L1X chưa sẵn sàng sau {TOF_INIT_TIMEOUT_S:g} giây kể từ khi khởi tạo')
             return ready
 
     tof = BoundedVL53L1X(bus, address=address)
@@ -144,7 +144,7 @@ def open_tof(bus, address):
 def open_sensors(tof_address, imu_address):
     import board
 
-    bus = board.I2C()  # Raspberry Pi GPIO2 SDA and GPIO3 SCL, I2C bus 1.
+    bus = board.I2C()  # GPIO2 là SDA, GPIO3 là SCL; bus I2C số 1 trên Raspberry Pi.
     tof = imu = None
     errors = {}
     try:
@@ -174,13 +174,13 @@ def main():
     parser.add_argument('--out', type=Path, default=pi_report_path('pi_sensor_stream.jsonl'))
     args = parser.parse_args()
     if not 1 <= args.duration <= 7200 or not 1 <= args.hz <= 25 or not .1 <= args.stale_after <= 2:
-        parser.error('duration must be 1..7200 s, hz 1..25 and stale-after .1..2 s')
+        parser.error('duration phải từ 1 đến 7200 giây, hz từ 1 đến 25 và stale-after từ 0,1 đến 2 giây.')
     if not all(0x08 <= value <= 0x77 for value in (args.tof_address, args.imu_address)):
-        parser.error('I2C addresses must be from 0x08 through 0x77')
+        parser.error('Địa chỉ I2C phải nằm trong khoảng 0x08 đến 0x77.')
     if args.tof_address == args.imu_address:
-        parser.error('VL53L1X and BNO055 must have distinct I2C addresses')
+        parser.error('VL53L1X và BNO055 phải có địa chỉ I2C khác nhau.')
     if sys.platform != 'linux':
-        print(json.dumps({'state': 'BLOCKED', 'reason': 'Real Pi I2C hardware requires Linux'}))
+        print(json.dumps({'state': 'BLOCKED', 'reason': 'Phần cứng I2C Pi thật cần Linux'}))
         return 2
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -217,7 +217,7 @@ def main():
             late = acquired_at - next_sample
             if late >= period:
                 skipped += int(late / period)
-                next_sample = acquired_at  # Rebase after a stall instead of emitting a burst.
+                next_sample = acquired_at  # Tính lại mốc sau khi bị trễ thay vì phát dồn nhiều sự kiện.
             if previous_sample is not None:
                 gap = acquired_at - previous_sample
                 maximum_gap = max(maximum_gap, gap)

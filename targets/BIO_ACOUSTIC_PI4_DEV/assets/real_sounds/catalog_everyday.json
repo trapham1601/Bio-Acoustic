@@ -7,12 +7,12 @@
       "source": "https://freesound.org/people/DistM/sounds/592103/",
       "source_title": "Fridge - Open and Close.WAV",
       "download": "https://cdn.freesound.org/previews/592/592103_6199047-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "c41f5788df5cb50e775cc5c8ba56cff91f98adc6f204f68c73f222b06696ad00",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "contact",
-      "description": "Opening and closing action of a real refrigerator door.",
+      "description": "Tiếng mở và đóng cửa tủ lạnh thật.",
       "output_sha256": "13c4de721431e44021ba42e4542603a1481301bf230b0e8a443671d96154d195",
       "source_crop_seconds": [
         [
@@ -25,7 +25,7 @@
       "duration_seconds": 1.1,
       "peak": 0.52,
       "rms": 0.072262,
-      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "processing": "Cắt đoạn, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh độ khuếch đại và làm mờ dần hai mép; xuất đơn kênh 48 kHz PCM16.",
       "distribution_notice": "Fridge - Open and Close.WAV by DistM, https://freesound.org/people/DistM/sounds/592103/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
     },
     {
@@ -35,12 +35,12 @@
       "source": "https://freesound.org/people/itinerantmonk108/sounds/578872/",
       "source_title": "twist off cap.wav",
       "download": "https://cdn.freesound.org/previews/578/578872_2397507-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "5726abb2f31adf430277a1e4fac86ba2a5f92cf8006a62ffa3040cdd78f2c835",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "contact",
-      "description": "A screw cap turning and its seal clicking on a real bottle.",
+      "description": "Nắp vặn xoay và khớp niêm phong bật tiếng tách trên chai thật.",
       "output_sha256": "6e4406b68323584914b60a63839780ef9c68951df70d3aded92ce2bb409d9420",
       "source_crop_seconds": [
         [
@@ -53,7 +53,7 @@
       "duration_seconds": 0.63,
       "peak": 0.52,
       "rms": 0.015663,
-      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "processing": "Cắt đoạn, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh độ khuếch đại và làm mờ dần hai mép; xuất đơn kênh 48 kHz PCM16.",
       "distribution_notice": "twist off cap.wav by itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/578872/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
     },
     {
@@ -63,12 +63,12 @@
       "source": "https://freesound.org/people/PostProdDog/sounds/607820/",
       "source_title": "bus air brakes and drive away",
       "download": "https://cdn.freesound.org/previews/607/607820_6911631-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "3c3d995b323de02662eebc8fb93d4b026b183419d308ba70a7e7bb1b69e5fe0f",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "Air release and bus noise recorded at a city bus station.",
+      "description": "Tiếng xả khí và tiếng xe buýt được thu tại bến xe trong thành phố.",
       "output_sha256": "538d5dcb08c954edf42b5977571f6572c0f400606e729b6fad269ebbf4143b22",
       "source_crop_seconds": [
         [
@@ -81,7 +81,7 @@
       "duration_seconds": 1.13,
       "peak": 0.52,
       "rms": 0.061491,
-      "processing": "Cropped, downmixed, DC removed, resampled, gain adjusted and edge-faded in mono 48 kHz PCM16.",
+      "processing": "Cắt đoạn, trộn xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu, chỉnh độ khuếch đại và làm mờ dần hai mép; xuất đơn kênh 48 kHz PCM16.",
       "distribution_notice": "bus air brakes and drive away by PostProdDog, https://freesound.org/people/PostProdDog/sounds/607820/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt modified as described."
     },
     {
@@ -91,12 +91,12 @@
       "source": "https://freesound.org/people/Froey_/sounds/834128/",
       "source_title": "Doorbell",
       "download": "https://cdn.freesound.org/previews/834/834128_8331855-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "4ec6a2622f13ab0923a1f7fd35220eaece683bbe475c4b27dfda6416ea913af4",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "signal",
-      "description": "An old-style household doorbell ringing inside a home.",
+      "description": "Chuông cửa gia đình kiểu cũ reo bên trong nhà.",
       "output_sha256": "713475397acc1d0fff9c9791d1c2d9bd141da84e19ca2c793ef517ca7439bda2",
       "source_crop_seconds": [0.0, 1.2],
       "sample_rate": 48000,
@@ -104,7 +104,7 @@
       "duration_seconds": 1.2,
       "peak": 0.52,
       "rms": 0.127689,
-      "processing": "Cropped, downmixed from stereo, DC removed, resampled to 48 kHz mono PCM16, normalized and edge-faded.",
+      "processing": "Cắt đoạn, trộn từ hai kênh xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu thành 48 kHz PCM16, chuẩn hóa và làm mờ dần hai mép.",
       "distribution_notice": "Doorbell by Froey_, https://freesound.org/people/Froey_/sounds/834128/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt from official HQ MP3 preview, modified as described."
     },
     {
@@ -114,12 +114,12 @@
       "source": "https://freesound.org/people/Sadiquecat/sounds/875108/",
       "source_title": "Electric kettle - NT4",
       "download": "https://cdn.freesound.org/previews/875/875108_5287430-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "a5623c25b68f846d90bf1a1479e79100fc4c24e19595c9529f1b0d90aa66fda4",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "A close recording of an electric kettle boiling water.",
+      "description": "Bản ghi gần tiếng ấm điện đun sôi nước.",
       "output_sha256": "f3b9a707b6fdf8636ac35a6facec53335655772435461682a2d566103e62751c",
       "source_crop_seconds": [6.3, 7.5],
       "sample_rate": 48000,
@@ -127,7 +127,7 @@
       "duration_seconds": 1.2,
       "peak": 0.52,
       "rms": 0.032841,
-      "processing": "Cropped active boil, downmixed from stereo, DC removed, resampled to 48 kHz mono PCM16, normalized and edge-faded.",
+      "processing": "Cắt đoạn nước đang sôi, trộn từ hai kênh xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu thành 48 kHz PCM16, chuẩn hóa và làm mờ dần ở hai mép.",
       "distribution_notice": "Electric kettle - NT4 by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/875108/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt from official HQ MP3 preview, modified as described."
     },
     {
@@ -137,12 +137,12 @@
       "source": "https://freesound.org/people/STERREDEVRESSE/sounds/393429/",
       "source_title": "Vacuum cleaner",
       "download": "https://cdn.freesound.org/previews/393/393429_4706684-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "d86afe485354974a548413d64823da13feefa980b184696b06b23ffd145c08e9",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "A real vacuum cleaner running over carpet and bumping furniture.",
+      "description": "Máy hút bụi thật chạy trên thảm và va nhẹ vào đồ đạc.",
       "output_sha256": "cc31e8ccdb14acc3b9e06056c9a35352bb9967d6a0bf62ff5d80328f9101d12f",
       "source_crop_seconds": [24.5, 25.7],
       "sample_rate": 48000,
@@ -150,7 +150,7 @@
       "duration_seconds": 1.2,
       "peak": 0.52,
       "rms": 0.119124,
-      "processing": "Cropped active running section, downmixed from stereo, DC removed, resampled to 48 kHz mono PCM16, normalized and edge-faded.",
+      "processing": "Cắt đoạn máy đang chạy, trộn từ hai kênh xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu thành 48 kHz PCM16, chuẩn hóa và làm mờ dần ở hai mép.",
       "distribution_notice": "Vacuum cleaner by STERREDEVRESSE, https://freesound.org/people/STERREDEVRESSE/sounds/393429/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt from official HQ MP3 preview, modified as described."
     },
     {
@@ -160,12 +160,12 @@
       "source": "https://freesound.org/people/timgormly/sounds/151279/",
       "source_title": "Washing Machine Spin Cycle.aif",
       "download": "https://cdn.freesound.org/previews/151/151279_2578041-hq.mp3",
-      "source_encoding": "Official Freesound HQ MP3 preview",
+      "source_encoding": "Bản nghe thử MP3 chất lượng cao chính thức từ Freesound",
       "source_sha256": "80ef2f143c00a08583e01bd569ae1a56a96ad39d0a084246f706299a0a61d82c",
       "license": "CC0 1.0",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "sound_kind": "operation",
-      "description": "A recorded washing machine spin cycle.",
+      "description": "Tiếng máy giặt chạy chu trình vắt được ghi âm.",
       "output_sha256": "e6c216eceba83c5435d7b6e4c96b4c9ebe386ee9d81344d66f0eeb5ff860e716",
       "source_crop_seconds": [85.9, 87.1],
       "sample_rate": 48000,
@@ -173,7 +173,7 @@
       "duration_seconds": 1.2,
       "peak": 0.52,
       "rms": 0.117303,
-      "processing": "Cropped active spin-cycle section, downmixed from stereo, DC removed, resampled to 48 kHz mono PCM16, normalized and edge-faded.",
+      "processing": "Cắt đoạn chu trình vắt đang hoạt động, trộn từ hai kênh xuống đơn kênh, khử thành phần DC, đổi tần số lấy mẫu thành 48 kHz PCM16, chuẩn hóa và làm mờ dần ở hai mép.",
       "distribution_notice": "Washing Machine Spin Cycle.aif by timgormly, https://freesound.org/people/timgormly/sounds/151279/, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Excerpt from official HQ MP3 preview, modified as described."
     }
   ]

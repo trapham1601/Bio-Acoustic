@@ -1,4 +1,4 @@
-//! Obstacle hints from uncalibrated YOLOE masks and estimated-depth regions.
+//! Dấu hiệu vật cản từ mặt nạ YOLOE chưa hiệu chuẩn và vùng độ sâu ước tính.
 use crate::{depth::DepthMap, hazard::{Direction, PathObservation}};
 
 pub fn normalized_label(label: &str) -> &str {

@@ -1,4 +1,4 @@
-//! Conservative temporal observation of dense surfaces in uncalibrated relative depth.
+//! Quan sát thận trọng theo thời gian các bề mặt dày đặc trên dữ liệu độ sâu tương đối chưa hiệu chuẩn.
 use std::time::Duration;
 
 use crate::depth::DepthMap;
@@ -30,8 +30,8 @@ pub enum PathObservation {
     },
 }
 
-/// Inspect upper/middle regions to limit near-floor effects. Fractions and model
-/// values are relative cues and cannot provide clearance, a wall label or metres.
+/// Kiểm tra vùng trên/giữa để giảm ảnh hưởng của sàn gần. Tỷ lệ và giá trị mô hình
+/// là dấu hiệu tương đối, không thể xác nhận lối đi thông thoáng, nhãn tường hay khoảng cách mét.
 pub fn observe_depth(map: &DepthMap) -> PathObservation {
     if map.width < 24
         || map.height < 24
@@ -92,8 +92,8 @@ pub fn observe_depth(map: &DepthMap) -> PathObservation {
     largest.map_or(PathObservation::Unknown, PathObservation::NoIndication)
 }
 
-/// Camera depth cue for two side surfaces around a farther center.
-/// Relative depth has no units and cannot establish free space or width.
+/// Dấu hiệu độ sâu từ máy quay: hai mặt bên bao quanh vùng giữa ở xa hơn.
+/// Độ sâu tương đối không có đơn vị, không thể xác nhận khoảng trống hay bề rộng.
 pub fn corridor_candidate(map: &DepthMap, orientation_rate_dps: Option<f64>) -> bool {
     if map.width < 32
         || map.height < 32

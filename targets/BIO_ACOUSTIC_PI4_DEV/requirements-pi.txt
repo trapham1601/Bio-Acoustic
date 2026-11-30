@@ -1,4 +1,4 @@
-# Raspberry Pi OS 64-bit, Python 3.11-3.13, CPU-only ONNX.
+# Raspberry Pi OS 64-bit, Python 3.11–3.13, ONNX chỉ chạy bằng CPU.
 numpy>=1.26,<3
 scipy>=1.12,<2
 h5py>=3.10,<4

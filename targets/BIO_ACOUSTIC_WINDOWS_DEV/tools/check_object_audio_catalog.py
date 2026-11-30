@@ -1,4 +1,4 @@
-"""Audit class coverage, provenance hashes and playback from an accepted label."""
+"""Kiểm tra độ phủ lớp, mã băm xuất xứ và phát âm thanh từ nhãn đã được chấp nhận."""
 from argparse import ArgumentParser
 import hashlib
 import json
@@ -48,11 +48,11 @@ def verify_catalog(mixer, folder):
         path = folder / "catalog" / entry["filename"]
         info = sf.info(path)
         if not all(entry.get(field) for field in REQUIRED_CREDIT):
-            errors.append(f"{label}: missing provenance")
+            errors.append(f"{label}: thiếu thông tin nguồn")
         if hashlib.sha256(path.read_bytes()).hexdigest() != entry.get("output_sha256"):
-            errors.append(f"{label}: file hash differs from provenance")
+            errors.append(f"{label}: mã băm tệp khác với thông tin nguồn")
         if info.samplerate != 48000 or info.channels != 1 or info.subtype != "PCM_16":
-            errors.append(f"{label}: expected 48 kHz mono PCM16 WAV")
+            errors.append(f"{label}: cần tệp WAV PCM16 mono 48 kHz")
     return errors
 
 
@@ -83,7 +83,7 @@ def check(profile):
     failed = [label for label, record in checked.items() if record["first_sample_ms"] is None]
     errors = verify_catalog(mixer, folder)
     return {
-        "scope": "Detector-class labels injected into the runtime spatial mixer. No camera, listener or target hardware claim.",
+        "scope": "Nhãn lớp của bộ nhận diện được đưa trực tiếp vào bộ trộn không gian khi chạy. Không khẳng định đã dùng máy quay, người nghe hoặc phần cứng đích.",
         "profile": profile,
         "detector_labels": len(labels),
         "labels_with_recordings": len(checked),

@@ -1,10 +1,10 @@
-"""Bound the worker pool for a CPU-only ONNX Runtime session."""
+"""Giới hạn nhóm luồng xử lý cho phiên ONNX Runtime chỉ dùng CPU."""
 
 
 def cpu_session_options(ort, threads):
-    """Disable idle spinning when sharing a small CPU between models."""
+    """Tắt vòng chờ bận khi nhiều mô hình dùng chung CPU ít lõi."""
     if type(threads) is not int or threads < 1:
-        raise ValueError("cpu_threads must be a positive integer")
+        raise ValueError("cpu_threads phải là số nguyên dương.")
     options = ort.SessionOptions()
     options.intra_op_num_threads = threads
     options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
@@ -13,7 +13,7 @@ def cpu_session_options(ort, threads):
 
 
 class CancellableOnnxModel:
-    """Give a live worker its own ONNX Runtime termination flag."""
+    """Cấp cờ dừng ONNX Runtime riêng cho luồng nền trực tiếp."""
     _run_options = None
 
     def enable_cancellation(self):

@@ -1,4 +1,4 @@
-﻿[CmdletBinding(DefaultParameterSetName='Run')]
+[CmdletBinding(DefaultParameterSetName='Run')]
 param(
     [Parameter(ParameterSetName='Check')][switch]$Check,
     [Parameter(ParameterSetName='CheckCamera')][switch]$CheckCamera,
@@ -24,8 +24,8 @@ function Write-SessionLine([string]$Line, [switch]$ErrorLine) {
 }
 
 function Invoke-SessionNative([string[]]$NativeArguments) {
-    # Windows PowerShell 5.1 presents redirected native stderr as ErrorRecord.
-    # Keep receiving both streams and use the native exit status.
+    # Windows PowerShell 5.1 biểu diễn stderr được chuyển hướng từ chương trình gốc dưới dạng ErrorRecord.
+    # Tiếp tục nhận cả hai luồng và dùng mã thoát của chương trình gốc.
     $ErrorActionPreference = 'Continue'
     $outputEncodingBefore = [Console]::OutputEncoding
     try {
@@ -47,7 +47,7 @@ try {
     $profileArgs = @('--project-root', $target, '--config', $config)
 
     if ($SelectCamera -and ($Check -or $CheckCamera)) {
-        throw 'Camera selection cannot be combined with a check-only mode.'
+        throw 'Không thể chọn camera đồng thời với chế độ chỉ kiểm tra.'
     }
 
     if (-not $Check) {
@@ -83,23 +83,23 @@ try {
     }
     foreach ($file in $requiredFiles) {
         if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
-            throw "Thieu tep bat buoc: $file"
+        throw "Thiếu tệp bắt buộc: $file"
         }
     }
 
     if ($SelectCamera) {
         $python = Join-Path $target '.venv\Scripts\python.exe'
         if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
-            throw "Thieu Python runtime de mo bo chon camera: $python"
+            throw "Thiếu môi trường Python để mở bộ chọn camera: $python"
         }
         $selectionPath = Join-Path $run.FullName 'selected-camera.json'
         & $python -B -m bioacoustic.live --config $config --select-camera --camera-selection-file $selectionPath --camera-probe-backend msmf
         $pickerExit = $LASTEXITCODE
         if ($pickerExit -ne 0) {
-            throw "Khong the chon camera (ma loi $pickerExit)."
+            throw "Không thể chọn camera (mã lỗi $pickerExit)."
         }
         if (-not (Test-Path -LiteralPath $selectionPath -PathType Leaf)) {
-            throw 'Bo chon camera khong tra ve thiet bi.'
+            throw 'Bộ chọn camera không trả về thiết bị.'
         }
         $selection = Get-Content -LiteralPath $selectionPath -Raw | ConvertFrom-Json
         $selectedProfile = Get-Content -LiteralPath (Join-Path $target $config) -Raw | ConvertFrom-Json
@@ -126,12 +126,12 @@ try {
     }
 
     if ($CheckCamera) {
-        Write-SessionLine 'BIO-ACOUSTIC Rust | Kiem tra camera'
+        Write-SessionLine 'BIO-ACOUSTIC Rust | Kiểm tra camera'
         $runArgs = @('check-camera')
     } else {
         $capabilityText = & $exe @profileArgs run --help 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0 -or $capabilityText -notmatch '(?m)^\s+--audio-events\s*$') {
-            throw 'Binary Rust chua co YAMNet microphone. Chay powershell -ExecutionPolicy Bypass -File .\rust\build_windows.ps1 de cap nhat binary.'
+            throw 'Tệp chạy Rust chưa có tính năng YAMNet dùng micrô. Chạy powershell -ExecutionPolicy Bypass -File .\rust\build_windows.ps1 để cập nhật tệp chạy.'
         }
         $cues = Join-Path $run.FullName 'cues'
         $runArgs = @('run', '--camera', '--seconds', '0', '--audio-device', 'default', '--cues-dir', $cues, '--audio-events')
@@ -147,7 +147,7 @@ try {
     }
     $exitStatus = Invoke-SessionNative ($profileArgs + $runArgs)
     if ($exitStatus -ne 0) {
-        Write-SessionLine ('BIO-ACOUSTIC Rust dung voi ma {0} (0x{0:X8}). Xem nhat ky {1}' -f $exitStatus, $logPath) -ErrorLine
+        Write-SessionLine ('BIO-ACOUSTIC Rust dừng với mã {0} (0x{0:X8}). Xem nhật ký {1}' -f $exitStatus, $logPath) -ErrorLine
     }
 } catch {
     Write-SessionLine $_.Exception.Message -ErrorLine

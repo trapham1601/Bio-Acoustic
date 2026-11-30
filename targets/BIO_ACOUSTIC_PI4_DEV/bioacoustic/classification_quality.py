@@ -1,7 +1,7 @@
-"""Conservative label gating for ambiguous YOLO class scores.
+"""Lọc nhãn thận trọng khi điểm lớp YOLO không rõ ràng.
 
-This can prevent some false animal calls but CANNOT correct confidently wrong
-predictions (e.g. a backpack misclassified as a dog at score .95).
+Cách này có thể chặn một số nhận diện nhầm động vật nhưng KHÔNG THỂ sửa dự đoán sai có độ tin cậy cao
+(ví dụ: ba lô bị nhận nhầm là chó với điểm 0,95).
 """
 
 ANIMAL_CLASSES={'dog','cat','bird','horse','sheep','cow','bear','elephant'}
@@ -9,10 +9,10 @@ ANIMAL_CLASSES={'dog','cat','bird','horse','sheep','cow','bear','elephant'}
 
 def cautious_label(label, best_score, second_score, *, animal_threshold=.80,
                    animal_margin=.20, general_margin=.10):
-    """Return (display_label, reliable). No new model is assumed here."""
+    """Trả về (nhãn_hiển_thị, đáng_tin_cậy). Không giả định có mô hình mới."""
     best=float(best_score); second=float(second_score)
     if not (0<=second<=best<=1):
-        raise ValueError('Bad classification scores')
+        raise ValueError('Điểm phân loại không hợp lệ.')
     margin=best-second
     if margin<general_margin or (label in ANIMAL_CLASSES and
                                 (best<animal_threshold or margin<animal_margin)):

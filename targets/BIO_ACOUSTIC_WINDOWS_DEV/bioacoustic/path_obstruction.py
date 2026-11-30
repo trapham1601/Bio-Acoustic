@@ -1,8 +1,8 @@
-"""Conservative hypothesis about dense visual obstructions in a *relative* depth map.
+"""Giả thuyết thận trọng về vật cản thị giác dày đặc trên bản đồ độ sâu *tương đối*.
 
-This is NOT wall segmentation, distance measurement, collision avoidance or
-free-space certification. A NO_INDICATION result is never a 'path clear' result.
-The only safe intended use is supervised engineering diagnostics.
+Đây KHÔNG phải phân đoạn tường, phép đo khoảng cách, tránh va chạm hay
+chứng nhận khoảng trống. Trạng thái NO_INDICATION không bao giờ có nghĩa là 'đường đi thông thoáng'.
+Mục đích sử dụng phù hợp duy nhất là chẩn đoán kỹ thuật có giám sát.
 """
 from dataclasses import dataclass
 from typing import Optional
@@ -12,19 +12,19 @@ import numpy as np
 @dataclass(frozen=True)
 class PathObservation:
     status: str               # POSSIBLE_OBSTRUCTION, NO_INDICATION, UNKNOWN
-    direction: str            # FRONT, LEFT, RIGHT, UNKNOWN
+    direction: str            # FRONT, LEFT, RIGHT, UNKNOWN là các hướng nội bộ.
     near_fraction: Optional[float]
     source: str = 'RELATIVE_DEPTH_UNCALIBRATED'
 
 
 def depth_obstruction_hypothesis(depth_map, *, high_closeness=0.72,
                                  min_fraction=0.58, min_valid_ratio=0.85):
-    """Inspect upper/mid camera regions for a large apparently near surface.
+    """Kiểm tra vùng trên/giữa ảnh máy quay để tìm bề mặt lớn có vẻ ở gần.
 
-    A floor tends to appear near in the *bottom* of the image; hence the bottom
-    quarter is excluded. Corners outside the FOV may be missed. A flat map is
-    UNKNOWN, not evidence of a safe corridor. Absolute closeness is meaningless
-    because Depth Anything V2 is per-frame normalized.
+    Sàn thường có vẻ gần ở *phần dưới* ảnh; vì vậy phần tư dưới cùng
+    bị loại bỏ. Góc nằm ngoài trường nhìn có thể bị bỏ sót. Bản đồ phẳng được xem là
+    UNKNOWN, không phải bằng chứng hành lang an toàn. Mức gần tuyệt đối không có ý nghĩa
+    vì Depth Anything V2 chuẩn hóa riêng theo từng khung hình.
     """
     if depth_map is None:
         return PathObservation('UNKNOWN', 'UNKNOWN', None)
@@ -40,7 +40,7 @@ def depth_obstruction_hypothesis(depth_map, *, high_closeness=0.72,
     if float(np.percentile(valid, 95) - np.percentile(valid, 5)) < 0.1:
         return PathObservation('UNKNOWN', 'UNKNOWN', None)
     h, w = a.shape
-    # This does not identify ground, floor, wall, doorways or actual clearance.
+    # Không xác định được mặt đất, sàn, tường, ô cửa hoặc khoảng trống thực tế.
     y0, y1 = int(h * .24), int(h * .64)
     zones = {'FRONT': (.39, .61), 'LEFT': (.16, .39), 'RIGHT': (.61, .84)}
     fractions = {}
@@ -51,7 +51,7 @@ def depth_obstruction_hypothesis(depth_map, *, high_closeness=0.72,
             fractions[direction]=0.0
         else:
             fractions[direction]=float(np.mean(tile[valid_pixels]>=high_closeness))
-    # Prefer centre first; a side 'corner' is only a *possible* side obstruction.
+    # Ưu tiên vùng giữa; “góc” bên chỉ là vật cản bên *có thể có*.
     for direction in ('FRONT','LEFT','RIGHT'):
         if fractions[direction]>=min_fraction:
             return PathObservation('POSSIBLE_OBSTRUCTION',direction,fractions[direction])
@@ -59,9 +59,9 @@ def depth_obstruction_hypothesis(depth_map, *, high_closeness=0.72,
 
 
 class PathObstructionMonitor:
-    """Debounce noisy guesses; never upgrades an uncertain result to CLEAR."""
+    """Lọc các phỏng đoán nhiễu; không bao giờ nâng kết quả chưa chắc chắn thành THÔNG THOÁNG."""
     def __init__(self, required_frames=2):
-        if required_frames < 1: raise ValueError('required_frames must be positive')
+        if required_frames < 1: raise ValueError('required_frames phải là số dương.')
         self.required_frames=int(required_frames)
         self.last_key=None
         self.count=0
@@ -86,8 +86,8 @@ class PathObstructionMonitor:
 
 
 def path_speech(observation):
-    """Never describes a wall as identified or asserts a free path."""
+    """Không khẳng định đã nhận diện tường hoặc kết luận lối đi thông thoáng."""
     if observation.status == 'POSSIBLE_OBSTRUCTION':
-        where={'FRONT':'phía trước','LEFT':'bên trái','RIGHT':'bên phải'}.get(observation.direction,'gần camera')
+        where={'FRONT':'phía trước','LEFT':'bên trái','RIGHT':'bên phải'}.get(observation.direction,'gần máy quay')
         return f'Có thể có vật cản {where}. Không xác định được khoảng cách. Hãy dừng và kiểm tra bằng gậy.'
     return None

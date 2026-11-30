@@ -1,7 +1,7 @@
-"""Licensed recording playback with per-source looping, no synthetic class beeps.
+"""Phát bản ghi có giấy phép theo từng nguồn, lặp theo đối tượng, không dùng tiếng bíp tổng hợp.
 
-An audio icon is an artificial cue for a *visually detected class*: this code
-never claims it is the live noise of that physical object. Do not use for navigation.
+Âm thanh là dấu hiệu nhân tạo gắn với *lớp được máy quay nhận diện*; mã này không
+khẳng định đó là âm thanh thực tế của vật thể. Không dùng âm thanh này để dẫn đường.
 """
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ from math import gcd
 import numpy as np
 from scipy.signal import resample_poly
 
-# Recorded auditory icons selected for recognized object classes.
+# Âm thanh biểu trưng đã ghi, được chọn theo các lớp vật thể nhận diện.
 SOUND_FILES = {
     'car': 'car_engine.wav',
     'bus': 'bus_engine.wav',
@@ -62,15 +62,15 @@ def read_recording_catalog(folder):
             label = entry["label"]
             name = entry["filename"]
             if label in catalog:
-                raise ValueError(f"Duplicate recording catalog label: {label!r}")
+                raise ValueError(f"Nhãn bản thu bị trùng trong danh mục: {label!r}")
             if Path(name).name != name or not name.casefold().endswith(".wav"):
-                raise ValueError(f"Invalid recording filename for {label!r}: {name!r}")
+                raise ValueError(f"Tên tệp bản thu không hợp lệ cho {label!r}: {name!r}")
             catalog[label] = entry
     return catalog
 
 
 class RealSoundLibrary:
-    """Load mono recordings at startup, outside the real-time audio callback."""
+    """Nạp bản thu mono khi khởi động, ngoài callback âm thanh thời gian thực."""
     def __init__(self, folder, target_rate=48000, required=('car', 'person', 'bicycle', 'dog', 'cat', 'motorcycle')):
         import soundfile as sf
         self.target_rate = int(target_rate)
@@ -86,22 +86,22 @@ class RealSoundLibrary:
         for label, path in paths.items():
             if not path.is_file():
                 if label in self.catalog_metadata:
-                    raise FileNotFoundError(f"Catalog recording for {label!r} is missing: {path}")
+                    raise FileNotFoundError(f"Thiếu bản thu trong danh mục cho {label!r}: {path}")
                 continue
             data, rate = sf.read(str(path), dtype='float32', always_2d=True)
             if data.ndim != 2 or not data.size or not np.isfinite(data).all() or rate < 4000:
-                raise ValueError(f'Invalid recorded sound: {path}')
+                raise ValueError(f'Bản thu âm không hợp lệ: {path}')
             mono = np.mean(data, axis=1).astype(np.float32)
             if rate != self.target_rate:
                 factor = gcd(int(rate), self.target_rate)
                 mono = resample_poly(mono, self.target_rate//factor, int(rate)//factor).astype(np.float32)
             if len(mono) < 400 or np.max(np.abs(mono)) < 1e-5:
-                raise ValueError(f'Empty or silent recorded sound: {path}')
-            # Shorten very long ambient clips to bounded memory and loop duration.
+                raise ValueError(f'Bản thu âm rỗng hoặc im lặng: {path}')
+            # Rút ngắn đoạn âm thanh môi trường quá dài để giới hạn bộ nhớ và thời lượng lặp.
             mono = mono[:round(self.target_rate * CLIP_SECONDS.get(label, 12))]
             peak = float(np.max(np.abs(mono)))
             mono = (mono / max(peak, .1) * .6).astype(np.float32)
-            # A soft boundary prevents discontinuity when looping a recording.
+            # Ranh giới chuyển tiếp mềm tránh gián đoạn khi lặp bản thu.
             fade = min(len(mono)//6, int(self.target_rate*0.03))
             if fade:
                 mono[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
@@ -116,7 +116,7 @@ class RealSoundLibrary:
                 'Khong tu dong thay bang tieng bip.')
 
     def _onset_bounds(self, samples):
-        # Skip quiet lead-in while keeping a few milliseconds before the actual attack.
+        # Bỏ đoạn mở đầu yên lặng nhưng giữ lại vài mili giây trước tiếng phát sinh chính.
         window = max(1, round(self.target_rate * .006))
         count = len(samples) // window
         if count:
@@ -143,7 +143,7 @@ class RealSoundLibrary:
             remaining = clip_length - 1 - position - np.arange(available)
             out[:available] *= np.minimum(1, remaining / fade)
         if label in ("car", "vehicle") and "car horn" in self.onsets:
-            # The engine identifies the object first. A quiet real horn follows once.
+            # Động cơ phát mô phỏng báo vật thể trước. Tiếp theo là một tiếng còi thật ở âm lượng nhỏ.
             horn_start, horn_count = self.onsets["car horn"]
             horn_offset = round(self.target_rate * .62)
             first = max(0, horn_offset - position)
@@ -159,7 +159,7 @@ class RealSoundLibrary:
         return sorted(self.recordings)
 
     def notification(self, position, length, starts=(0.0,)):
-        """Short recorded contact pattern for device and obstruction alerts."""
+        """Mẫu tiếp xúc ngắn đã ghi dùng cho cảnh báo thiết bị và vật cản."""
         sample = self.recordings.get('warning contact')
         if sample is None:
             return np.zeros(length, dtype=np.float32)
@@ -172,7 +172,7 @@ class RealSoundLibrary:
         return out
 
     def source(self, class_name, position, length, gap_seconds=None, start_offset=0):
-        """Get continuous mono float32 samples; quiet gaps between animal/bell clips."""
+        """Lấy mẫu âm thanh mono float32 liên tục, chèn khoảng lặng giữa các đoạn động vật hoặc chuông."""
         a = self.recordings.get(class_name)
         if a is None:
             return np.zeros(length, dtype=np.float32)
@@ -186,7 +186,7 @@ class RealSoundLibrary:
         out = np.zeros(length, dtype=np.float32)
         out[valid] = a[start + ix[valid]]
         if class_name in ('car', 'bus', 'truck', 'vehicle') and 'car horn' in self.recordings:
-            # Occasional recorded horn identifies the vehicle icon, with long gaps.
+            # Thỉnh thoảng phát tiếng còi đã thu để nhận diện âm thanh xe, cách nhau lâu.
             horn = self.recordings['car horn']
             horn_index = (np.arange(length, dtype=np.int64) + int(position)) % (24 * self.target_rate)
             horn_index -= 7 * self.target_rate
@@ -195,7 +195,7 @@ class RealSoundLibrary:
         return out
 
     def tracking_source(self, class_name, position, length):
-        """Repeat an onset-aligned object recording with a quiet tracking gap."""
+        """Lặp bản thu vật thể căn theo thời điểm phát âm, xen khoảng nghỉ nhỏ để bám theo."""
         return self.source(class_name, position, length,
                            TRACKING_GAP_SECONDS.get(class_name, TRACKING_DEFAULT_GAP_SECONDS),
                            self.onsets.get(class_name, (0, 0))[0])

@@ -1,7 +1,7 @@
-"""Conservative *hypothesis* fusion for independent audible warnings.
+"""Kết hợp *giả thuyết* thận trọng để tạo cảnh báo âm thanh độc lập.
 
-This code cannot establish a safe route, accurate wall detection, or metric range.
-It intentionally treats missing observations as unavailable, NEVER CLEAR.
+Mã này không thể xác nhận lối đi an toàn, nhận diện tường chính xác hay đo khoảng cách theo mét.
+Khi thiếu quan sát, hệ thống chủ động đánh dấu là không khả dụng, KHÔNG BAO GIỜ xem như ĐƯỜNG TRỐNG.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -9,7 +9,7 @@ from .modern_surfaces import OBSTACLE_NAMES_VI
 
 @dataclass(frozen=True)
 class HazardAssessment:
-    status: str  # POSSIBLE_OBSTRUCTION, PERCEPTION_UNAVAILABLE, UNCERTAIN
+    status: str  # Trạng thái nội bộ: POSSIBLE_OBSTRUCTION, PERCEPTION_UNAVAILABLE, UNCERTAIN.
     direction: str = 'UNKNOWN'
     source: str = 'NONE'
     label: str = 'unknown'
@@ -17,10 +17,10 @@ class HazardAssessment:
 
 def metric_near_surface_hypothesis(depth_m, *, threshold_m=1.5,
                                    min_fraction=0.55, min_valid_fraction=0.80):
-    """Tentative close visible surface, not a validated distance/collision reading.
+    """Bề mặt nhìn thấy có vẻ ở gần; đây không phải kết quả đo khoảng cách hay va chạm đã kiểm định.
 
-    Upper/central ROI reduces floor false positives. Invalid zones remain
-    uncertain. A flat close map can still support a tentative surface warning.
+    Vùng ROI phía trên/giữa giúp giảm nhận nhầm sàn. Vùng không hợp lệ vẫn
+    không chắc chắn. Bản đồ độ sâu phẳng nhưng có vẻ gần vẫn có thể làm căn cứ cho cảnh báo bề mặt tạm thời.
     """
     if depth_m is None:
         return HazardAssessment('UNCERTAIN')
@@ -48,7 +48,7 @@ def metric_near_surface_hypothesis(depth_m, *, threshold_m=1.5,
 def decide_hazard(*, camera_reliable, semantic=None, metric_map=None,
                   relative=None, semantic_fresh=False, metric_fresh=False,
                   relative_fresh=False, corridor_candidate=False):
-    """Never returns a SAFE/CLEAR outcome, including for empty model outputs."""
+    """Không bao giờ trả kết quả AN TOÀN/THÔNG THOÁNG, kể cả khi đầu ra mô hình rỗng."""
     if not camera_reliable:
         return HazardAssessment('PERCEPTION_UNAVAILABLE',source='CAMERA')
     candidates=[]
@@ -76,7 +76,7 @@ def decide_hazard(*, camera_reliable, semantic=None, metric_map=None,
 def hazard_speech(assessment):
     where={'FRONT':'phía trước','LEFT':'bên trái','RIGHT':'bên phải'}
     if assessment.status=='POSSIBLE_OBSTRUCTION':
-        place=where.get(assessment.direction,'gần camera')
+        place=where.get(assessment.direction,'gần máy quay')
         kind=OBSTACLE_NAMES_VI.get(assessment.label,'vật cản')
         return f'Có thể có {kind} {place}. Dừng lại và kiểm tra bằng gậy.'
     if assessment.status=='PERCEPTION_UNAVAILABLE':
@@ -85,9 +85,9 @@ def hazard_speech(assessment):
 
 
 class VisualHazardLatch:
-    """Avoid losing an ongoing warning because one model frame was missed.
+    """Tránh bỏ sót cảnh báo đang tiếp diễn chỉ vì mô hình bỏ lỡ một khung hình.
 
-    A brief hold is a caution signal, never a validation of a wall or free route.
+    Giữ cảnh báo trong thời gian ngắn là tín hiệu thận trọng, không xác nhận có tường hoặc lối đi thông thoáng.
     """
     def __init__(self, hold_s=2.0):
         self.hold_s=float(hold_s)
@@ -100,7 +100,7 @@ class VisualHazardLatch:
             self.last_possible_at=float(now if observed_at is None else observed_at)
             return assessment
         if assessment.status=='PERCEPTION_UNAVAILABLE':
-            # Broken vision is a distinct, higher-priority state.
+            # Hình ảnh bị lỗi là trạng thái riêng và có mức ưu tiên cao hơn.
             self.last_possible=None
             self.last_possible_at=None
             return assessment

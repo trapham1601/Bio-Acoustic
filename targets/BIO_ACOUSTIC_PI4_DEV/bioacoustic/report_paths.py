@@ -1,4 +1,4 @@
-"""Default diagnostic paths outside the installed Pi application tree."""
+"""Đường dẫn chẩn đoán mặc định nằm ngoài thư mục cài ứng dụng Pi."""
 
 import os
 from pathlib import Path

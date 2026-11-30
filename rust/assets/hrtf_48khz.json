@@ -5,5 +5,5 @@
   "sample_rate": 48000,
   "positions": 1550,
   "taps_per_ear": 256,
-  "format": "BIOHRTF1, 3 little-endian u32 [sample_rate, position_count, taps]; then float32 [az, el, left..., right...] per position"
+  "format": "BIOHRTF1, 3 số u32 theo thứ tự byte thấp trước [sample_rate, position_count, taps]; tiếp theo là float32 [az, el, left..., right...] cho mỗi vị trí."
 }

@@ -11,10 +11,10 @@ use std::path::Path;
 pub fn initialize(path: &Path) -> Result<()> {
     let path = path
         .canonicalize()
-        .with_context(|| format!("Locate native ONNX Runtime {}", path.display()))?;
+        .with_context(|| format!("Tìm thư viện ONNX Runtime gốc {}", path.display()))?;
     ensure!(
         path.is_file(),
-        "ONNX Runtime path must name a native library file"
+        "Đường dẫn ONNX Runtime phải trỏ tới một tệp thư viện gốc"
     );
     ort::init_from(path.to_string_lossy())
         .with_name("bioacoustic-rust")
@@ -57,7 +57,7 @@ pub(crate) fn load_session(
                 .map(|session| (session, "CUDAExecutionProvider")),
             _ => {
                 failures.push(format!(
-                    "{provider}: unsupported with the current configuration"
+                    "{provider}: không được hỗ trợ với cấu hình hiện tại"
                 ));
                 continue;
             }
@@ -65,14 +65,14 @@ pub(crate) fn load_session(
         match result {
             Ok(session) => {
                 for message in failures {
-                    eprintln!("ONNX provider unavailable: {message}");
+                    eprintln!("Bộ thực thi ONNX không khả dụng: {message}");
                 }
                 return Ok(session);
             }
             Err(error) => failures.push(format!("{provider}: {error}")),
         }
     }
-    bail!("Open model {}: {}", path.display(), failures.join("; "))
+    bail!("Mở mô hình {}: {}", path.display(), failures.join("; "))
 }
 
 pub(crate) fn model_dimensions(
@@ -83,24 +83,24 @@ pub(crate) fn model_dimensions(
 ) -> Result<(u32, u32)> {
     ensure!(
         session.inputs.len() == 1 && session.outputs.len() == 1,
-        "Expected one input and one output in the ONNX model"
+        "Mô hình ONNX cần đúng một đầu vào và một đầu ra"
     );
     let ValueType::Tensor { ty, shape, .. } = &session.inputs[0].input_type else {
-        bail!("Expected an ONNX tensor input");
+        bail!("Cần đầu vào tensor ONNX");
     };
     ensure!(
         *ty == TensorElementType::Float32
             && shape.len() == 4
             && (shape[0] == 1 || shape[0] < 0)
             && (shape[1] == 3 || shape[1] < 0),
-        "Expected a float32 NCHW tensor with batch 1 and three channels"
+        "Cần tensor float32 NCHW với batch 1 và ba kênh"
     );
     fn choose(configured: u32, model: i64, default: u32) -> Result<u32> {
         if model > 0 {
             let model: u32 = model.try_into()?;
             ensure!(
                 configured == 0 || configured == model,
-                "Configured size {configured} disagrees with fixed ONNX dimension {model}"
+                "Kích thước đã cấu hình {configured} không khớp chiều ONNX cố định {model}"
             );
             Ok(model)
         } else if configured != 0 {
@@ -113,7 +113,7 @@ pub(crate) fn model_dimensions(
     let height = choose(configured_height, shape[2], default)?;
     ensure!(
         width > 0 && height > 0 && width <= 2048 && height <= 2048,
-        "Unsupported model dimensions {width}x{height}"
+        "Kích thước mô hình {width}x{height} không được hỗ trợ"
     );
     Ok((width, height))
 }
@@ -129,7 +129,7 @@ pub(crate) struct Letterbox {
 
 impl Letterbox {
     pub fn fit(source_w: u32, source_h: u32, width: u32, height: u32) -> Result<Self> {
-        ensure!(source_w > 0 && source_h > 0, "Empty input frame");
+        ensure!(source_w > 0 && source_h > 0, "Khung hình đầu vào rỗng");
         let scale = (width as f32 / source_w as f32).min(height as f32 / source_h as f32);
         let w = ((source_w as f32 * scale).round() as u32).clamp(1, width);
         let h = ((source_h as f32 * scale).round() as u32).clamp(1, height);

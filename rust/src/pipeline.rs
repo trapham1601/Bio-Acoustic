@@ -214,10 +214,10 @@ pub fn run(
             .audio
             .real_sounds_dir
             .as_ref()
-            .context("This profile has no recording catalog")?
+            .context("Hồ sơ này không có danh mục bản thu")?
             .clone();
         std::fs::create_dir(dir)
-            .with_context(|| format!("Create cue directory {}", dir.display()))?;
+            .with_context(|| format!("Tạo thư mục âm báo {}", dir.display()))?;
         Some((dir.to_path_buf(), recordings))
     } else {
         None
@@ -403,7 +403,7 @@ pub fn run(
                     stop.store(true, Ordering::Relaxed);
                     break;
                 }
-                let camera = latest.value.lock().expect("capture slot").clone();
+                let camera = latest.value.lock().expect("ô lưu khung hình").clone();
                 let camera_health = match camera.as_ref() {
                     Some(capture) if capture.at.elapsed() <= Duration::from_millis(1200) => {
                         match capture.status {
@@ -423,7 +423,7 @@ pub fn run(
                     .as_ref()
                     .filter(|_| camera_health == "READY")
                     .map(|frame| frame.epoch);
-                let depth = depth_result.lock().expect("depth slot").clone();
+                let depth = depth_result.lock().expect("ô kết quả độ sâu").clone();
                 let now = started.elapsed();
                 let state = hazard.update(now, epoch, depth.as_ref().map(|value| value.sample));
                 let semantic=semantic_result.lock().expect("semantic slot").clone()
@@ -486,14 +486,14 @@ pub fn run(
                 let (status, direction, source, label) = if tof_front {
                     ("POSSIBLE_OBSTRUCTION","FRONT","VL53L1X_CALIBRATED_MOUNT","near range")
                 } else if prefer_semantic {
-                    let (name, direction) = hint.expect("selected semantic evidence");
+                    let (name, direction) = hint.expect("bằng chứng ngữ nghĩa đã chọn");
                     ("POSSIBLE_OBSTRUCTION", direction, "SEGMENTATION_UNVERIFIED", name)
                 } else if effective_state.status() == "POSSIBLE_OBSTRUCTION" && metric {
                     (effective_state.status(), effective_state.direction(), "METRIC_DEPTH_UNVERIFIED", "surface")
                 } else {
                     (effective_state.status(), effective_state.direction(), effective_state.source(), effective_state.label())
                 };
-                let det = *detector_result.lock().expect("detector slot");
+                let det = *detector_result.lock().expect("ô kết quả bộ nhận diện");
                 let health = match (camera_health, epoch) {
                     ("READY", Some(epoch))
                         if !det.is_some_and(|(at, captured_epoch)| {
@@ -600,7 +600,7 @@ pub fn run(
                     Err(_) if stop.load(Ordering::Relaxed) => break,
                     Err(error) => {
                         stop.store(true, Ordering::Relaxed);
-                        return Err(error.context("Depth worker"));
+                        return Err(error.context("Luồng nền độ sâu"));
                     }
                 }
             }
@@ -667,7 +667,7 @@ pub fn run(
                     Err(error) if !stop.load(Ordering::Relaxed) => {
                         stop.store(true, Ordering::Relaxed);
                         latest.changed.notify_all();
-                        return Err(error.context("YOLOE worker"));
+                        return Err(error.context("Luồng nền YOLOE"));
                     }
                     _ => break,
                 }
@@ -695,7 +695,7 @@ pub fn run(
                                     "detection_source":if semantic { "YOLOE" } else { "PRIMARY" }})
                         );
                     }
-                    Err(error) => eprintln!("Cue {label}: {error}"),
+                    Err(error) => eprintln!("Âm báo {label}: {error}"),
                 }
             }
         });
@@ -730,7 +730,7 @@ pub fn run(
             let mut detections = match detector.detect(pixels, Some(&detector_run)) {
                 Ok(items) => items,
                 Err(_) if stop.load(Ordering::Relaxed) => break,
-                Err(error) => return Err(error.context("Detector worker")),
+                Err(error) => return Err(error.context("Luồng nền bộ nhận diện")),
             };
             if stop.load(Ordering::Relaxed) {
                 break;
@@ -752,10 +752,10 @@ pub fn run(
                             .usable_fps
                             .is_some_and(|rate| rate < profile.camera.minimum_usable_fps)
                 });
-            *detector_result.lock().expect("detector slot") = Some((frame.at, frame.epoch));
+            *detector_result.lock().expect("ô bộ nhận diện") = Some((frame.at, frame.epoch));
             let depth = depth_result
                 .lock()
-                .expect("depth slot")
+                .expect("ô kết quả độ sâu")
                 .clone()
                 .filter(|data| {
                     fresh
@@ -794,7 +794,7 @@ pub fn run(
                     .and_then(|data| data.map.object_closeness(detection.box_xyxy));
                 let semantic = detection.class_id >= SUPPLEMENTARY_CLASS_OFFSET;
                 let cue_captured_at = if semantic {
-                    supplementary.as_ref().expect("supplementary detection source").captured_at
+                    supplementary.as_ref().expect("nguồn nhận diện bổ sung").captured_at
                 } else {
                     frame.at
                 };
@@ -894,13 +894,13 @@ pub fn run(
             thread::sleep(Duration::from_millis(20));
         }
         if worker.is_finished() {
-            worker.join().map_err(|_|anyhow!("Pi sensor worker panicked"))?;
+            worker.join().map_err(|_|anyhow!("Luồng nền cảm biến Pi gặp lỗi nghiêm trọng"))?;
         } else {
             eprintln!("{}",json!({"event":"pi_corridor_sensor_shutdown","state":"JOIN_TIMEOUT"}));
         }
     }
     let clean_semantic = semantic_thread.map(|worker| {
-        worker.join().map_err(|_| anyhow!("YOLOE worker panicked"))?
+        worker.join().map_err(|_| anyhow!("Luồng nền YOLOE gặp lỗi nghiêm trọng"))?
     }).transpose();
     if let Some((sender, worker)) = cue_worker {
         drop(sender);
@@ -925,7 +925,7 @@ pub fn run(
     );
     ensure!(
         capture_count > 0 && detected > 0,
-        "No usable camera frames or detector results"
+        "Không có khung hình máy quay hoặc kết quả bộ nhận diện dùng được"
     );
     Ok(())
 }
@@ -937,18 +937,18 @@ fn bail_workers(
 ) -> Result<()> {
     deadline
         .join()
-        .map_err(|_| anyhow!("Stop monitor panicked"))?;
+        .map_err(|_| anyhow!("Bộ theo dõi dừng đột ngột"))?;
     if let Some(depth) = depth {
         depth
             .join()
-            .map_err(|_| anyhow!("Depth worker panicked"))??;
+            .map_err(|_| anyhow!("Luồng nền độ sâu gặp lỗi nghiêm trọng"))??;
     }
     let wait_until = Instant::now() + Duration::from_secs(2);
     while !cam.is_finished() && Instant::now() < wait_until {
         thread::sleep(Duration::from_millis(25));
     }
-    ensure!(cam.is_finished(), "Camera driver did not return after stop");
-    cam.join().map_err(|_| anyhow!("Camera worker panicked"))?
+    ensure!(cam.is_finished(), "Trình điều khiển máy quay không trả quyền điều khiển sau khi dừng");
+    cam.join().map_err(|_| anyhow!("Luồng nền máy quay gặp lỗi nghiêm trọng"))?
 }
 
 #[cfg(test)]

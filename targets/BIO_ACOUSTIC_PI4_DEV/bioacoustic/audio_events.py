@@ -1,7 +1,7 @@
-"""Optional low-rate YAMNet environmental sound event detection.
+"""Tùy chọn nhận diện sự kiện âm thanh môi trường bằng YAMNet với tần suất thấp.
 
-This module classifies microphone audio only. It does not identify the physical
-source or its direction, and it never writes captured audio to disk.
+Mô-đun này chỉ phân loại âm thanh từ micrô, không nhận diện
+vật thể phát ra âm thanh hay hướng nguồn âm; âm thanh thu được không bao giờ ghi xuống đĩa.
 """
 from collections import deque
 from dataclasses import dataclass
@@ -32,10 +32,10 @@ def _mel_to_hz(mel):
 
 
 def yamnet_log_mel(waveform, sample_rate):
-    """Build one `[1, 1, 96, 64]` YAMNet log-mel patch from microphone PCM."""
+    """Tạo một khối log-mel YAMNet `[1, 1, 96, 64]` từ âm thanh PCM của micrô."""
     audio = np.asarray(waveform, dtype=np.float32).reshape(-1)
     if sample_rate <= 0 or audio.size == 0:
-        raise ValueError("Audio window and a positive sample rate are required")
+        raise ValueError("Cần cửa sổ âm thanh và tần số lấy mẫu lớn hơn 0.")
     if not np.all(np.isfinite(audio)):
         audio = np.nan_to_num(audio, copy=False)
     if sample_rate != MODEL_RATE:
@@ -47,8 +47,8 @@ def yamnet_log_mel(waveform, sample_rate):
     elif audio.size < MODEL_SAMPLES:
         audio = np.pad(audio, (0, MODEL_SAMPLES - audio.size))
 
-    # YAMNet pads the final STFT frame: a 0.96 s, 16 kHz patch contains
-    # ceil(15360 / 160) == 96 hops, not 97.
+    # YAMNet đệm khung STFT cuối: một đoạn 0,96 giây, 16 kHz có
+    # ceil(15360 / 160) == 96 bước, không phải 97.
     frame_count = (MODEL_SAMPLES + FRAME_STEP - 1) // FRAME_STEP
     starts = np.arange(frame_count, dtype=np.int64) * FRAME_STEP
     needed = int(starts[-1] + FRAME_LENGTH)
@@ -72,7 +72,7 @@ def yamnet_log_mel(waveform, sample_rate):
     mel = power @ weights
     features = np.log(np.maximum(mel, 0.0) + 0.001).astype(np.float32)
     if features.shape != (96, MEL_BANDS):
-        raise ValueError(f"Unexpected YAMNet feature shape: {features.shape}")
+        raise ValueError(f"Kích thước đặc trưng YAMNet không như dự kiến: {features.shape}")
     return features[None, None, :, :]
 
 
@@ -82,11 +82,11 @@ class YamnetEventClassifier:
         self.labels_path = Path(labels_path)
         self.external_weights = self.model_path.with_name("yamnet.data")
         if not self.model_path.is_file() or not self.labels_path.is_file() or not self.external_weights.is_file():
-            raise FileNotFoundError("YAMNet ONNX, adjacent yamnet.data weights, and labels.txt must all be installed")
+            raise FileNotFoundError("Phải cài đủ YAMNet ONNX, trọng số yamnet.data đặt cạnh và labels.txt.")
         self.labels = tuple(line.strip() for line in self.labels_path.read_text(encoding="utf-8-sig").splitlines()
                             if line.strip())
         if len(self.labels) != CLASS_COUNT:
-            raise ValueError(f"Expected {CLASS_COUNT} YAMNet labels, found {len(self.labels)}")
+            raise ValueError(f"YAMNet cần {CLASS_COUNT} nhãn, nhưng chỉ tìm thấy {len(self.labels)}")
         if session is None:
             import onnxruntime as ort
             options = ort.SessionOptions()
@@ -98,20 +98,20 @@ class YamnetEventClassifier:
         self.session = session
         inputs = self.session.get_inputs()
         if len(inputs) != 1:
-            raise ValueError(f"YAMNet must have one input, found {len(inputs)}")
+            raise ValueError(f"YAMNet phải có một đầu vào, nhưng tìm thấy {len(inputs)}")
         self.input_name = inputs[0].name
         shape = tuple(inputs[0].shape)
         expected = (1, 1, 96, 64)
         if len(shape) != 4 or any(isinstance(value, int) and value != want
                                   for value, want in zip(shape, expected)):
-            raise ValueError(f"YAMNet ONNX input must be {expected}, got {shape}")
+            raise ValueError(f"Đầu vào YAMNet ONNX phải có dạng {expected}, got {shape}")
         self.provider = self.session.get_providers()[0]
 
     def predict(self, waveform, sample_rate):
         patch = yamnet_log_mel(waveform, sample_rate)
         raw = np.asarray(self.session.run(None, {self.input_name: patch})[0], dtype=np.float32).reshape(-1)
         if raw.size != CLASS_COUNT or not np.all(np.isfinite(raw)):
-            raise ValueError(f"YAMNet returned an invalid score vector of size {raw.size}")
+            raise ValueError(f"YAMNet trả về vector điểm có kích thước không hợp lệ {raw.size}")
         return np.clip(raw, 0.0, 1.0)
 
 
@@ -125,22 +125,22 @@ class AudioEvent:
 
 
 class AudioEventMonitor:
-    """Bounded-memory microphone capture and event gate on a worker thread."""
+    """Thu âm bằng micrô với bộ nhớ giới hạn và giám sát sự kiện trên luồng xử lý riêng."""
     def __init__(self, model_path, labels_path, rules, on_event, *, device=None,
                  sample_rate=48000, analysis_interval_s=0.48, window_s=0.96,
                  cooldown_s=8.0, min_event_gap_s=1.5, intra_op_threads=1,
                  sounddevice_module=None, classifier=None):
         if sample_rate != 0 and (sample_rate < MODEL_RATE or sample_rate > 96000):
-            raise ValueError("Microphone sample_rate must be 0 (device default) or between 16000 and 96000 Hz")
+            raise ValueError("sample_rate của micrô phải là 0 (dùng mặc định thiết bị) hoặc từ 16000 đến 96000 Hz.")
         if not 0.25 <= analysis_interval_s <= 2.0 or not 0.96 <= window_s <= 2.0:
-            raise ValueError("Invalid microphone analysis window or interval")
+            raise ValueError("Cửa sổ hoặc khoảng phân tích micrô không hợp lệ.")
         if cooldown_s < 1 or min_event_gap_s < 0:
-            raise ValueError("Invalid microphone event cooldown")
+            raise ValueError("Thời gian chờ giữa các sự kiện micrô không hợp lệ.")
         self.classifier = classifier or YamnetEventClassifier(
             model_path, labels_path, intra_op_threads=intra_op_threads)
         self.rules = self._prepare_rules(rules, self.classifier.labels, cooldown_s)
         if not self.rules:
-            raise ValueError("At least one microphone event rule is required")
+            raise ValueError("Cần ít nhất một quy tắc sự kiện micrô.")
         self.on_event = on_event
         self.device = device
         self.sample_rate = int(sample_rate)
@@ -176,18 +176,18 @@ class AudioEventMonitor:
             event_id = str(rule.get("id", "")).strip()
             model_labels = rule.get("labels", [])
             if not event_id or event_id in seen or not isinstance(model_labels, list) or not model_labels:
-                raise ValueError("Each microphone rule needs a unique id and one or more model labels")
+                raise ValueError("Mỗi quy tắc micrô cần mã định danh riêng và ít nhất một nhãn mô hình.")
             seen.add(event_id)
             try:
                 indices = tuple(index_by_name[str(name).casefold()] for name in model_labels)
             except KeyError as exc:
-                raise ValueError(f"YAMNet label is absent from labels.txt: {exc.args[0]}") from exc
+                raise ValueError(f"Không tìm thấy nhãn YAMNet trong labels.txt: {exc.args[0]}") from exc
             threshold = float(rule.get("threshold", 0.55))
             confirm = int(rule.get("confirm_windows", 2))
             cooldown = float(rule.get("cooldown_s", default_cooldown))
             phrase = str(rule.get("phrase_vi", "")).strip()
             if not 0 < threshold <= 1 or confirm < 1 or cooldown < 1 or not phrase:
-                raise ValueError(f"Invalid microphone event rule: {event_id}")
+                raise ValueError(f"Quy tắc sự kiện micrô không hợp lệ: {event_id}")
             prepared.append({"id": event_id, "label": str(rule.get("label", event_id)),
                              "phrase_vi": phrase, "indices": indices,
                              "threshold": threshold, "confirm_windows": confirm,
@@ -207,12 +207,12 @@ class AudioEventMonitor:
                 default_devices = sd.default.device
                 selected = default_devices[0] if isinstance(default_devices, (tuple, list)) else default_devices
             if selected is None or (isinstance(selected, (int, np.integer)) and int(selected) < 0):
-                raise RuntimeError("No default microphone is selected; choose one with --list-audio-input-devices")
+                raise RuntimeError("Chưa chọn micrô mặc định; hãy chọn bằng --list-audio-input-devices.")
             info = sd.query_devices(selected)
             self.sample_rate = int(round(float(info["default_samplerate"])))
             self.device = selected
             if not MODEL_RATE <= self.sample_rate <= 96000:
-                raise RuntimeError(f"Microphone default rate {self.sample_rate} Hz is outside supported range")
+                raise RuntimeError(f"Tần số mặc định {self.sample_rate} Hz của micrô nằm ngoài phạm vi được hỗ trợ")
             self.window_samples = int(round(self.sample_rate * self.window_s))
         self.stream = sd.InputStream(samplerate=self.sample_rate, channels=1, dtype="float32",
                                      blocksize=max(256, self.sample_rate // 40), device=self.device,

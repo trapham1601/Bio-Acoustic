@@ -70,10 +70,10 @@ if [[ -z "$piper" && -f "$bundled_piper" ]]; then
 fi
 voice=()
 if [[ -n "$piper" ]]; then
-    [[ -f "$piper" && -x "$piper" ]] || die "BIO_RUST_PIPER_EXE cần trỏ tới tệp Piper native thực thi được."
+    [[ -f "$piper" && -x "$piper" ]] || die "BIO_RUST_PIPER_EXE cần trỏ tới chương trình Piper gốc có quyền thực thi."
     voice=(--piper-exe "$piper")
 elif [[ ! -s "$project/assets/piper_phrase_cache/manifest.json" ]]; then
-    die "Thiếu bộ câu tiếng Việt hoặc công cụ Piper native."
+    die "Thiếu bộ câu tiếng Việt hoặc chương trình Piper gốc."
 fi
 
 native=("$binary" --project-root "$project" --config "$profile" --ort-lib "$ort")
@@ -112,7 +112,7 @@ if "$binary" run --help 2>&1 | grep -q -- '--audio-events'; then
         mic+=(--audio-input-device "$BIO_RUST_MIC_DEVICE")
     fi
 else
-    printf '%s\n' 'Microphone YAMNet chua duoc bien dich vao binary Rust Pi nay. Chay bash scripts/build_rust_pi4.sh tu ban clone day du de cap nhat.' >&2
+    printf '%s\n' 'Tính năng YAMNet dùng micrô chưa được biên dịch vào tệp chạy Rust Pi này. Chạy bash scripts/build_rust_pi4.sh từ bản sao đầy đủ của dự án để cập nhật.' >&2
 fi
 
 printf 'BIO-ACOUSTIC Rust · Pi 4\nNhấn Ctrl+C để dừng.\nNhật ký %s\n' "$log"

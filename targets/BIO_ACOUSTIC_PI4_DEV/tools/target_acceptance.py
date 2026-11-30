@@ -1,13 +1,13 @@
-"""Measure sustained device operation and storage against declared target criteria.
+"""Đo khả năng hoạt động liên tục và mức lưu trữ so với tiêu chí đã công bố.
 
-Usage from the project root:
+Cách dùng từ thư mục gốc dự án:
   python tools/target_acceptance.py storage --target windows --out reports/storage.json
   python tools/target_acceptance.py run --target windows --seconds 120 --out reports/windows_smoke
   python tools/target_acceptance.py run --target pi4 --out reports/pi4_soak
 
-The short run reports its measured checks and leaves the two-hour criterion open.
-Only timed real-device runs can satisfy sustained operation. Annotated accuracy
-and listener evidence are separate measurements with their own acceptance values.
+Lượt chạy ngắn báo cáo các phép đo đã thực hiện; tiêu chí chạy liên tục hai giờ vẫn chưa được xác nhận.
+Chỉ các lượt chạy đúng thời lượng trên thiết bị thật mới xác nhận được hoạt động liên tục. Độ chính xác trên dữ liệu đã gán nhãn
+và bằng chứng nghe thử là các phép đo riêng, có tiêu chí nghiệm thu riêng.
 """
 import argparse
 from datetime import datetime, timezone
@@ -91,7 +91,7 @@ def storage_audit(root, maximum_bytes=120_000_000_000):
             "remaining_budget_bytes": maximum_bytes - total,
             "groups": dict(sorted(groups.items(), key=lambda item: -item[1]["bytes"])),
             "unreadable": errors, "unfollowed_links": links,
-            "scope": "Files currently inside this directory; operating system and external caches are outside this count"}
+            "scope": "Các tệp hiện nằm trong thư mục này; không tính hệ điều hành và bộ nhớ đệm bên ngoài."}
 
 
 def camera_rate(record, manifest):
@@ -107,7 +107,7 @@ def camera_rate(record, manifest):
     age = status.get("last_frame_age_ms")
     if not finite_number(age) or not 0 <= age <= 1200:
         return None
-    # StageMeter counts accepted unique frames after the DirectShow duplicate guard.
+    # StageMeter đếm các khung hình duy nhất được nhận sau bộ lọc trùng DirectShow.
     return record.get("camera", {}).get("recent_hz")
 
 
@@ -138,7 +138,7 @@ def evaluate(document, manifest):
         indicators = meta.get("emulation_indicators")
         hardware["emulation_indicators"] = indicators
         if not isinstance(indicators, list):
-            hardware.update(state="NOT_TESTED", reason="Emulation indicators were not recorded")
+            hardware.update(state="NOT_TESTED", reason="Chưa ghi nhận dấu hiệu giả lập.")
         elif indicators:
             hardware.update(state="FAIL", reason="QEMU devices identified")
     criteria["target_hardware"] = hardware
@@ -199,7 +199,7 @@ def evaluate(document, manifest):
         else "PASS" if records else "NOT_TESTED"}
     frozen_manifest = document.get("criteria_manifest")
     if frozen_manifest is not None and frozen_manifest != manifest:
-        criteria["frozen_criteria"] = {"state": "FAIL", "reason": "Criteria differ from the manifest recorded before the run"}
+        criteria["frozen_criteria"] = {"state": "FAIL", "reason": "Tiêu chí khác với bản kê đã ghi trước lượt chạy."}
     else:
         criteria["frozen_criteria"] = {"state": "PASS" if frozen_manifest else "NOT_TESTED"}
     if document.get("errors"):
@@ -208,16 +208,16 @@ def evaluate(document, manifest):
         criteria["evidence_integrity"] = {"state": "PASS" if meta.get("origin") == "target_acceptance.run" else "NOT_TESTED"}
     external = {
         "detection_accuracy": {"state": "NOT_TESTED", "protocol": manifest["accuracy"]["protocol"],
-                               "reason": "Needs annotated data for every required class and thresholds fixed before evaluation"},
-        "metric_distance_accuracy": {"state": "NOT_TESTED", "reason": "Needs measured target-camera distances"},
-        "sound_identity_and_direction": {"state": "NOT_TESTED", "reason": "Needs object-label correctness and listener localization measurements"},
-        "sparse_speech_observer_review": {"state": "NOT_TESTED", "reason": "Needs listening review of the requested TTS schedule"},
+                               "reason": "Cần dữ liệu gán nhãn cho mọi lớp yêu cầu và cố định ngưỡng trước khi đánh giá."},
+        "metric_distance_accuracy": {"state": "NOT_TESTED", "reason": "Cần khoảng cách đã đo giữa máy quay và các mục tiêu"},
+        "sound_identity_and_direction": {"state": "NOT_TESTED", "reason": "Cần đo độ chính xác nhãn vật thể và khả năng định vị âm thanh của người nghe."},
+        "sparse_speech_observer_review": {"state": "NOT_TESTED", "reason": "Cần nghe và đánh giá lịch đọc TTS được yêu cầu."},
     }
     return {"schema_version": 1, "target": manifest["target"], "criteria": criteria,
             "runtime_result": overall(criteria), "external_measurements": external,
             "full_acceptance": overall({**criteria, **external}),
             "post_warmup_observations": len(rows), "thresholds": manifest,
-            "measurement_resolution": "Worst observed rolling 300-result p95 and timed 10-second count intervals",
+            "measurement_resolution": "Phân vị 95 xấu nhất trong cửa sổ trượt 300 kết quả và số mẫu đếm theo từng khoảng 10 giây.",
             "late_frame_intervals": late_intervals,
             "late_frames_state": "MEASURED" if late_intervals else "NOT_TESTED"}
 
@@ -238,11 +238,11 @@ def run_target(args, manifest):
     output.mkdir(parents=True, exist_ok=True)
     evidence_path = output / "observations.json"
     if evidence_path.exists():
-        raise FileExistsError("Choose a fresh --out directory to preserve prior measurements")
+        raise FileExistsError("Chọn thư mục --out mới để giữ lại các số đo trước đó.")
     config = Path(args.config or ROOT / manifest["config"]).resolve()
     requested_seconds = args.seconds or manifest["warmup_seconds"] + manifest["sustained_seconds"] + 30
     if not 0 < requested_seconds <= MAX_RUN_SECONDS:
-        raise ValueError("Run duration must be between 1 and 28800 seconds")
+        raise ValueError("Thời lượng chạy phải từ 1 đến 28800 giây.")
     metadata = {"origin": "target_acceptance.run", "target": args.target,
                 "platform": platform.system(), "machine": platform.machine(),
                 "device_model": read_device_model(), "python": sys.version,
@@ -250,7 +250,7 @@ def run_target(args, manifest):
                 "configuration": str(config), "configuration_sha256": hashlib.sha256(config.read_bytes()).hexdigest(),
                 "requested_seconds": requested_seconds}
     if metadata["platform"] != manifest["platform"]:
-        raise RuntimeError("Run this target on " + manifest["platform"] + " hardware")
+        raise RuntimeError("Hãy chạy mục tiêu này trên phần cứng " + manifest["platform"])
     if args.target == "pi4":
         metadata["emulation_indicators"] = read_pi_emulation_indicators()
     command = [sys.executable, "-B", "-u", "-m", "bioacoustic.live", "--config", str(config),
@@ -278,7 +278,7 @@ def run_target(args, manifest):
         with (output / "runtime.log").open("wb") as raw_log:
             while True:
                 if time.perf_counter() > deadline:
-                    metadata["termination"] = "Harness timeout after requested duration plus 90 seconds"
+                    metadata["termination"] = "Hết thời gian chờ bộ chạy sau thời lượng yêu cầu cộng thêm 90 giây."
                     process.terminate()
                     break
                 try:
@@ -304,7 +304,7 @@ def run_target(args, manifest):
                         document["errors"].append("Malformed " + prefix.strip())
                         continue
                     if len(document["observations"]) >= MAX_OBSERVATIONS:
-                        raise RuntimeError("Observation limit reached")
+                        raise RuntimeError("Đã đạt giới hạn thời gian quan sát.")
                     document["observations"].append({"elapsed_seconds": elapsed,
                                                      "kind": prefix.strip(), "record": record})
                     write_json(evidence_path, document)

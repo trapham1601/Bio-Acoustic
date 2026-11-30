@@ -81,7 +81,7 @@ class HardwareTest(unittest.TestCase):
 
     def test_cpu_does_not_probe(self):
         def unexpected():
-            raise AssertionError("CPU must not probe CUDA")
+            raise AssertionError("CPU không được dò CUDA.")
         cfg, _ = configure_device(sample(), "cpu", unexpected)
         self.assertEqual(cfg["inference"]["runtime_device"], "cpu")
 

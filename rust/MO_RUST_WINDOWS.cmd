@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 setlocal DisableDelayedExpansion
 set "bio_rust_ps=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "bio_rust_launcher=%~dp0launcher\start_windows.ps1"
@@ -29,5 +30,5 @@ if not "%bio_rust_exit%"=="0" pause
 exit /b %bio_rust_exit%
 
 :usage
-echo Usage: %~nx0 [--check ^| --check-camera ^| --select-camera] 1>&2
+echo Cách dùng: %~nx0 [--check ^| --check-camera ^| --select-camera] 1>&2
 exit /b 2

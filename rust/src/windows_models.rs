@@ -1,4 +1,4 @@
-//! Native CUDA inference for exported YOLO26 detection/depth and prompted YOLOE models.
+//! Suy luận CUDA gốc cho các mô hình YOLO26 phát hiện vật thể/độ sâu và YOLOE có prompt đã xuất.
 use crate::{
     config::InferenceConfig,
     detector::{Bounds, bbox_iou, detector_input},
@@ -21,13 +21,13 @@ struct Vision {
 impl Vision {
     fn open(path: &Path, inference: &InferenceConfig, outputs: usize) -> Result<Self> {
         let (session, provider) = load_session(path, inference, None)?;
-        ensure!(session.inputs.len() == 1 && session.outputs.len() == outputs, "unexpected ONNX model signature");
+        ensure!(session.inputs.len() == 1 && session.outputs.len() == outputs, "chữ ký mô hình ONNX không đúng dự kiến");
         let ValueType::Tensor { shape, ty, .. } = &session.inputs[0].input_type else {
-            bail!("expected a tensor input");
+            bail!("cần đầu vào dạng tensor");
         };
         ensure!(*ty == ort::tensor::TensorElementType::Float32 && shape.len() == 4 && shape[0] == 1
                 && shape[1] == 3 && (1..=2048).contains(&shape[2]) && (1..=2048).contains(&shape[3]),
-                "expected fixed float32 NCHW at batch 1");
+                "cần đầu vào float32 NCHW cố định với batch bằng 1");
         let width = shape[3] as u32;
         let height = shape[2] as u32;
         Ok(Self { session, provider, width, height })
@@ -71,7 +71,7 @@ impl Segmenter {
 
     pub fn open(model: &Path, labels: &Path, inference: &InferenceConfig) -> Result<Self> {
         let names: Vec<String> = serde_json::from_slice(&fs::read(labels)?)?;
-        ensure!(!names.is_empty() && names.len() <= 1000, "invalid class list");
+        ensure!(!names.is_empty() && names.len() <= 1000, "danh sách lớp không hợp lệ");
         Ok(Self { model: Vision::open(model, inference, 2)?, names })
     }
 
@@ -81,7 +81,7 @@ impl Segmenter {
 
     pub(crate) fn infer_live(&mut self, image: &RgbImage, confidence: f32, iou: f32,
                              compute_masks: bool, run: Option<&ort::session::RunOptions>) -> Result<Segmentation> {
-        ensure!((0.0..=1.0).contains(&confidence) && (0.0..=1.0).contains(&iou), "invalid confidence or IoU");
+        ensure!((0.0..=1.0).contains(&confidence) && (0.0..=1.0).contains(&iou), "confidence hoặc IoU không hợp lệ");
         let model = &mut self.model;
         let geometry = Letterbox::fit(image.width(), image.height(), model.width, model.height)?;
         let pixels = detector_input(image, model.width, model.height, geometry)?;
@@ -94,16 +94,16 @@ impl Segmenter {
         let (out_shape, prediction) = outputs[0].try_extract_tensor::<f32>()?;
         let (proto_shape, proto) = outputs[1].try_extract_tensor::<f32>()?;
         ensure!(out_shape.len() == 3 && out_shape[0] == 1 && out_shape[2] > 0
-                && proto_shape.len() == 4 && proto_shape[0] == 1, "unexpected segmentation output layout");
+                && proto_shape.len() == 4 && proto_shape[0] == 1, "bố cục đầu ra phân đoạn không đúng dự kiến");
         let channels = proto_shape[1] as usize;
         let mask_h = proto_shape[2] as usize;
         let mask_w = proto_shape[3] as usize;
         ensure!(channels == 32 && (1..=512).contains(&mask_h) && (1..=512).contains(&mask_w)
                 && out_shape[1] as usize == 4 + self.names.len() + channels,
-                "segmentation axes or class count disagree with labels");
+                "các trục phân đoạn hoặc số lớp không khớp với nhãn");
         let anchors = out_shape[2] as usize;
         ensure!(anchors <= 100_000 && prediction.len() == (4 + self.names.len() + channels) * anchors
-                && proto.len() == channels * mask_h * mask_w, "unexpected segmentation storage");
+                && proto.len() == channels * mask_h * mask_w, "bộ nhớ phân đoạn không đúng dự kiến");
         let mut candidates = Vec::new();
         for index in 0..anchors {
             let top = (0..self.names.len()).map(|class| (class, prediction[(4 + class) * anchors + index]))
@@ -138,7 +138,7 @@ impl Segmenter {
         let top = (geometry.y as f32 * scale_y).ceil() as usize;
         let right = ((geometry.x + geometry.w) as f32 * scale_x).ceil() as usize;
         let bottom = ((geometry.y + geometry.h) as f32 * scale_y).ceil() as usize;
-        ensure!(right > left && bottom > top && right <= mask_w && bottom <= mask_h, "invalid mask crop");
+        ensure!(right > left && bottom > top && right <= mask_w && bottom <= mask_h, "vùng cắt mặt nạ không hợp lệ");
         let crop_width = right - left;
         let crop_height = bottom - top;
         let visible = (crop_width * crop_height) as f32;
@@ -214,17 +214,17 @@ impl MetricDepth {
         let inference_ms = before.elapsed().as_secs_f64() * 1000.0;
         let (shape, values) = outputs[0].try_extract_tensor::<f32>()?;
         ensure!(shape.as_ref() == [1, 1, model.height as i64, model.width as i64],
-                "unexpected metric depth output layout");
+                "bố cục đầu ra độ sâu theo mét không đúng dự kiến");
         let mut meters = Vec::with_capacity((geometry.w * geometry.h) as usize);
         for row in geometry.y..geometry.y + geometry.h {
             let start = (row * model.width + geometry.x) as usize;
-            let crop = values.get(start..start + geometry.w as usize).context("invalid depth storage")?;
+            let crop = values.get(start..start + geometry.w as usize).context("vùng lưu độ sâu không hợp lệ")?;
             meters.extend(crop.iter().map(|value| {
                 if value.is_finite() && *value > 0.0 { *value } else { f32::NAN }
             }));
         }
         let valid_fraction = meters.iter().filter(|value| value.is_finite()).count() as f64 / meters.len() as f64;
-        ensure!(valid_fraction >= 0.5, "fewer than half the depth predictions are valid");
+        ensure!(valid_fraction >= 0.5, "chưa đến một nửa dự đoán độ sâu hợp lệ");
         Ok(MetricFrame { width: geometry.w as usize, height: geometry.h as usize, meters,
                          inference_ms, valid_fraction })
     }

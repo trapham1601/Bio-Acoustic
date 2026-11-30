@@ -1,4 +1,4 @@
-"""Measure the Pi 4 candidate and record missing hardware without certifying it."""
+"""Đo cấu hình Pi 4 dự kiến và ghi lại phần cứng còn thiếu, không chứng nhận hệ thống."""
 import argparse
 import hashlib
 import importlib.util
@@ -60,7 +60,7 @@ def i2c_identity(bus_id=1):
             try:
                 if results['0x29'].get('bno055_identified'):
                     return {'state': 'BLOCKED', 'bus': bus_id, 'devices': results,
-                            'reason': 'BNO055 is at the VL53L1X default address 0x29; configure BNO055 at 0x28'}
+                            'reason': 'BNO055 đang dùng địa chỉ mặc định 0x29 của VL53L1X; hãy cấu hình BNO055 ở địa chỉ 0x28.'}
                 register = i2c_msg.write(0x29, [0x01, 0x0F])
                 value = i2c_msg.read(0x29, 2)
                 bus.i2c_rdwr(register, value)
@@ -152,11 +152,11 @@ def measure_pipeline(cfg, seconds):
     cap = cv2.VideoCapture(cfg['camera']['device'], capture_backend(cv2, cfg['camera']['backend']))
     try:
         if not cap.isOpened():
-            return {'state': 'FAIL', 'error': 'Camera could not open'}
+            return {'state': 'FAIL', 'error': 'Không thể mở máy quay.'}
         request_camera_mode(cap, cfg['camera'], cv2)
         frames, capture = capture_sample(cv2, cap, seconds)
         if not frames or not capture['capture_720p30_gate']:
-            return {'state': 'FAIL', 'camera': capture, 'error': 'Camera acceptance failed'}
+            return {'state': 'FAIL', 'camera': capture, 'error': 'Kiểm định máy quay không đạt.'}
         mode = actual_camera_mode(cap, cv2)
     finally:
         cap.release()
@@ -179,12 +179,12 @@ def measure_pipeline(cfg, seconds):
             tick = time.perf_counter()
             result = depth.infer(frames[-1])
             if not np.isfinite(result).any():
-                raise RuntimeError('Depth result contains no finite values')
+                raise RuntimeError('Kết quả độ sâu không chứa giá trị hữu hạn.')
             depth_ms.append((time.perf_counter() - tick) * 1000)
             next_depth = time.perf_counter() + 1 / dp['update_hz']
     elapsed = time.perf_counter() - started
     fps = count / elapsed
-    return {'state': 'MEASURED', 'kind': 'camera capture followed by CPU replay',
+    return {'state': 'MEASURED', 'kind': 'thu hình bằng máy quay rồi phát lại bằng CPU',
             'camera': capture, 'actual_mode': mode,
             'detector_replay_seconds': elapsed, 'detector_frames': count, 'detector_fps': fps,
             'detector_p50_ms': float(np.percentile(latency, 50)),
@@ -204,13 +204,13 @@ def main():
     parser.add_argument('--seconds', type=float, default=10)
     args = parser.parse_args()
     if not 1 <= args.seconds <= 7200:
-        parser.error('--seconds must be from 1 through 7200')
+        parser.error('--seconds phải nằm trong khoảng từ 1 đến 7200.')
     cfg = json.loads(args.config.read_text(encoding='utf-8'))
     info = system_info(cfg)
     report = {'system': info, 'capabilities': cfg['capabilities'],
               'inference_30fps': 'NOT_TESTED', 'soak_2h': 'NOT_TESTED',
               'international_assessment': 'NOT_TESTED',
-              'release': 'BLOCKED pending target hardware and required function measurements'}
+              'release': 'BỊ CHẶN - đang chờ phần cứng đích và số đo các chức năng bắt buộc'}
     if sys.platform == 'linux':
         report['uvc_modes'] = run_command(['v4l2-ctl', '--device', f"/dev/video{cfg['camera']['device']}", '--list-formats-ext'])
         report['alsa_outputs'] = run_command(['aplay', '-l'])
@@ -221,7 +221,7 @@ def main():
             report['probe'] = {'state': 'BLOCKED', 'reason': 'QEMU devices identified',
                                'emulation_indicators': info['emulation_indicators']}
         elif not info['target_pi4_identity']:
-            report['probe'] = {'state': 'BLOCKED', 'reason': 'This host is not a 64-bit Raspberry Pi 4'}
+            report['probe'] = {'state': 'BLOCKED', 'reason': 'Máy này không phải Raspberry Pi 4 64-bit.'}
         else:
             try:
                 from bioacoustic.config import read_config

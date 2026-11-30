@@ -1,4 +1,4 @@
-"""Offline Vietnamese Piper speech with a project-local interpreter."""
+"""Đọc tiếng Việt ngoại tuyến bằng Piper và trình thông dịch riêng của dự án."""
 import base64
 from contextlib import suppress
 import hashlib
@@ -32,12 +32,12 @@ def _is_linux_arm64():
 
 
 def startup_timeout_s():
-    """Process readiness deadline, with extra room for slower ARM64 startup."""
+    """Thời hạn sẵn sàng của tiến trình, có thêm thời gian cho ARM64 khởi động chậm."""
     return 90.0 if _is_linux_arm64() else 6.5
 
 
 class PiperSpeech:
-    """Keep the ONNX voice loaded, and play speech on the configured audio device."""
+    """Giữ mô hình giọng đọc ONNX đã nạp và phát lời nói trên thiết bị âm thanh đã cấu hình."""
 
     def __init__(self, device, sample_rate, volume, stop_flag, playback=None):
         self.device = device
@@ -68,7 +68,7 @@ class PiperSpeech:
         try:
             self.reader.start()
             if self._response(startup_timeout_s()).get("ready") != "vi_VN":
-                raise RuntimeError("Piper did not initialize the configured Vietnamese voice")
+                raise RuntimeError("Piper không khởi tạo được giọng tiếng Việt đã cấu hình.")
         except Exception:
             self.close()
             raise
@@ -79,12 +79,12 @@ class PiperSpeech:
             for line in process.stdout:
                 value = json.loads(line)
                 if not isinstance(value, dict):
-                    raise ValueError("Expected an object from Piper")
+                    raise ValueError("Piper phải trả về một đối tượng.")
                 responses.put(value)
         except (OSError, ValueError) as exc:
             responses.put({"error": str(exc), "stream_failed": True})
         finally:
-            responses.put({"error": "Piper process closed its response stream", "stream_failed": True})
+            responses.put({"error": "Tiến trình Piper đã đóng luồng phản hồi.", "stream_failed": True})
 
     def _response(self, timeout):
         deadline = time.monotonic() + timeout
@@ -92,7 +92,7 @@ class PiperSpeech:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 self.close()
-                raise TimeoutError(f"Piper did not respond within {timeout:g} s")
+                raise TimeoutError(f"Piper không phản hồi trong vòng {timeout:g} giây")
             try:
                 response = self.responses.get(timeout=min(remaining, .15))
             except queue.Empty:
@@ -102,7 +102,7 @@ class PiperSpeech:
                     self.close()
                 raise RuntimeError(response["error"])
             return response
-        raise RuntimeError("Speech worker is shutting down")
+        raise RuntimeError("Luồng nền đọc lời đang dừng.")
 
     @staticmethod
     def _decode_pcm(wav):
@@ -110,11 +110,11 @@ class PiperSpeech:
 
         with wave.open(BytesIO(wav), "rb") as pcm:
             if pcm.getnchannels() != 1 or pcm.getsampwidth() != 2:
-                raise ValueError("Expected mono 16-bit PCM from Piper")
+                raise ValueError("Piper phải trả về âm thanh PCM mono 16-bit.")
             source_rate = pcm.getframerate()
             samples = np.frombuffer(pcm.readframes(pcm.getnframes()), dtype="<i2")
         if samples.size == 0 or not np.any(samples):
-            raise ValueError("Piper produced no speech samples")
+            raise ValueError("Piper không tạo ra mẫu âm thanh lời nói nào.")
         return samples, source_rate
 
     def _cached_pcm(self, phrase):
@@ -125,7 +125,7 @@ class PiperSpeech:
             with (PHRASE_CACHE / f"{key}.wav").open("rb") as file:
                 wav = file.read(MAX_CACHED_WAV_BYTES + 1)
             if len(wav) > MAX_CACHED_WAV_BYTES:
-                raise ValueError("Cached phrase exceeds its size limit")
+                raise ValueError("Câu lưu trong bộ nhớ đệm vượt quá giới hạn kích thước.")
             return self._decode_pcm(wav)
         except FileNotFoundError:
             return None
@@ -160,7 +160,7 @@ class PiperSpeech:
         if time.monotonic() >= play_before or self.stop_flag.is_set():
             return False
         if self.volume == 0:
-            raise RuntimeError("Speech output gain is zero")
+            raise RuntimeError("Mức âm lượng đầu ra giọng nói bằng 0.")
         phrase = str(text)
         pcm = self._cached_pcm(phrase)
         if pcm is None:
@@ -193,7 +193,7 @@ class PiperSpeech:
                 if self.stop_flag.is_set():
                     return False
                 if stream.write(stereo[start:start + 1024]):
-                    raise RuntimeError("Speech output stream underflow")
+                    raise RuntimeError("Luồng âm thanh giọng nói bị thiếu dữ liệu.")
         return True
 
     def close(self):

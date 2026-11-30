@@ -1,8 +1,8 @@
-"""Cross-model review for known dog/backpack confusion, conservative only.
+"""Đối chiếu giữa các mô hình để xử lý nhầm lẫn chó/ba lô, theo hướng thận trọng.
 
-One classifier should not override another with a new potentially false label.
-If a second independent model strongly disagrees at the same image location,
-use 'unidentified object' rather than barking a dog sound for a backpack.
+Không để một bộ phân loại thay thế kết quả khác bằng nhãn mới có thể sai.
+Nếu mô hình độc lập thứ hai bất đồng rõ rệt tại cùng vị trí trên ảnh,
+hãy dùng nhãn 'unidentified object' thay vì phát tiếng chó sủa cho ba lô.
 """
 from .tracking import Detection
 import numpy as np

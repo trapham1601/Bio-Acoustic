@@ -113,7 +113,7 @@ pub struct YoloV8 {
 
 impl YoloV8 {
     pub fn open(cfg: &DetectorConfig, inference: &InferenceConfig) -> Result<Self> {
-        ensure!(cfg.backend == "yolov8_onnx", "YOLOv8 ONNX export required");
+        ensure!(cfg.backend == "yolov8_onnx", "cần bản xuất YOLOv8 ONNX");
         let (session, provider) = load_session(&cfg.model, inference, cfg.cpu_threads)?;
         let (width, height) = model_dimensions(&session, cfg.input_width, cfg.input_height, 640)?;
         let labels = detector_labels(&cfg.model)?;
@@ -155,11 +155,11 @@ fn detector_labels(model: &Path) -> Result<Vec<&'static str>> {
         return Ok(COCO_LABELS.to_vec());
     }
     let raw: Vec<String> = serde_json::from_slice(&fs::read(&sidecar)?)?;
-    ensure!(!raw.is_empty(), "Detector label sidecar is empty: {}", sidecar.display());
+    ensure!(!raw.is_empty(), "tệp nhãn phụ của bộ nhận diện đang rỗng: {}", sidecar.display());
     let mut unique = HashSet::with_capacity(raw.len());
     ensure!(
         raw.iter().all(|name| !name.trim().is_empty() && unique.insert(name.clone())),
-        "Detector labels must be non-empty and unique: {}",
+        "nhãn của bộ nhận diện không được để trống và phải là duy nhất: {}",
         sidecar.display()
     );
     Ok(raw
@@ -174,7 +174,7 @@ pub(crate) fn detector_input(
     height: u32,
     geo: Letterbox,
 ) -> Result<Tensor<f32>> {
-    // OpenCV's INTER_LINEAR uses pixel-centred bilinear sampling.
+    // INTER_LINEAR của OpenCV dùng phép lấy mẫu song tuyến tính theo tâm pixel.
     let horizontal = linear_samples(frame.width(), geo.w);
     let vertical = linear_samples(frame.height(), geo.h);
     let area = width as usize * height as usize;
@@ -247,14 +247,14 @@ fn decode(
     let columns = labels.len() + 4;
     ensure!(
         shape.len() == 2 && shape[0] > 0 && shape[1] > 0,
-        "Expected a YOLO output matrix, got {shape:?}"
+        "Cần ma trận đầu ra YOLO, nhận được {shape:?}"
     );
     let transposed = shape[0] == columns as i64 && shape[1] != columns as i64;
     let rows = if transposed { shape[1] } else { shape[0] } as usize;
     ensure!(
         (transposed || shape[1] == columns as i64)
             && rows.checked_mul(columns) == Some(values.len()),
-        "Incompatible YOLO output {shape:?}"
+        "Đầu ra YOLO không tương thích {shape:?}"
     );
     let at = |row: usize, col: usize| {
         values[if transposed {
@@ -274,7 +274,7 @@ fn decode(
             let score = at(row, index + 4);
             ensure!(
                 (0.0..=1.0).contains(&score),
-                "Invalid detector confidence {score}"
+                "Độ tin cậy của bộ nhận diện không hợp lệ: {score}"
             );
             if score > best {
                 (best, second, cid) = (score, best, index);
@@ -288,7 +288,7 @@ fn decode(
         let [cx, cy, w, h] = [at(row, 0), at(row, 1), at(row, 2), at(row, 3)];
         ensure!(
             [cx, cy, w, h].iter().all(|value| value.is_finite()),
-            "Invalid box geometry"
+            "hình học khung giới hạn không hợp lệ"
         );
         let bounds = [
             normalize(cx - w / 2.0, geo.x, sw),
@@ -331,7 +331,7 @@ fn decode(
                 class_name: if trusted {
                     label
                 } else {
-                    "unidentified object"
+                    "vật thể chưa xác định"
                 },
                 confidence: item.score,
                 box_xyxy: item.bounds,
@@ -358,6 +358,6 @@ mod tests {
         let result = decode(&[3, 84], &rows, geo, (1280, 720), 0.5, 0.45, &COCO_LABELS).unwrap();
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].class_name, "bottle");
-        assert_eq!(result[1].class_name, "unidentified object");
+        assert_eq!(result[1].class_name, "vật thể chưa xác định");
     }
 }

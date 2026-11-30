@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 setlocal DisableDelayedExpansion
 title BIO-ACOUSTIC 2.0 Windows
 pushd "%~dp0"
@@ -10,7 +11,7 @@ set "PYTHONFAULTHANDLER=1"
 call :runtime_ready
 if not errorlevel 1 goto launch
 
-echo Preparing BIO-ACOUSTIC for the first run. This step needs Internet access.
+echo Đang chuẩn bị BIO-ACOUSTIC cho lần chạy đầu tiên. Bước này cần kết nối Internet.
 call SETUP_WINDOWS.cmd
 set "bio_status=%errorlevel%"
 if not "%bio_status%"=="0" goto setup_failed
@@ -19,16 +20,16 @@ set "bio_status=%errorlevel%"
 if not "%bio_status%"=="0" goto setup_failed
 
 :launch
-echo Opening BIO-ACOUSTIC Windows Universal - adaptive CPU/CUDA...
+echo Đang mở BIO-ACOUSTIC Windows Universal - tự động chọn CPU/CUDA...
 ".venv\Scripts\python.exe" -B -m bioacoustic.live --config configs/windows_p10_balanced.json --device auto %*
 set "bio_status=%errorlevel%"
 if "%bio_status%"=="0" goto done
-echo BIO-ACOUSTIC stopped with exit code %bio_status%.
+echo BIO-ACOUSTIC đã dừng với mã thoát %bio_status%.
 pause
 goto done
 
 :setup_failed
-echo Setup did not finish. Check Python 3.11 and the installation messages above.
+echo Cài đặt chưa hoàn tất. Kiểm tra Python 3.11 và các thông báo cài đặt ở trên.
 pause
 
 :done

@@ -1,4 +1,4 @@
-# Optional real I2C peripherals for Pi 4. Install after enabling I2C bus 1.
+# Thiết bị I2C thật tùy chọn cho Pi 4. Cài sau khi bật bus I2C số 1.
 Adafruit-Blinka==10.2.0
 adafruit-circuitpython-vl53l1x==1.2.9
 adafruit-circuitpython-bno055==5.4.22

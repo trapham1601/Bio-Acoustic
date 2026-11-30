@@ -1,9 +1,9 @@
-"""Single-frame CUDA execution using the validated Ultralytics predictor stages."""
+"""Thực thi CUDA trên một khung hình bằng các bước dự đoán Ultralytics đã xác thực."""
 import threading
 
 
 class CudaFramePredictor:
-    """Keep independent models on their own stream without device-wide timing barriers."""
+    """Cho từng mô hình chạy trên luồng riêng, không đồng bộ thời gian toàn thiết bị."""
 
     SUPPORTED_VERSION = "8.4.215"
 
@@ -23,7 +23,7 @@ class CudaFramePredictor:
             self.stream = torch.cuda.Stream(device=device, priority=priority)
             self.stream.wait_stream(torch.cuda.current_stream(device=device))
         else:
-            print("CUDA_FRAME_PREDICTOR public API fallback", ultralytics.__version__, flush=True)
+            print("CUDA_FRAME_PREDICTOR: dùng phương thức dự đoán công khai", ultralytics.__version__, flush=True)
 
     def _public_predict(self, frame):
         return self.model.predict(source=frame, device=self.device, imgsz=self.imgsz,
@@ -36,8 +36,8 @@ class CudaFramePredictor:
 
         with self.lock, torch.inference_mode(), torch.cuda.stream(self.stream):
             if self.predictor is None:
-                # Let the public API configure task, class prompts, precision,
-                # shape handling and warm-up before reusing its own stages.
+                # Để API công khai cấu hình tác vụ, câu lệnh lớp, độ chính xác,
+                # xử lý hình dạng và làm nóng mô hình trước khi dùng lại các giai đoạn nội bộ.
                 result = self._public_predict(frame)
                 predictor = self.model.predictor
                 methods = ("preprocess", "inference", "postprocess", "finalize_results")
@@ -47,7 +47,7 @@ class CudaFramePredictor:
                 else:
                     self.stream.synchronize()
                     self.stream = None
-                    print("CUDA_FRAME_PREDICTOR public API fallback: missing predictor stage", flush=True)
+                    print("Phương án dự phòng API công khai CUDA_FRAME_PREDICTOR: thiếu bước dự đoán", flush=True)
                     return result
             else:
                 predictor = self.predictor
@@ -57,7 +57,7 @@ class CudaFramePredictor:
                     predictions = predictor.inference(tensor)
                     results = predictor.postprocess(predictions, tensor, [frame])
                     result = predictor.finalize_results(results)[0]
-            # Results are converted to CPU by existing adapters after this call.
-            # Synchronize this model's stream before handing tensors to callers.
+            # Bộ kết nối hiện có sẽ chuyển kết quả sang CPU sau lệnh gọi này.
+            # Đồng bộ luồng của mô hình trước khi chuyển tensor cho bên gọi.
             self.stream.synchronize()
             return result
