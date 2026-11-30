@@ -31,7 +31,7 @@ if (-not (Test-Path -LiteralPath $built -PathType Leaf)) {
 
 [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
 if (Test-Path -LiteralPath $destination -PathType Leaf) {
-    $archive = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BIO-ACOUSTIC-ARCHIVE'
+    $archive = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BIO-ACOUSTIC\Archive'
     $backupRoot = Join-Path $archive 'backups\windows-rust'
     [IO.Directory]::CreateDirectory($backupRoot) | Out-Null
     $backup = Join-Path $backupRoot ('bioacoustic-rust-{0}.exe' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))

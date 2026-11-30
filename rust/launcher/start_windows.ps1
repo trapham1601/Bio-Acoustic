@@ -51,7 +51,7 @@ try {
     }
 
     if (-not $Check) {
-        $archive = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BIO-ACOUSTIC-ARCHIVE'
+        $archive = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BIO-ACOUSTIC\Archive'
         $runParent = Join-Path $archive 'sessions\windows-rust'
         [IO.Directory]::CreateDirectory($runParent) | Out-Null
         $runName = '{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), [guid]::NewGuid().ToString('N')
