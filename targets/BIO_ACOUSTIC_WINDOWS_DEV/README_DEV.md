@@ -52,6 +52,9 @@ chọn phải xuất khung 1280×720 khi bật kiểm tra kích thước nghiêm
 chỉ đọc một khung hình và FPS trình điều khiển báo cáo; chưa chứng minh duy trì 30 FPS.
 Dùng thống kê phiên trực tiếp để đo tốc độ khung máy quay và bộ nhận diện thực nhận.
 
+Chữ tiếng Việt trên ảnh xem trước dùng Pillow và tự chọn Segoe UI hoặc Arial của
+Windows. Có thể đặt `BIOACOUSTIC_FONT` trỏ tới tệp `.ttf` khác nếu cần đổi phông.
+
 Âm vật thể dùng bản thu bước chân, động cơ, còi, gió quạt, tiếng gõ gỗ, tiếng
 máy nén tủ lạnh và tiếng nước chuyển động trong chai nhựa. `audio.volume` là âm
 lượng tổng; `audio.recording_gain` điều chỉnh âm lượng bản thu vật thể. Tối đa

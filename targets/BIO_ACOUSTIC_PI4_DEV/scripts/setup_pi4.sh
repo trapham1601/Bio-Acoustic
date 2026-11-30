@@ -9,7 +9,7 @@ fi
 task_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd -- "$task_root"
 
-app_imports='import cv2, h5py, numpy, onnxruntime, scipy.signal, smbus2, sounddevice, soundfile'
+app_imports='import cv2, h5py, numpy, onnxruntime, scipy.signal, smbus2, sounddevice, soundfile; from PIL import Image, ImageDraw, ImageFont'
 piper_imports='import onnxruntime; from piper.config import PiperConfig; from piper.voice import PiperVoice'
 if [[ "$mode" == --check-runtime ]]; then
     .venv/bin/python -B -I -c "$app_imports"
@@ -28,7 +28,7 @@ if (( EUID != 0 )); then
     apt=(sudo apt-get)
 fi
 "${apt[@]}" update
-"${apt[@]}" install --yes python3-venv libportaudio2 libsndfile1 build-essential pkg-config libasound2-dev v4l-utils i2c-tools alsa-utils
+"${apt[@]}" install --yes python3-venv fonts-dejavu-core libportaudio2 libsndfile1 build-essential pkg-config libasound2-dev v4l-utils i2c-tools alsa-utils
 
 install_runtime_packages() {
     local venv="$1" imports="$2" status

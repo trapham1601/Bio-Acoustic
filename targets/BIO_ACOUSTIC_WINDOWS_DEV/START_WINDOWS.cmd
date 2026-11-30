@@ -39,7 +39,7 @@ exit /b %bio_status%
 :runtime_ready
 if not exist ".venv\Scripts\python.exe" exit /b 2
 if not exist ".venv-piper\Scripts\python.exe" exit /b 2
-".venv\Scripts\python.exe" -B -I -c "from importlib.util import find_spec; import sys; sys.exit(not all(map(find_spec, ('torch','torchvision','cv2','numpy','scipy','h5py','soundfile','sounddevice','ultralytics','onnxruntime'))))" >nul 2>&1
+".venv\Scripts\python.exe" -B -I -c "from importlib.util import find_spec; import sys; sys.exit(not all(map(find_spec, ('torch','torchvision','cv2','numpy','scipy','h5py','soundfile','sounddevice','ultralytics','onnxruntime','PIL'))))" >nul 2>&1
 if errorlevel 1 exit /b 2
 ".venv-piper\Scripts\python.exe" -B -I -c "from importlib.util import find_spec; import sys; sys.exit(find_spec('piper') is None or find_spec('onnxruntime') is None)" >nul 2>&1
 exit /b %errorlevel%

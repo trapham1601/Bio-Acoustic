@@ -1,6 +1,7 @@
 # BIO ACOUSTIC Pi 4 — bản chuyển giao phát triển
 
 Ứng viên phát triển cho Raspberry Pi 4 RAM 4 GB và Raspberry Pi OS 64-bit. Gói gồm mã nguồn, các mô hình CPU đã chọn, giọng tiếng Việt, SOFA và bản thu vật thể có giấy phép. Phụ thuộc Linux được cài trên Pi bằng `scripts/setup_pi4.sh` và tải từ kho gói hệ điều hành.
+Chữ tiếng Việt trên ảnh xem trước tự chọn DejaVu Sans; bộ cài cài phông này cùng Pillow.
 
 ## Mở bằng một nút trên Pi 4
 

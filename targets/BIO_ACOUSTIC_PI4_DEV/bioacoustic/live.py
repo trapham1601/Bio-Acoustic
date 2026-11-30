@@ -20,6 +20,7 @@ from .runtime import CameraCapture,DetectorWorker,DepthWorker,StageMeter
 from .alerts import HealthState
 from .measurements import measurement_record
 from .visualization import draw_detection_measurements, draw_path_diagnostic, make_depth_thumbnail
+from .unicode_text import put_unicode_text
 from .path_obstruction import PathObstructionMonitor, path_speech, corridor_hypothesis
 from .modern_models import build_detector, build_metric_depth
 from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses, surface_speech, OBSTACLE_NAMES_VI)
@@ -496,11 +497,11 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     if semantic_alert is not None and semantic_alert.status=='POSSIBLE_OBSTRUCTION':
                         kind=OBSTACLE_NAMES_VI.get(semantic_alert.label,'vật cản')
                         where={'LEFT':'bên trái','RIGHT':'bên phải','FRONT':'phía trước'}.get(semantic_alert.direction,'')
-                        cv2.putText(image,f'CÓ THỂ CÓ {kind.upper()} {where.upper()}'.strip(),
-                                    (8,105),cv2.FONT_HERSHEY_SIMPLEX,.6,(0,60,255),2)
+                        put_unicode_text(image,f'CÓ THỂ CÓ {kind.upper()} {where.upper()}'.strip(),
+                                         (8,105),font_scale=.6,color_bgr=(0,60,255),thickness=2)
                     if corridor_candidate:
-                        cv2.putText(image,'GIẢ THUYẾT: BỀ MẶT HAI BÊN - CHƯA BIẾT ĐỘ RỘNG',
-                                    (8,128),cv2.FONT_HERSHEY_SIMPLEX,.55,(0,180,255),2)
+                        put_unicode_text(image,'GIẢ THUYẾT: BỀ MẶT HAI BÊN - CHƯA BIẾT ĐỘ RỘNG',
+                                         (8,128),font_scale=.55,color_bgr=(0,180,255),thickness=2)
                     if metric_debug and frame is not None and not dark:
                         estimated_by_id={item['id']:item for item in metric_debug}
                         for obj in objects:
@@ -513,7 +514,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                             width=record['estimated_visible_width_m_UNVERIFIED']
                             height=record['estimated_visible_height_m_UNVERIFIED']
                             label=f'ƯỚC TÍNH ~{z:.1f}m / {width:.1f} x {height:.1f}m - CHƯA KIỂM CHỨNG'
-                            cv2.putText(image,label,(x,y),cv2.FONT_HERSHEY_SIMPLEX,.44,(0,220,255),1)
+                            put_unicode_text(image,label,(x,y),font_scale=.44,
+                                             color_bgr=(0,220,255),thickness=1)
                     if depth is not None:
                         d=depth_result
                         fresh_d=(d is not None and
@@ -529,12 +531,12 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     head_line=("KHOẢNG CÁCH: MÔ HÌNH ƯỚC TÍNH, CHƯA HIỆU CHUẨN / ÂM LƯỢNG: CHƯA BIẾT"
                                if getattr(depth,'metric_output_unverified',False) else
                                "KHOẢNG CÁCH: CHỈ TƯƠNG ĐỐI / MÉT VÀ ÂM LƯỢNG: CHƯA CÓ")
-                    cv2.putText(image,head_line,
-                                (8,22),cv2.FONT_HERSHEY_SIMPLEX,0.48,(0,0,255),1)
+                    put_unicode_text(image,head_line,(8,22),font_scale=.48,
+                                     color_bgr=(0,0,255),thickness=1)
                     hz=frame_status.get("observed_capture_fps")
                     hz=hz if hz is not None else 0.0
-                    cv2.putText(image,f"MÁY QUAY {hz:.1f}/{cfg['camera']['target_fps']} FPS | NHẬN DIỆN {det_worker.meter.recent_hz():.1f} FPS",
-                                (8,44),cv2.FONT_HERSHEY_SIMPLEX,0.54,(255,220,0),2)
+                    put_unicode_text(image,f"MÁY QUAY {hz:.1f}/{cfg['camera']['target_fps']} FPS | NHẬN DIỆN {det_worker.meter.recent_hz():.1f} FPS",
+                                     (8,44),font_scale=.54,color_bgr=(255,220,0),thickness=2)
                     if frame_status.get("frame_size_mismatch"):
                         message="SAI KÍCH THƯỚC KHUNG HÌNH: CẦN 1280x720"
                     elif frame_status.get("frame_health") and frame_status["frame_health"].get("suspected_blank_or_dark"):
@@ -548,9 +550,9 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                     else:
                         message=None
                     if message:
-                        cv2.putText(image,message,(8,min(h-20,82)),
-                                    cv2.FONT_HERSHEY_SIMPLEX,0.53,(0,80,255),2)
-                    cv2.imshow("BIO-ACOUSTIC 2.0 - BẢN PHÁT TRIỂN HỖ TRỢ",image)
+                        put_unicode_text(image,message,(8,min(h-20,82)),
+                                         font_scale=.53,color_bgr=(0,80,255),thickness=2)
+                    cv2.imshow("BIO-ACOUSTIC 2.0",image)
                     preview_meter.record()
                 if cv2.waitKey(1)&0xFF in (ord("q"),ord("Q")): break
                 time.sleep(0.005)

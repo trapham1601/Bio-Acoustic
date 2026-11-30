@@ -1,5 +1,6 @@
 """Chú thích khung hình xác định, có thể kiểm tra ngoại tuyến (công cụ hỗ trợ phát triển giao diện)."""
 from .measurements import preview_measurement_lines
+from .unicode_text import put_unicode_text
 
 
 def draw_detection_measurements(image_bgr, scene_objects):
@@ -14,10 +15,10 @@ def draw_detection_measurements(image_bgr, scene_objects):
         a,b,c,d=(int(x1*width),int(y1*height),int(x2*width),int(y2*height))
         cv2.rectangle(image_bgr,(a,b),(c,d),(0,220,255),2)
         line1,line2=preview_measurement_lines(obj)
-        cv2.putText(image_bgr,line1,(a,max(66,b-19)),
-                    cv2.FONT_HERSHEY_SIMPLEX,0.46,(0,220,255),1)
-        cv2.putText(image_bgr,line2,(a,max(84,b-2)),
-                    cv2.FONT_HERSHEY_SIMPLEX,0.43,(0,220,255),1)
+        put_unicode_text(image_bgr,line1,(a,max(66,b-19)),
+                         font_scale=0.46,color_bgr=(0,220,255),thickness=1)
+        put_unicode_text(image_bgr,line2,(a,max(84,b-2)),
+                         font_scale=0.43,color_bgr=(0,220,255),thickness=1)
     return image_bgr
 
 
@@ -45,13 +46,15 @@ def draw_path_diagnostic(frame_bgr, observation, depth_map=None, *, thumbnail=No
            'NO_INDICATION':'CHƯA CÓ DẤU HIỆU - LỐI ĐI CHƯA ĐƯỢC XÁC NHẬN'}.get(
                observation.status,'LỐI ĐI CHƯA ĐƯỢC XÁC NHẬN')
     color=(0,0,255) if observation.status=='POSSIBLE_OBSTRUCTION' else (0,180,255)
-    cv2.putText(frame_bgr,title,(8,min(h-10,110)),cv2.FONT_HERSHEY_SIMPLEX,.46,color,2)
+    put_unicode_text(frame_bgr,title,(8,min(h-10,110)),
+                     font_scale=0.46,color_bgr=color,thickness=2)
     if thumbnail is None and depth_map is not None:
         thumbnail = make_depth_thumbnail(depth_map, w, h)
     if thumbnail is not None:
         th, tw = thumbnail.shape[:2]
         if h > th + 10 and w > tw + 10:
             frame_bgr[h-th-8:h-8, w-tw-8:w-8] = thumbnail
-            cv2.putText(frame_bgr,'CHỈ MANG TÍNH TƯƠNG ĐỐI',(w-tw-8,h-th-13),
-                        cv2.FONT_HERSHEY_SIMPLEX,.40,(255,255,255),1)
+            put_unicode_text(frame_bgr,'CHỈ MANG TÍNH TƯƠNG ĐỐI',(w-8,h-th-13),
+                             font_scale=.40,color_bgr=(255,255,255),thickness=1,
+                             align='right')
     return frame_bgr
