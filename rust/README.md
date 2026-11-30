@@ -4,9 +4,9 @@ Bản phát triển dùng mã Rust, thư viện ONNX Runtime native và tài ngu
 
 ## Mở bằng một nút
 
-- Windows. Mở `MO_RUST_WINDOWS.cmd` trong thư mục `rust/`. Nút gọi hồ sơ P10 CUDA, camera và đầu ra mặc định của Windows. Thêm `--check` khi cần xác minh tài nguyên từ dòng lệnh. Chạy `MO_RUST_WINDOWS.cmd --check-camera` để đo riêng hình camera qua Media Foundation, không tải mô hình hoặc mở âm thanh. Mỗi phiên ghi `console.log` và `exit-code.txt` trong thư mục phiên do nút mở hiển thị.
+- Windows. Mở `MO_RUST_WINDOWS.cmd` trong thư mục `rust/`. Nút gọi hồ sơ P10 CUDA, camera và đầu ra mặc định của Windows. Thêm `--check` khi cần xác minh tài nguyên từ dòng lệnh. Chạy `MO_RUST_WINDOWS.cmd --check-camera` để đo riêng hình camera qua Media Foundation, không tải mô hình hoặc mở âm thanh. Log phiên nằm ngoài mã nguồn tại `Documents/BIO-ACOUSTIC-ARCHIVE/sessions/windows-rust`.
 - Raspberry Pi OS 64-bit. Cây `targets/BIO_ACOUSTIC_PI4_DEV` có sẵn bản ARM64, launcher và ONNX Runtime. Chạy `bash scripts/setup_pi4.sh` bằng tài khoản desktop để cài các mục mở. Sau đó mở **BIO-ACOUSTIC Rust Pi 4** trong menu ứng dụng hoặc mở tệp `rust/00_MO_BIO_ACOUSTIC_RUST_PI4.desktop`. Có thể tạo lại biểu tượng bằng `bash rust/CAI_NUT_MO_RUST_PI4.sh` sau khi chuyển thư mục.
-- Binary ARM64 đóng gói sẵn cần được dựng lại để có YAMNet: từ bản clone đầy đủ, chạy `bash scripts/build_rust_pi4.sh` trên Pi sau khi cài Rust 1.88+. Script sao lưu binary hiện tại trước khi thay.
+- Binary ARM64 đóng gói sẵn cần được dựng lại để có YAMNet: từ bản clone đầy đủ, chạy `bash scripts/build_rust_pi4.sh` trong thư mục target Pi sau khi cài Rust 1.88+. Script sao lưu binary hiện tại trước khi thay.
 - Nhấn Ctrl+C để dừng. `bash rust/MO_RUST_PI4.sh --check` kiểm tra tệp trên AArch64. Bản thử phát qua ALSA mặc định và dùng bộ câu Piper có sẵn. Có thể đặt `BIO_RUST_PIPER_EXE` tới Piper native để tạo câu ngoài bộ nhớ.
 
 ## Chạy bằng dòng lệnh trên Windows
@@ -32,7 +32,7 @@ $piper = '.\path\to\piper.exe'
 & $exe speak --engine $piper --text 'Tủ lạnh.' --output '.\tu-lanh-tts.wav'
 ```
 
-Chỉ khi cần nghe qua thiết bị mặc định của Windows, thêm `--audio-device default --cues-dir .\rust-cues-moi` vào lệnh `run`. Để phân loại âm thanh môi trường, thêm `--audio-events`; có thể chọn microphone bằng `--audio-input-device INDEX`, tên thiết bị hoặc `default`. Dùng `list-audio-inputs` để xem thiết bị. Launcher Rust trên Windows và Pi tự bật microphone YAMNet. Model chạy CPU với cửa sổ 0,96 giây, xét lại mỗi 0,48 giây; ngưỡng xác nhận, cooldown và câu tiếng Việt lấy từ `audio_events` trong profile. Âm thanh môi trường chỉ được giữ tạm trong RAM và không ghi xuống đĩa. YAMNet phân loại lớp âm thanh, không xác định hướng hoặc vị trí nguồn âm. Microphone phải được hệ điều hành cho phép.
+Chỉ khi cần nghe qua thiết bị mặc định của Windows, thêm `--audio-device default --cues-dir .\rust-cues-moi` vào lệnh `run`. Để phân loại âm thanh môi trường, thêm `--audio-events`; có thể chọn microphone bằng `--audio-input-device INDEX`, tên thiết bị hoặc `default`. Dùng `list-audio-inputs` để xem thiết bị. Nút Rust Windows bật YAMNet mặc định; Pi bật sau khi dựng lại binary ARM64. Model chạy CPU với cửa sổ 0,96 giây, xét lại mỗi 0,48 giây; ngưỡng xác nhận, cooldown và câu tiếng Việt lấy từ profile. Âm thanh microphone chỉ nằm trong RAM, không được ghi xuống đĩa. YAMNet phân loại nhóm âm thanh, không xác định hướng hoặc vị trí nguồn. Microphone phải được hệ điều hành cho phép. Log phiên và bản backup Rust Windows được lưu tại `Documents/BIO-ACOUSTIC-ARCHIVE`, ngoài cây mã nguồn.
 
 Thư mục cue phải chưa tồn tại. Bản thu vật thể phát có hạn dùng ngắn. TTS phát tuần tự hết từng câu; cảnh báo được xếp trước các câu đang chờ, nhưng không ngắt câu hiện tại. Sau mỗi câu có khoảng nghỉ 1,35 giây. Bộ câu tiếng Việt có sẵn dùng cùng giọng Piper của dự án. Chỉ định `--piper-exe $piper` để tạo thêm câu ngoài bộ nhớ sẵn có. Lệnh `play-wav --input TEP_WAV` phát một tệp riêng.
 

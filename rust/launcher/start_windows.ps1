@@ -51,7 +51,8 @@ try {
     }
 
     if (-not $Check) {
-        $runParent = Join-Path $root 'rust\runs'
+        $archive = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BIO-ACOUSTIC-ARCHIVE'
+        $runParent = Join-Path $archive 'sessions\windows-rust'
         [IO.Directory]::CreateDirectory($runParent) | Out-Null
         $runName = '{0}-{1}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), [guid]::NewGuid().ToString('N')
         $run = New-Item -ItemType Directory -Path (Join-Path $runParent $runName)
