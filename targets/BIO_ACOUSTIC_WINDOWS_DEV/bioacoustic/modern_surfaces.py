@@ -38,6 +38,51 @@ class SurfaceAlert:
     source:str='OPEN_VOCAB_UNVERIFIED'
     corridor_candidate:bool=False
 
+
+class SurfaceWallConfirmation:
+    """Chỉ xác nhận giả thuyết tường qua các lần suy luận ảnh độc lập."""
+    WALL_LABELS={'wall','corner of wall','wall pair'}
+    WALL_STATUSES={'PAIRED_WALLS_CANDIDATE'}
+
+    def __init__(self, required_observations=2):
+        self.required_observations=int(required_observations)
+        if self.required_observations<1:
+            raise ValueError('Số lần xác nhận tường phải từ 1 trở lên.')
+        self.last_sequence=None
+        self.pending_key=None
+        self.pending_count=0
+        self.confirmed_key=None
+
+    @classmethod
+    def _key(cls, alert):
+        if alert is None:
+            return None
+        if (getattr(alert,'label',None) not in cls.WALL_LABELS and
+                getattr(alert,'status',None) not in cls.WALL_STATUSES):
+            return None
+        return (getattr(alert,'status',None),getattr(alert,'direction',None),
+                getattr(alert,'label',None))
+
+    def observe(self, sequence, alert):
+        """Lọc theo số khung nguồn để không đếm lặp kết quả trên mọi khung hiển thị."""
+        sequence=int(sequence)
+        key=self._key(alert)
+        if sequence==self.last_sequence:
+            return alert if key is None or key==self.confirmed_key else None
+        self.last_sequence=sequence
+        if key is None:
+            self.pending_key=None
+            self.pending_count=0
+            self.confirmed_key=None
+            return alert
+        if key==self.pending_key:
+            self.pending_count+=1
+        else:
+            self.pending_key=key
+            self.pending_count=1
+        self.confirmed_key=(key if self.pending_count>=self.required_observations else None)
+        return alert if self.confirmed_key is not None else None
+
 @dataclass(frozen=True)
 class CorridorObservation:
     """Giả thuyết về hai tường dựa trên ảnh; không phải số đo bề rộng thực tế."""
@@ -150,7 +195,8 @@ class YOLOESurfaceModel:
 
 
 def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
-                                min_region_fraction=.06, max_est_m=3.0):
+                                min_region_fraction=.06, max_est_m=3.0,
+                                wall_min_conf=.52):
     """Nhận diện vật cản nhìn thấy từ các mặt nạ trong vùng di chuyển.
 
     Góc hẹp hoặc cột có thể được nhận diện dựa trên chiều cao trong trường nhìn.
@@ -159,8 +205,10 @@ def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
     valid=[]
     depth=None if depth_m is None else np.asarray(depth_m,dtype=np.float32)
     for r in regions:
+        required_conf=(max(min_conf,wall_min_conf)
+                       if r.label in ('wall','corner of wall') else min_conf)
         if (r.label not in SURFACE_NAMES | STATIC_OBSTACLE_NAMES or
-                not np.isfinite(r.confidence) or r.confidence<min_conf):
+                not np.isfinite(r.confidence) or r.confidence<required_conf):
             continue
         mask=np.asarray(r.mask,dtype=bool)
         if mask.ndim!=2 or min(mask.shape)<24:
@@ -202,7 +250,8 @@ def evaluate_surface_hypotheses(regions, depth_m=None, min_conf=.42,
                   occupancy*r.confidence)
         valid.append((priority,SurfaceAlert('POSSIBLE_OBSTRUCTION',direction,r.label,
                                           estimate,'YOLOE_SEGMENTATION_UNVERIFIED')))
-    corridor=detect_paired_wall_corridor(regions,min_conf=max(.48,min_conf))
+    corridor=detect_paired_wall_corridor(
+        regions,min_conf=max(.48,min_conf,wall_min_conf))
     paired=corridor.status=='PAIRED_WALLS_CANDIDATE'
     if valid:
         best=max(valid,key=lambda t:t[0])[1]

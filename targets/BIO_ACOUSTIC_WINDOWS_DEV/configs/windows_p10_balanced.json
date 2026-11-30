@@ -85,6 +85,9 @@
     "speech_cooldown_s": 25,
     "speech_repeat_s": 90,
     "speech_stable_s": 1.5,
+    "obstruction_stable_s": 0.25,
+    "obstruction_min_gap_s": 2.0,
+    "obstruction_repeat_s": 15.0,
     "speech_pause_s": 1.35,
     "recorded_alerts": true,
     "recording_gain": 12.0
@@ -115,15 +118,17 @@
     "enabled": true,
     "model": "models/yoloe-26s-seg.pt",
     "prompt_embeddings": "models/p10_balanced_prompts.npz",
-    "update_hz": 1.2,
+    "update_hz": 2.0,
     "max_age_s": 2,
     "repeat_s": 4,
     "imgsz": 640,
+    "min_confidence": 0.42,
+    "wall_min_confidence": 0.52,
     "single_frame_cuda": true
   },
   "corridor_assist": {
     "mode": "camera_only_semantic_paired_walls",
-    "speech_stable_s": 1.5,
+    "speech_stable_s": 0.0,
     "speech_repeat_s": 60,
     "dropout_grace_s": 2.5
   }

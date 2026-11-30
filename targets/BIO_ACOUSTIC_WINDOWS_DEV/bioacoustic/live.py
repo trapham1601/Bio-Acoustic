@@ -23,7 +23,8 @@ from .visualization import draw_detection_measurements, draw_path_diagnostic, ma
 from .unicode_text import put_unicode_text
 from .path_obstruction import PathObstructionMonitor, path_speech
 from .modern_models import build_detector, build_metric_depth
-from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses, surface_speech, OBSTACLE_NAMES_VI)
+from .modern_surfaces import (YOLOESurfaceModel, evaluate_surface_hypotheses,
+                              SurfaceWallConfirmation, surface_speech, OBSTACLE_NAMES_VI)
 from .range_debug import estimate_object_geometry
 from .cross_model_review import review_conflicting_labels
 from .hazard_reliability import decide_hazard, VisualHazardLatch
@@ -124,10 +125,13 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     alert_speech=AlertSpeechPolicy(
         cooldown_s=cfg["audio"].get("speech_cooldown_s",25.0),
         repeat_s=cfg["audio"].get("speech_repeat_s",90.0),
-        stable_s=cfg["audio"].get("speech_stable_s",1.5))
+        stable_s=cfg["audio"].get("speech_stable_s",1.5),
+        obstruction_stable_s=cfg["audio"].get("obstruction_stable_s",0.0),
+        obstruction_min_gap_s=cfg["audio"].get("obstruction_min_gap_s",2.0),
+        obstruction_repeat_s=cfg["audio"].get("obstruction_repeat_s",15.0))
     corridor_cfg=cfg.get('corridor_assist',{})
     corridor_speech=CorridorSpeechPolicy(
-        stable_s=corridor_cfg.get('speech_stable_s',1.5),
+        stable_s=corridor_cfg.get('speech_stable_s',0.0),
         repeat_s=corridor_cfg.get('speech_repeat_s',60.0),
         dropout_s=corridor_cfg.get('dropout_grace_s',2.5))
     path_monitor=PathObstructionMonitor(required_frames=2)
@@ -135,6 +139,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     last_path_sequence=-1
     last_corridor_sequence=-1
     last_semantic_sequence=-1
+    surface_wall_confirmation=SurfaceWallConfirmation(required_observations=2)
     semantic_depth_matched=False
     cached_semantic_alert=None
     last_perception_key=None
@@ -372,12 +377,17 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             if fresh_semantic:
                 matching_metric=metric_fresh and path_depth.sequence==sr.sequence
                 if sr.sequence!=last_semantic_sequence or (matching_metric and not semantic_depth_matched):
-                    cached_semantic_alert=evaluate_surface_hypotheses(
-                        sr.regions,path_depth.metric_map_m if matching_metric else None)
+                    surface_candidate=evaluate_surface_hypotheses(
+                        sr.regions,path_depth.metric_map_m if matching_metric else None,
+                        min_conf=surface_cfg.get('min_confidence',.42),
+                        wall_min_conf=surface_cfg.get('wall_min_confidence',.52))
+                    cached_semantic_alert=surface_wall_confirmation.observe(
+                        sr.sequence,surface_candidate)
                     last_semantic_sequence=sr.sequence
                     semantic_depth_matched=matching_metric
-                    if cached_semantic_alert.status in ('POSSIBLE_OBSTRUCTION',
-                                                         'PAIRED_WALLS_CANDIDATE'):
+                    if (cached_semantic_alert is not None and
+                            cached_semantic_alert.status in ('POSSIBLE_OBSTRUCTION',
+                                                             'PAIRED_WALLS_CANDIDATE')):
                         print('SURFACE_HYPOTHESIS',json.dumps(cached_semantic_alert.__dict__,
                               ensure_ascii=False),flush=True)
                 semantic_alert=cached_semantic_alert
@@ -430,7 +440,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 if phrase is not None:
                     tts.announce_urgent(-952,phrase)
                 elif corridor_phrase is not None:
-                    tts.announce(-953,corridor_phrase)
+                    tts.announce_urgent(-953,corridor_phrase)
                 if object_speech is not None:
                     if new_scene or not identity_ready:
                         object_speech.observe(objects if identity_ready else (), perception_now)

@@ -84,6 +84,9 @@
     "speech_cooldown_s": 25,
     "speech_repeat_s": 90,
     "speech_stable_s": 1.5,
+    "obstruction_stable_s": 0.25,
+    "obstruction_min_gap_s": 2.0,
+    "obstruction_repeat_s": 15.0,
     "speech_pause_s": 1.35,
     "recorded_alerts": true,
     "recording_gain": 12.0
@@ -123,7 +126,7 @@
   },
   "corridor_assist": {
     "mode": "relative_depth_plus_optional_imu_and_front_tof",
-    "speech_stable_s": 1.5,
+    "speech_stable_s": 0.35,
     "speech_repeat_s": 60,
     "dropout_grace_s": 2.5,
     "max_orientation_rate_dps": 18

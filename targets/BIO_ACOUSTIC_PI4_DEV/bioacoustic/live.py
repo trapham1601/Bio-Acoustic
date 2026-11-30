@@ -127,9 +127,12 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     alert_speech=AlertSpeechPolicy(
         cooldown_s=cfg["audio"].get("speech_cooldown_s",25.0),
         repeat_s=cfg["audio"].get("speech_repeat_s",90.0),
-        stable_s=cfg["audio"].get("speech_stable_s",1.5))
+        stable_s=cfg["audio"].get("speech_stable_s",1.5),
+        obstruction_stable_s=cfg["audio"].get("obstruction_stable_s",0.0),
+        obstruction_min_gap_s=cfg["audio"].get("obstruction_min_gap_s",2.0),
+        obstruction_repeat_s=cfg["audio"].get("obstruction_repeat_s",15.0))
     corridor_speech=CorridorSpeechPolicy(
-        stable_s=cfg.get('corridor_assist',{}).get('speech_stable_s',1.5),
+        stable_s=cfg.get('corridor_assist',{}).get('speech_stable_s',.35),
         repeat_s=cfg.get('corridor_assist',{}).get('speech_repeat_s',60.0),
         dropout_s=cfg.get('corridor_assist',{}).get('dropout_grace_s',2.5))
     sensor_cfg=cfg.get('sensors',{})
@@ -443,7 +446,7 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
                 if phrase is not None:
                     tts.announce_urgent(-952,phrase)
                 elif corridor_phrase is not None:
-                    tts.announce(-953,corridor_phrase)
+                    tts.announce_urgent(-953,corridor_phrase)
                 elif speech_mode == "descriptions" and new_scene and identity_ready:
                     for track_id, description in narrator.candidates(objects):
                         tts.announce(track_id, description)

@@ -154,11 +154,18 @@ class ObjectSpeechPolicy:
 class AlertSpeechPolicy:
     """Đọc cảnh báo ngắn, ổn định và dùng chung thời gian chờ giữa các nguồn."""
 
-    def __init__(self, cooldown_s=25.0, repeat_s=90.0, stable_s=1.5):
+    def __init__(self, cooldown_s=25.0, repeat_s=90.0, stable_s=1.5,
+                 obstruction_stable_s=0.25, obstruction_min_gap_s=2.0,
+                 obstruction_repeat_s=15.0):
         self.cooldown_s = float(cooldown_s)
         self.repeat_s = float(repeat_s)
         self.stable_s = float(stable_s)
-        if min(self.cooldown_s, self.repeat_s, self.stable_s) < 0:
+        self.obstruction_stable_s=float(obstruction_stable_s)
+        self.obstruction_min_gap_s=float(obstruction_min_gap_s)
+        self.obstruction_repeat_s=float(obstruction_repeat_s)
+        if min(self.cooldown_s,self.repeat_s,self.stable_s,
+               self.obstruction_stable_s,self.obstruction_min_gap_s,
+               self.obstruction_repeat_s)<0:
             raise ValueError("Khoảng thời gian đọc phải không âm.")
         self.pending_key = None
         self.pending_since = None
@@ -193,13 +200,21 @@ class AlertSpeechPolicy:
             key, phrase = None, None
 
         if key != self.pending_key:
+            previous_key=self.pending_key
+            if previous_key is not None and previous_key[0]=="obstruction":
+                self.last_by_key.pop(previous_key,None)
             self.pending_key, self.pending_since = key, now
         if key is None:
             return None
-        hold = max(3.0, self.stable_s) if key[0] in ("unavailable", "depth_unavailable") else self.stable_s
-        if now - self.pending_since < hold or now - self.last_announced_at < self.cooldown_s:
+        obstruction=key[0]=="obstruction"
+        hold=(self.obstruction_stable_s if obstruction else
+              max(3.0,self.stable_s) if key[0] in ("unavailable","depth_unavailable") else
+              self.stable_s)
+        min_gap=self.obstruction_min_gap_s if obstruction else self.cooldown_s
+        if now-self.pending_since<hold or now-self.last_announced_at<min_gap:
             return None
-        if now - self.last_by_key.get(key, float("-inf")) < self.repeat_s:
+        repeat=self.obstruction_repeat_s if obstruction else self.repeat_s
+        if now-self.last_by_key.get(key,float("-inf"))<repeat:
             return None
         self.last_announced_at = now
         self.last_by_key[key] = now

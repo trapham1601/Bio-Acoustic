@@ -667,7 +667,8 @@ class TTSWorker:
             return False
         now = time.monotonic()
         with self._request_lock:
-            if now-self.last_by_id.get(track_id, float("-inf")) < self.min_interval:
+            if (not urgent and
+                    now-self.last_by_id.get(track_id, float("-inf")) < self.min_interval):
                 return False
             pending = []
             duplicate = False
@@ -748,7 +749,12 @@ class TTSWorker:
 
     def _next_request(self):
         while not self.stop_flag.is_set():
-            delay = self.min_silence_s - (time.monotonic()-self.last_spoken)
+            with self._request_lock:
+                with self.requests.mutex:
+                    urgent_waiting=bool(self.requests.queue and
+                                        isinstance(self.requests.queue[0],_UrgentText))
+            delay = (0.0 if urgent_waiting else
+                     self.min_silence_s - (time.monotonic()-self.last_spoken))
             if delay > 0:
                 self.stop_flag.wait(min(delay, .2))
                 continue
