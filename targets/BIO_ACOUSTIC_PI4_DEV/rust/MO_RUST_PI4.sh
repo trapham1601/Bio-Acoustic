@@ -105,11 +105,21 @@ flock -n 9 || die "BIO-ACOUSTIC Rust đang chạy trên Pi."
 
 log="$(mktemp "$state/run-$(date -u +%Y%m%dT%H%M%SZ)-XXXXXX.log")"
 session="$(mktemp -d "$state/audio-XXXXXX")"
+mic=()
+if "$binary" run --help 2>&1 | grep -q -- '--audio-events'; then
+    mic=(--audio-events)
+    if [[ -n "${BIO_RUST_MIC_DEVICE:-}" ]]; then
+        mic+=(--audio-input-device "$BIO_RUST_MIC_DEVICE")
+    fi
+else
+    printf '%s\n' 'Microphone YAMNet chua duoc bien dich vao binary Rust Pi nay. Chay bash scripts/build_rust_pi4.sh tu ban clone day du de cap nhat.' >&2
+fi
 
 printf 'BIO-ACOUSTIC Rust · Pi 4\nNhấn Ctrl+C để dừng.\nNhật ký %s\n' "$log"
 printf 'Hiệu năng phần cứng 720p30 chưa được nghiệm thu.\n'
 if "${native[@]}" run --camera --seconds "${BIO_RUST_SECONDS:-0}" \
-    --audio-device "${BIO_RUST_ALSA_DEVICE:-default}" --cues-dir "$session/cues" "${voice[@]}" 2>&1 | (trap '' INT; exec tee "$log"); then
+    --audio-device "${BIO_RUST_ALSA_DEVICE:-default}" --cues-dir "$session/cues" \
+    "${mic[@]}" "${voice[@]}" 2>&1 | (trap '' INT; exec tee "$log"); then
     exit 0
 else
     result=$?

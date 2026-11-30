@@ -18,10 +18,12 @@ native-camera = ["dep:nokhwa"]
 [dependencies]
 anyhow = "1.0"
 clap = { version = "4.5", features = ["derive"] }
+cpal = "0.15.3"
 ctrlc = "3.5"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "load-dynamic", "cuda"] }
 ort-sys = { version = "=2.0.0-rc.10", default-features = false }
+rustfft = "6.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"

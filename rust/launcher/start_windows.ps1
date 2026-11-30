@@ -128,8 +128,15 @@ try {
         Write-SessionLine 'BIO-ACOUSTIC Rust | Kiem tra camera'
         $runArgs = @('check-camera')
     } else {
+        $capabilityText = & $exe @profileArgs run --help 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0 -or $capabilityText -notmatch '(?m)^\s+--audio-events\s*$') {
+            throw 'Binary Rust chua co YAMNet microphone. Chay powershell -ExecutionPolicy Bypass -File .\rust\build_windows.ps1 de cap nhat binary.'
+        }
         $cues = Join-Path $run.FullName 'cues'
-        $runArgs = @('run', '--camera', '--seconds', '0', '--audio-device', 'default', '--cues-dir', $cues)
+        $runArgs = @('run', '--camera', '--seconds', '0', '--audio-device', 'default', '--cues-dir', $cues, '--audio-events')
+        if (-not [string]::IsNullOrWhiteSpace($env:BIO_RUST_MIC_DEVICE)) {
+            $runArgs += @('--audio-input-device', $env:BIO_RUST_MIC_DEVICE)
+        }
         if (Test-Path -LiteralPath $piper -PathType Leaf) {
             $runArgs += @('--piper-exe', $piper)
         }

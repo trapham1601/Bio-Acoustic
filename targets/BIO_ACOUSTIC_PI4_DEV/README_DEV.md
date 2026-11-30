@@ -107,12 +107,20 @@ The model and labels must be copied together. The current Pi model remains the
 default until a new model is evaluated on the actual Pi. See
 `docs/OBJECT_MODEL_TRAINING.md` for the expanded-class process.
 
-The Python target also contains optional YAMNet microphone event detection for
-footsteps, horns, engine-like sounds, doorbells, barking, fans, sirens, and
-alarms. It is disabled by default. List inputs with
+The Python and Rust sources contain optional YAMNet microphone event detection
+for footsteps, horns, engine-like sounds, doorbells, barking, fans, sirens, and
+alarms. Python is disabled by default. List Python inputs with
 `bash scripts/start_pi4.sh --list-audio-input-devices`; opt in with
 `bash scripts/start_pi4.sh --audio-events --audio-input-device INDEX`.
+The currently packaged Rust ARM64 binary predates microphone support, so its
+launcher prints a warning and runs the other Rust functions. Rebuild it from a
+full repository clone with `bash scripts/build_rust_pi4.sh`; the launcher then
+enables microphone classification. Choose an input by setting
+`BIO_RUST_MIC_DEVICE` to its index or exact name. Rust source/build requires
+Rust 1.88+, `pkg-config`, and ALSA development headers. The script backs up the
+ARM64 binary before replacing it. After rebuilding, list microphone inputs
+with `./rust/bin/bioacoustic-rust-pi4-aarch64 --project-root . --config
+configs/raspberry_pi_4.json list-audio-inputs`.
 The microphone buffer stays in RAM and is not saved. Events are spoken as
-non-directional sound categories through the queued TTS. Pi CPU load and
-long-run behavior with this option are still unmeasured; the Rust target does
-not yet include microphone classification.
+non-directional sound categories through the queued TTS. Pi inference load,
+audio output, and long-run behavior remain unmeasured on Pi hardware.

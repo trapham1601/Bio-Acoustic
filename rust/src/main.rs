@@ -1,5 +1,6 @@
 use anyhow::{Context, Result, bail, ensure};
 use bioacoustic_rust::{
+    audio_events::{self, AudioEventMonitor},
     camera::{FrameSource, Replay},
     config::Profile,
     engines::{self, Engines},
@@ -65,10 +66,18 @@ enum Command {
         /// Opt in to native audio. Windows supports "default"; Linux accepts an ALSA PCM name.
         #[arg(long, requires = "cues_dir")]
         audio_device: Option<String>,
+        /// Enable YAMNet classification on a live microphone and queue Vietnamese sound-event speech.
+        #[arg(long, requires = "audio_device")]
+        audio_events: bool,
+        /// Input device index, exact name, or "default". Lists devices with --list-audio-inputs.
+        #[arg(long, requires = "audio_events")]
+        audio_input_device: Option<String>,
         /// Native Piper executable for Vietnamese phrases that are not in the bundled cache.
         #[arg(long, requires = "audio_device")]
         piper_exe: Option<PathBuf>,
     },
+    /// List microphone inputs available to the current operating system.
+    ListAudioInputs,
     /// Write a validated object sample as a spatial stereo WAV.
     Cue {
         #[arg(long)]
@@ -304,6 +313,8 @@ fn main() -> Result<()> {
             seconds,
             cues_dir,
             audio_device,
+            audio_events,
+            audio_input_device,
             piper_exe,
         } => {
             engines::validate(&profile, cli.windows_onnx_dir.as_deref())?;
@@ -349,6 +360,18 @@ fn main() -> Result<()> {
             } else {
                 None
             };
+            let start_audio_events = audio_events || profile.audio_events.enabled;
+            let mut microphone = if start_audio_events {
+                ensure!(profile.audio.speech_enabled, "The profile disables speech output");
+                ensure!(playback.is_some(), "YAMNet microphone alerts need --audio-device for audible Vietnamese speech");
+                Some(AudioEventMonitor::open(
+                    &profile.audio_events,
+                    audio_input_device.as_deref(),
+                    playback.as_ref().map(LiveOutput::sender),
+                )?)
+            } else {
+                None
+            };
             let result = pipeline::run(
                 &profile,
                 source,
@@ -357,7 +380,11 @@ fn main() -> Result<()> {
                 cues_dir.as_deref(),
                 playback.as_ref().map(LiveOutput::sender),
             );
+            let microphone_stats = microphone.as_mut().map(AudioEventMonitor::close);
             let statistics = playback.as_mut().map(LiveOutput::close);
+            if let Some(stats) = &microphone_stats {
+                ensure!(stats.error.is_none(), "Microphone sound classification failed: {}", stats.error.as_deref().unwrap_or("unknown error"));
+            }
             if let Some(stats) = &statistics {
                 println!("{}", json!({"event":"playback_stats", "stats":stats}));
             }
@@ -366,6 +393,9 @@ fn main() -> Result<()> {
                 statistics.is_none_or(|stats| stats.failures == 0),
                 "The selected audio device or a speech job failed. See playback_error events."
             );
+        }
+        Command::ListAudioInputs => {
+            println!("{}", serde_json::to_string_pretty(&audio_events::list_input_devices()?)?);
         }
         Command::Cue {
             label,

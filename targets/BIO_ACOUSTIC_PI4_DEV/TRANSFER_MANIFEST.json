@@ -14,7 +14,7 @@
     "pi_rust_corridor_binary": "NOT_REBUILT_RUST_TOOLCHAIN_UNAVAILABLE",
     "pi_python_sensor_live": "NOT_TESTED_NO_PI4_HARDWARE"
   },
-  "storage_bytes_before_manifest": 290117341,
+  "storage_bytes_before_manifest": 290120908,
   "storage_limit_bytes": 120000000000,
   "files": {
     "00_MO_BIO_ACOUSTIC_PI4.desktop": {
@@ -29,9 +29,29 @@
       "bytes": 197,
       "sha256": "147f78b3739d0189d0daa8044783d967d94dd8770e084dbc869a3df33fb708ed"
     },
-    "README_DEV.md": {
-      "bytes": 7738,
-      "sha256": "cca32ae4041aba0c7b42227b04410caa9589b0ecb5ed9f43610f750016f5767e"
+    "assets/audio_events/labels.txt": {
+      "bytes": 6751,
+      "sha256": "e1841217095e1920f2b71a1d2c233289114d6774443369f06d61cce77b52e09f"
+    },
+    "assets/audio_events/LICENSE_APACHE_2.0.txt": {
+      "bytes": 11560,
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+    },
+    "assets/audio_events/metadata.json": {
+      "bytes": 910,
+      "sha256": "ee4cc52a90680e5f1d9b0bf8c8a74fe3c939aee97fd3b468efe88d57e941649b"
+    },
+    "assets/audio_events/SOURCE_AND_LICENSES.md": {
+      "bytes": 2802,
+      "sha256": "ad4061da95c4cd8264d9bcf7a796f0c08b33310a1f6d59cc1a554676daf9b056"
+    },
+    "assets/audio_events/yamnet.data": {
+      "bytes": 14915108,
+      "sha256": "1d6dff488da4712190e10f1c841252aa58011381132d0126dcd5ee56a4e7ed31"
+    },
+    "assets/audio_events/yamnet.onnx": {
+      "bytes": 25789,
+      "sha256": "970ea63f4dc1aa33c86ef7d61d854319fdfe6bdd078f5b3d674ee1db5dd96471"
     },
     "assets/hrtf.sofa": {
       "bytes": 2949808,
@@ -529,22 +549,6 @@
       "bytes": 27775,
       "sha256": "bb94f84cd87257d3a8d6e350860a5f89f60037c575a49b34c43f864aab8e274b"
     },
-    "assets/real_sounds/CATALOG_CREDITS.md": {
-      "bytes": 27441,
-      "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
-    },
-    "assets/real_sounds/LICENSES_AND_SOURCES.md": {
-      "bytes": 1431,
-      "sha256": "22b738da202a1d8df437085cee7626dbd2b7a43f902bf3d344763557be199b76"
-    },
-    "assets/real_sounds/OBJECT_SOUND_PROVENANCE.json": {
-      "bytes": 6542,
-      "sha256": "f215ce3798b8a43ead62b6d23176463b3774ad4e29cab9cb77ff822ced0be449"
-    },
-    "assets/real_sounds/SOUND_PROVENANCE.json": {
-      "bytes": 2423,
-      "sha256": "e3f3152663e9d94c97cb69377cfb01e3ae16930ff6d72554ce17bae7a54330f1"
-    },
     "assets/real_sounds/bicycle_bell.wav": {
       "bytes": 129160,
       "sha256": "ffe41f872ee1dbd45c86c76eb31b8ad3a175ef53b16e79c5199de6d3f894d9b1"
@@ -657,6 +661,14 @@
       "bytes": 108524,
       "sha256": "64beb0896858d5620d9d600dbe88c76a1e6fdb1e0023a30695eb4506f423c8f6"
     },
+    "assets/real_sounds/catalog/everyday_doorbell.wav": {
+      "bytes": 115244,
+      "sha256": "713475397acc1d0fff9c9791d1c2d9bd141da84e19ca2c793ef517ca7439bda2"
+    },
+    "assets/real_sounds/catalog/everyday_kettle.wav": {
+      "bytes": 115244,
+      "sha256": "f3b9a707b6fdf8636ac35a6facec53335655772435461682a2d566103e62751c"
+    },
     "assets/real_sounds/catalog/everyday_microwave_running.wav": {
       "bytes": 107564,
       "sha256": "ce38e40c8d04713c518a35f9826fd5e0b4d84c9ac1eaddbbe9cc3ca736bc1093"
@@ -668,6 +680,14 @@
     "assets/real_sounds/catalog/everyday_suitcase_latch.wav": {
       "bytes": 85484,
       "sha256": "e360b449c37012f81252fd8b79af3d1e856794da32f5b3a207d45bb36062cf79"
+    },
+    "assets/real_sounds/catalog/everyday_vacuum_cleaner.wav": {
+      "bytes": 115244,
+      "sha256": "cc31e8ccdb14acc3b9e06056c9a35352bb9967d6a0bf62ff5d80328f9101d12f"
+    },
+    "assets/real_sounds/catalog/everyday_washing_machine.wav": {
+      "bytes": 115244,
+      "sha256": "e6c216eceba83c5435d7b6e4c96b4c9ebe386ee9d81344d66f0eeb5ff860e716"
     },
     "assets/real_sounds/catalog/fire_hydrant.wav": {
       "bytes": 168044,
@@ -913,6 +933,10 @@
       "bytes": 112364,
       "sha256": "1f2468d9d71402fb3fd44159c9a16e8cdadcc00cd11bc403eabba051e005d488"
     },
+    "assets/real_sounds/CATALOG_CREDITS.md": {
+      "bytes": 27441,
+      "sha256": "8cbf5ac236c66bddcf3dfb110fd69046eed9b66d0a6f428c98d9011f1ecd7844"
+    },
     "assets/real_sounds/catalog_everyday.json": {
       "bytes": 9358,
       "sha256": "ba1039d2826a9171c9db23a25217f664dcc0fdcd28d8756b7aa8deb22a513a01"
@@ -945,13 +969,25 @@
       "bytes": 349876,
       "sha256": "0feb943f8cf260eaf322b13ce9f4b0867151f92a683ed12ebce5aa7fa15bfe9f"
     },
+    "assets/real_sounds/LICENSES_AND_SOURCES.md": {
+      "bytes": 1431,
+      "sha256": "22b738da202a1d8df437085cee7626dbd2b7a43f902bf3d344763557be199b76"
+    },
     "assets/real_sounds/motorcycle_engine.wav": {
       "bytes": 1152044,
       "sha256": "d3d8ec71661f34f1367c018872c1001068a03df3f372e66bafd62247f1bf7d87"
     },
+    "assets/real_sounds/OBJECT_SOUND_PROVENANCE.json": {
+      "bytes": 6542,
+      "sha256": "f215ce3798b8a43ead62b6d23176463b3774ad4e29cab9cb77ff822ced0be449"
+    },
     "assets/real_sounds/refrigerator_hum.wav": {
       "bytes": 288044,
       "sha256": "c6e6ecc621bf892c66dead4c7e054657ebee1c120b5d9244feb9a45067da6195"
+    },
+    "assets/real_sounds/SOUND_PROVENANCE.json": {
+      "bytes": 2423,
+      "sha256": "e3f3152663e9d94c97cb69377cfb01e3ae16930ff6d72554ce17bae7a54330f1"
     },
     "assets/real_sounds/wood_knock.wav": {
       "bytes": 465668,
@@ -977,6 +1013,10 @@
       "bytes": 4415,
       "sha256": "02beadb6458299bc13b108c024885efe23d7c8b1c5b76eb2c5f40b60cd6252ba"
     },
+    "bioacoustic/audio_events.py": {
+      "bytes": 15313,
+      "sha256": "9ef648430d0550b468f766ae3a29cdf4c038bc7616eeff8c693e159cc0f2199f"
+    },
     "bioacoustic/camera_utils.py": {
       "bytes": 6711,
       "sha256": "91fbc44bfc3c1790d887a57ae06a7ce9bfadbab1ce87a65eaea1c8f0278f58a6"
@@ -988,6 +1028,10 @@
     "bioacoustic/config.py": {
       "bytes": 5175,
       "sha256": "1e912dbddd2a0cd763533defb69b6d77a45ce358902df09c1ef8635abdf8f51e"
+    },
+    "bioacoustic/corridor_sensors.py": {
+      "bytes": 7589,
+      "sha256": "e7df889ec2de63cca5c2d5ddd161b5b10cbda1b837f0d7ea16b767e665a44730"
     },
     "bioacoustic/cross_model_review.py": {
       "bytes": 1381,
@@ -1014,8 +1058,8 @@
       "sha256": "de171aaa0f884e022ffc471af7fb74b2bc25dc2667d5ea7a0ec658d956bcd5a0"
     },
     "bioacoustic/hazard_reliability.py": {
-      "bytes": 5480,
-      "sha256": "10428f625a8bbb74e704fc2e993d67a4616f85c2bc6e421031d7a44ae160a74d"
+      "bytes": 5367,
+      "sha256": "7292130fefa0115c6c6ff0fd74051a64297b50cc864c8764eb045549c9f6b017"
     },
     "bioacoustic/hrtf.py": {
       "bytes": 3841,
@@ -1038,16 +1082,16 @@
       "sha256": "369ac6b33842403d2b5fd73c52db1c054a4f8061dcf1840ab392fe9897518bf1"
     },
     "bioacoustic/narration.py": {
-      "bytes": 11421,
-      "sha256": "4900b9b66ee7b2cc95419637876fbd30f65027efb4649280b3446a91a6b7bcf8"
+      "bytes": 11184,
+      "sha256": "6e6badf8fc665ead3e3bc360feefdb99010bb4903f93fd8f6f002af7cf6486ea"
     },
     "bioacoustic/onnx_cpu.py": {
       "bytes": 1078,
       "sha256": "1a6dc2acf7ea74df10d71f9eeb8271d531cf5d2b467bad28cbaddca8146e88f1"
     },
     "bioacoustic/path_obstruction.py": {
-      "bytes": 6951,
-      "sha256": "600a210c8192390b7d1b1a71118afb27a089cdb1427f6bdfeca2bdb7a52d50d8"
+      "bytes": 6800,
+      "sha256": "0f14235c1343b3123b49d89266a9cf3443f32a12fe57156ee18172ed9cdfbe85"
     },
     "bioacoustic/pi_hardware.py": {
       "bytes": 753,
@@ -1105,6 +1149,18 @@
       "bytes": 5755,
       "sha256": "d9485d31253ac2faac01d57742752ce96ccfd0d943b37fb1b3cbb0ba9a4b683d"
     },
+    "docs/AUDIO_EVENT_DETECTION.md": {
+      "bytes": 2495,
+      "sha256": "ceebc6fd237af40d0d671ff07f3ba98ba537ce85c12815343fe9df632bff3919"
+    },
+    "docs/CORRIDOR_ASSIST.md": {
+      "bytes": 2216,
+      "sha256": "efbdaff68d165a9fa953805f259bb3fdee1c6faae49bcf65eac2582813f3aab0"
+    },
+    "docs/OBJECT_MODEL_TRAINING.md": {
+      "bytes": 2546,
+      "sha256": "1121704e93c4e2ff39a447acae2223962bf24d62185bb237580da59a9812b567"
+    },
     "docs/pi_sensors.md": {
       "bytes": 3236,
       "sha256": "06658164f9aa22f66bf5674bb5f3e38d968ae2ff151adf0255bdc065a8518165"
@@ -1112,6 +1168,10 @@
     "models/depth_anything_v2_small.onnx": {
       "bytes": 99060839,
       "sha256": "afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c"
+    },
+    "models/p10_balanced_prompts.npz": {
+      "bytes": 40982,
+      "sha256": "b234dc20bb791a7b5969496cb18caaedc230244815eb3d2df58ceb22f393cea0"
     },
     "models/vi_VN-vais1000-medium.onnx": {
       "bytes": 63201294,
@@ -1121,6 +1181,10 @@
       "bytes": 4860,
       "sha256": "fafb9da1354ed4b77c31af228ed41fb41cd825c14cffa105454b25e6ae751ee0"
     },
+    "README_DEV.md": {
+      "bytes": 8480,
+      "sha256": "17f8ec0beb45daef77557dca70b53ccf904ecac69a4b6e404db1ff81be2437cb"
+    },
     "requirements-pi-sensors.txt": {
       "bytes": 176,
       "sha256": "5554cee719969285189416a457e7e8051b720851ae367aada8609e94f91f0239"
@@ -1129,41 +1193,9 @@
       "bytes": 221,
       "sha256": "9e6b182e96cc33373adab9398b03bda35ed71bc8f872f7e8cf653e74bf4cbb9f"
     },
-    "rust/CAI_NUT_MO_RUST_PI4.sh": {
-      "bytes": 2522,
-      "sha256": "9a7899d650d240befcae363bb5cfad0288d151adb2c4aa44b23f5efd3b2a382c"
-    },
-    "rust/MO_RUST_PI4.sh": {
-      "bytes": 4481,
-      "sha256": "b98b72007533118feae30b6f31371fbbda6fbb67208907d09bd73c4f94800e4a"
-    },
     "rust/bin/bioacoustic-rust-pi4-aarch64": {
       "bytes": 5803400,
       "sha256": "1045681102a80400c36e9ecdc2c1458337de4e9bea04ae1dad261a3368735b87"
-    },
-    "rust/bin/piper-aarch64/ESPEAK_NG_COPYING.txt": {
-      "bytes": 35147,
-      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
-    },
-    "rust/bin/piper-aarch64/ONNXRUNTIME_LICENSE.txt": {
-      "bytes": 1073,
-      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
-    },
-    "rust/bin/piper-aarch64/ONNXRUNTIME_THIRD_PARTY.txt": {
-      "bytes": 299762,
-      "sha256": "cc63920441c5681cfb1663caf1de1858349b517fc1bed9ca669a85bc526cd13e"
-    },
-    "rust/bin/piper-aarch64/PIPER_LICENSE.txt": {
-      "bytes": 1071,
-      "sha256": "4cd71dece7037f1d6d93cce7570c57ab75ea9ac566fd4990be2f3ab08d15b47f"
-    },
-    "rust/bin/piper-aarch64/PIPER_PHONEMIZE_LICENSE.txt": {
-      "bytes": 1071,
-      "sha256": "13746d509d74e55ea2265fbef204bb7cdbf84a8315b0207e988326cb54387028"
-    },
-    "rust/bin/piper-aarch64/UPSTREAM_SOURCES.txt": {
-      "bytes": 334,
-      "sha256": "0ceb0cc80ab64c3dadb95b04e4efef541f4206c97e00316b0224efc99a721730"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/af_dict": {
       "bytes": 121473,
@@ -1885,13 +1917,13 @@
       "bytes": 57,
       "sha256": "9f52d00a279aaeaa45a786b4fd3a98b34e95fedbf823f8cdb9fecc1339751d3a"
     },
-    "rust/bin/piper-aarch64/espeak-ng-data/lang/zle/ru-LV": {
-      "bytes": 280,
-      "sha256": "980e379667ccb94abe33b9c9c660c08800e3f31e36fe4a939551398ab98457ae"
-    },
     "rust/bin/piper-aarch64/espeak-ng-data/lang/zle/ru-cl": {
       "bytes": 91,
       "sha256": "200ea345b505ec9e7b8838490aeaf1822af41033429aeae4ea68159047f59f90"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/lang/zle/ru-LV": {
+      "bytes": 280,
+      "sha256": "980e379667ccb94abe33b9c9c660c08800e3f31e36fe4a939551398ab98457ae"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/lang/zle/uk": {
       "bytes": 97,
@@ -2165,6 +2197,10 @@
       "bytes": 52608,
       "sha256": "64ff5187eb58f8033ebc326df0c2ebce5b65cc1db895656b5fc198762764dceb"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/adam": {
+      "bytes": 75,
+      "sha256": "b21efbf56fd7d58470e7ce4759c6ef9f23949706b269f2d777832204658ee0dd"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Alex": {
       "bytes": 128,
       "sha256": "1cf9874567f4fa8109329f084e9ad9ed788fb2362298921d0a04a57b24f1141f"
@@ -2181,106 +2217,6 @@
       "bytes": 320,
       "sha256": "0e13ba1a940cd9df7e65358c36445c9740f3d75f1360c7f7c71ab9f74b45edca"
     },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Annie": {
-      "bytes": 315,
-      "sha256": "40f0f829c5c6e7abf4a02a21f128a572756d6f6693014c26d09a5c29ede5ec33"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/AnxiousAndy": {
-      "bytes": 361,
-      "sha256": "7dfe126f517b76cc78269618dbee2c30d324bea9460b400938756ec93995eaf8"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Demonic": {
-      "bytes": 3858,
-      "sha256": "241b0e78362bd3208bb586b65bdf52330e1e8322f8f226c4790c4abeb47cfb09"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Denis": {
-      "bytes": 305,
-      "sha256": "a09fe9f7a4e478d2ba1e139c2995633e2b99de9abdaaa82307954599b0e3d6fd"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Diogo": {
-      "bytes": 379,
-      "sha256": "a4a17c453d13242b48783c247816bff8d2cf7bc8931c3f8237887d88a2881b18"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Gene": {
-      "bytes": 281,
-      "sha256": "06258dae680cde2122a4939dbd4f23ed4ea145b7475068bf7dd4d466090afd2a"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Gene2": {
-      "bytes": 283,
-      "sha256": "bcdb3039296eea37398e4423dc9bb6849cda9c5c812b83702ebc49682c649f57"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Henrique": {
-      "bytes": 381,
-      "sha256": "5c6bf1cf5b6bc7c7d48f2a8368ae348c6ff64232c047f40f9d9a6e6824b4ce6a"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Hugo": {
-      "bytes": 378,
-      "sha256": "906acbef890dc4da67cb54b5b0ddc2cab7ee308a95d350c899f0b0cb6a83dd5f"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Jacky": {
-      "bytes": 267,
-      "sha256": "41884ed9b66160aeb5a0dc418370a59fe39ead0013d93e023e6d607ef01c1a6e"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Lee": {
-      "bytes": 338,
-      "sha256": "a1584887cddb40c10e04992fb770025b52e66b70504656094f80975f1d6bbf6b"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Marco": {
-      "bytes": 467,
-      "sha256": "04025677360c0270f094bbb6716b83c8284902f6da9b496bedbbf590963835fb"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mario": {
-      "bytes": 270,
-      "sha256": "a94ac65d132030df496e8aa364d5cde5f2eafa4b6b3ae361a2901d512c6029d8"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Michael": {
-      "bytes": 270,
-      "sha256": "4409be23ef5fedf4c8bffbfaa8a802a342824d7e97f1d92938336a25f92f0ebe"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mike": {
-      "bytes": 112,
-      "sha256": "8999b264606c0af23d346a877e10ca05aa757f7ea433e6cfcb3bef50a56ba2cf"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mr serious": {
-      "bytes": 3193,
-      "sha256": "794abd78deb07ce9b03419d20f7744df4c0151d5abff7981217e9d0926a2f240"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Nguyen": {
-      "bytes": 280,
-      "sha256": "4f3d557d9c045080f56022a96e5b3659c4d1caa5fa1d702e12d3ef6bec2e3a45"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Reed": {
-      "bytes": 202,
-      "sha256": "727dbc3f6bff0be4dd7d0438f66d3bb82cff68ed148cf52cb58e73314aaec1e4"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax": {
-      "bytes": 233,
-      "sha256": "7ddc7a57711ccd7a736540f14271adadf1e2e0422941ecaa7cc43ab87f8e2017"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax2": {
-      "bytes": 435,
-      "sha256": "3de5e414d4b2ef082a7b974bb7ede94937e93b5b873d2b2f7928b19d30745180"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax3": {
-      "bytes": 435,
-      "sha256": "36d20550b68a8c229d34d956657b7d642929962f7e5d4fddd6396af9e5378b56"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Storm": {
-      "bytes": 420,
-      "sha256": "e817c7d1ce10de527ebc19c0835f580cb584c3ae7d36d30a4f414482602e7b89"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Tweaky": {
-      "bytes": 3189,
-      "sha256": "c34d1c1d8b7922ceb886b95ad6ab534ca048f9c47e19698ec2aae5cf0c32cdbc"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/UniRobot": {
-      "bytes": 417,
-      "sha256": "23dba52c2d1cb332db6225304818d85488f110a668ddcdbfd7f0438afe37794b"
-    },
-    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/adam": {
-      "bytes": 75,
-      "sha256": "b21efbf56fd7d58470e7ce4759c6ef9f23949706b269f2d777832204658ee0dd"
-    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/anika": {
       "bytes": 493,
       "sha256": "228771ce84cad16a089e0b23efe2e69edf25f1ab7c0cb3a50d366ac70e82fbbd"
@@ -2289,6 +2225,10 @@
       "bytes": 512,
       "sha256": "3ba724be6aab2fc1a084b25cdb16f469250eb9de4c6c0924a18788d0246fc32f"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Annie": {
+      "bytes": 315,
+      "sha256": "40f0f829c5c6e7abf4a02a21f128a572756d6f6693014c26d09a5c29ede5ec33"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/announcer": {
       "bytes": 300,
       "sha256": "4af6a6748c720cbbaac1e3dcac17bb3bc7a4c553499ec7ee69e054db51a50de3"
@@ -2296,6 +2236,10 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/antonio": {
       "bytes": 381,
       "sha256": "c90477080cd9aa9c384770c0ec18901d01e9851f1bc7d15526a2565a3b0c4da5"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/AnxiousAndy": {
+      "bytes": 361,
+      "sha256": "7dfe126f517b76cc78269618dbee2c30d324bea9460b400938756ec93995eaf8"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/aunty": {
       "bytes": 358,
@@ -2324,6 +2268,18 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/david": {
       "bytes": 112,
       "sha256": "50b5cb5f61a50f5ff5299dd22e5d645446746dbc36909595f6ae47bac0bda9c3"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Demonic": {
+      "bytes": 3858,
+      "sha256": "241b0e78362bd3208bb586b65bdf52330e1e8322f8f226c4790c4abeb47cfb09"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Denis": {
+      "bytes": 305,
+      "sha256": "a09fe9f7a4e478d2ba1e139c2995633e2b99de9abdaaa82307954599b0e3d6fd"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Diogo": {
+      "bytes": 379,
+      "sha256": "a4a17c453d13242b48783c247816bff8d2cf7bc8931c3f8237887d88a2881b18"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/ed": {
       "bytes": 287,
@@ -2361,6 +2317,14 @@
       "bytes": 149,
       "sha256": "fa2f9c2918f351499037f6bffb25294d9b781b2785d9772a8ae3293c0c0037fe"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Gene": {
+      "bytes": 281,
+      "sha256": "06258dae680cde2122a4939dbd4f23ed4ea145b7475068bf7dd4d466090afd2a"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Gene2": {
+      "bytes": 283,
+      "sha256": "bcdb3039296eea37398e4423dc9bb6849cda9c5c812b83702ebc49682c649f57"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/grandma": {
       "bytes": 263,
       "sha256": "e033d57ba9b098971fdb995c13830f9c709206add081c586daaec323ff69a392"
@@ -2372,6 +2336,14 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/gustave": {
       "bytes": 253,
       "sha256": "5fa89cf8625cd460b9309748eca019ab5b325a04dccbd29f1a9b2a00caa2e848"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Henrique": {
+      "bytes": 381,
+      "sha256": "5c6bf1cf5b6bc7c7d48f2a8368ae348c6ff64232c047f40f9d9a6e6824b4ce6a"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Hugo": {
+      "bytes": 378,
+      "sha256": "906acbef890dc4da67cb54b5b0ddc2cab7ee308a95d350c899f0b0cb6a83dd5f"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/ian": {
       "bytes": 3168,
@@ -2392,6 +2364,10 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/iven4": {
       "bytes": 261,
       "sha256": "11b3d46c01d4307eedcb60bd8dbcc73a40f3eb86c289176d6fd5bb418223b92f"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Jacky": {
+      "bytes": 267,
+      "sha256": "41884ed9b66160aeb5a0dc418370a59fe39ead0013d93e023e6d607ef01c1a6e"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/john": {
       "bytes": 3186,
@@ -2424,6 +2400,10 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/klatt6": {
       "bytes": 39,
       "sha256": "7d3930cd97ef7a0732f2e19f53f84e480f2d441d263390647b92bb0b4c645d05"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Lee": {
+      "bytes": 338,
+      "sha256": "a1584887cddb40c10e04992fb770025b52e66b70504656094f80975f1d6bbf6b"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/linda": {
       "bytes": 350,
@@ -2465,9 +2445,21 @@
       "bytes": 251,
       "sha256": "3238a933a17c40c61cdd385c0e742bf54c42c008f4110d4b0353a6ae72a5d1a0"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Marco": {
+      "bytes": 467,
+      "sha256": "04025677360c0270f094bbb6716b83c8284902f6da9b496bedbbf590963835fb"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mario": {
+      "bytes": 270,
+      "sha256": "a94ac65d132030df496e8aa364d5cde5f2eafa4b6b3ae361a2901d512c6029d8"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/max": {
       "bytes": 225,
       "sha256": "c88f70a60a19e76a6774dfbd7664be639b9aa8aa587c680834c305ffa434aaaf"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Michael": {
+      "bytes": 270,
+      "sha256": "4409be23ef5fedf4c8bffbfaa8a802a342824d7e97f1d92938336a25f92f0ebe"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/michel": {
       "bytes": 404,
@@ -2477,9 +2469,21 @@
       "bytes": 382,
       "sha256": "9c8c2bbe9fba6d1f06eb63ee67d98d7ebb8846b2bf13847a9b359c90ba9fa8fe"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mike": {
+      "bytes": 112,
+      "sha256": "8999b264606c0af23d346a877e10ca05aa757f7ea433e6cfcb3bef50a56ba2cf"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/mike2": {
       "bytes": 188,
       "sha256": "274ebc5df252b3258e8996f1276137b2cf9d6e5006e1145a5172997284f1dba0"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Mr serious": {
+      "bytes": 3193,
+      "sha256": "794abd78deb07ce9b03419d20f7744df4c0151d5abff7981217e9d0926a2f240"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Nguyen": {
+      "bytes": 280,
+      "sha256": "4f3d557d9c045080f56022a96e5b3659c4d1caa5fa1d702e12d3ef6bec2e3a45"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/norbert": {
       "bytes": 3189,
@@ -2500,6 +2504,22 @@
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/quincy": {
       "bytes": 354,
       "sha256": "e9945bee7b4f3240221866f497bf2511a886ed7702d8389688a03c2ea120caf0"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Reed": {
+      "bytes": 202,
+      "sha256": "727dbc3f6bff0be4dd7d0438f66d3bb82cff68ed148cf52cb58e73314aaec1e4"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax": {
+      "bytes": 233,
+      "sha256": "7ddc7a57711ccd7a736540f14271adadf1e2e0422941ecaa7cc43ab87f8e2017"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax2": {
+      "bytes": 435,
+      "sha256": "3de5e414d4b2ef082a7b974bb7ede94937e93b5b873d2b2f7928b19d30745180"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/RicishayMax3": {
+      "bytes": 435,
+      "sha256": "36d20550b68a8c229d34d956657b7d642929962f7e5d4fddd6396af9e5378b56"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/rob": {
       "bytes": 265,
@@ -2561,9 +2581,21 @@
       "bytes": 377,
       "sha256": "a7d796211b6969ba92213f89de54b053890306af774424ee38fb02ace45e852d"
     },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Storm": {
+      "bytes": 420,
+      "sha256": "e817c7d1ce10de527ebc19c0835f580cb584c3ae7d36d30a4f414482602e7b89"
+    },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/travis": {
       "bytes": 383,
       "sha256": "7d5a34be05778ee850d97b0491a62db7683c058d660ff2afc71c08c87360f30d"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/Tweaky": {
+      "bytes": 3189,
+      "sha256": "c34d1c1d8b7922ceb886b95ad6ab534ca048f9c47e19698ec2aae5cf0c32cdbc"
+    },
+    "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/UniRobot": {
+      "bytes": 417,
+      "sha256": "23dba52c2d1cb332db6225304818d85488f110a668ddcdbfd7f0438afe37794b"
     },
     "rust/bin/piper-aarch64/espeak-ng-data/voices/!v/victor": {
       "bytes": 253,
@@ -2585,6 +2617,10 @@
       "bytes": 563571,
       "sha256": "1d26afa203034698772107abfff1b53acbee30434700a4d2b75dee98951588f8"
     },
+    "rust/bin/piper-aarch64/ESPEAK_NG_COPYING.txt": {
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
     "rust/bin/piper-aarch64/libespeak-ng.so.1": {
       "bytes": 625120,
       "sha256": "a5d3d909de6693adad49cc6067f56bbfbfdf5c937cda0761f15f5123cc136714"
@@ -2601,9 +2637,25 @@
       "bytes": 10261536,
       "sha256": "9f27090af3e0f661913af048a739632a3f577b3233512551d8c90580ccad4aa8"
     },
+    "rust/bin/piper-aarch64/ONNXRUNTIME_LICENSE.txt": {
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    "rust/bin/piper-aarch64/ONNXRUNTIME_THIRD_PARTY.txt": {
+      "bytes": 299762,
+      "sha256": "cc63920441c5681cfb1663caf1de1858349b517fc1bed9ca669a85bc526cd13e"
+    },
     "rust/bin/piper-aarch64/piper": {
       "bytes": 5283040,
       "sha256": "0c44a6360a21367b5d03b8656c3e274f4de715f6533245d8c1f17c242631912b"
+    },
+    "rust/bin/piper-aarch64/PIPER_LICENSE.txt": {
+      "bytes": 1071,
+      "sha256": "4cd71dece7037f1d6d93cce7570c57ab75ea9ac566fd4990be2f3ab08d15b47f"
+    },
+    "rust/bin/piper-aarch64/PIPER_PHONEMIZE_LICENSE.txt": {
+      "bytes": 1071,
+      "sha256": "13746d509d74e55ea2265fbef204bb7cdbf84a8315b0207e988326cb54387028"
     },
     "rust/bin/piper-aarch64/release_asset.json": {
       "bytes": 613,
@@ -2613,13 +2665,13 @@
       "bytes": 1044,
       "sha256": "891dc6a3dc510fd36190b62be8d76a3cb2497c4569d5e89328920bb082e19a93"
     },
-    "rust/lib/ONNXRUNTIME_LICENSE.txt": {
-      "bytes": 1073,
-      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    "rust/bin/piper-aarch64/UPSTREAM_SOURCES.txt": {
+      "bytes": 334,
+      "sha256": "0ceb0cc80ab64c3dadb95b04e4efef541f4206c97e00316b0224efc99a721730"
     },
-    "rust/lib/ONNXRUNTIME_THIRD_PARTY_NOTICES.txt": {
-      "bytes": 326866,
-      "sha256": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc"
+    "rust/CAI_NUT_MO_RUST_PI4.sh": {
+      "bytes": 2522,
+      "sha256": "9a7899d650d240befcae363bb5cfad0288d151adb2c4aa44b23f5efd3b2a382c"
     },
     "rust/lib/libonnxruntime.so.1.23.2": {
       "bytes": 18693384,
@@ -2628,6 +2680,22 @@
     "rust/lib/libonnxruntime_providers_shared.so": {
       "bytes": 198792,
       "sha256": "3b6be288fbfb7dff8770d08a23defdde18e8f7e0f5a2b344a0e5e238c999ea88"
+    },
+    "rust/lib/ONNXRUNTIME_LICENSE.txt": {
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    "rust/lib/ONNXRUNTIME_THIRD_PARTY_NOTICES.txt": {
+      "bytes": 326866,
+      "sha256": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc"
+    },
+    "rust/MO_RUST_PI4.sh": {
+      "bytes": 4874,
+      "sha256": "df33f4d37b799fedd387e674811ccdc298227366c8a4bed0ff698568836ca0c6"
+    },
+    "scripts/build_rust_pi4.sh": {
+      "bytes": 2087,
+      "sha256": "3969da0b22a98c838c029b31d9d4e61f2474bb57e910fd4fcbdf161e74dc2715"
     },
     "scripts/launch_pi4.sh": {
       "bytes": 5462,
@@ -2638,8 +2706,8 @@
       "sha256": "803e25474a4b5f4136087449910ab3e5f69339c3b5d2a34ebdc9b8269fb97f82"
     },
     "scripts/setup_pi4.sh": {
-      "bytes": 2804,
-      "sha256": "247404245aa0d1d26c790d76b082662f0601072ed965b5a27073e27dd92d0954"
+      "bytes": 2846,
+      "sha256": "85756a26f3e2a2ac115c2417041644375bdbed83c62f5683d06b954f009bda47"
     },
     "scripts/setup_pi_sensors.sh": {
       "bytes": 675,
@@ -2668,70 +2736,6 @@
     "tools/target_acceptance.py": {
       "bytes": 19667,
       "sha256": "87232106cd355e35b550774439b009d4eb32e3fcf4ed41f519a07b5f0347a5de"
-    },
-    "assets/real_sounds/catalog/everyday_doorbell.wav": {
-      "bytes": 115244,
-      "sha256": "713475397acc1d0fff9c9791d1c2d9bd141da84e19ca2c793ef517ca7439bda2"
-    },
-    "assets/real_sounds/catalog/everyday_kettle.wav": {
-      "bytes": 115244,
-      "sha256": "f3b9a707b6fdf8636ac35a6facec53335655772435461682a2d566103e62751c"
-    },
-    "assets/real_sounds/catalog/everyday_vacuum_cleaner.wav": {
-      "bytes": 115244,
-      "sha256": "cc31e8ccdb14acc3b9e06056c9a35352bb9967d6a0bf62ff5d80328f9101d12f"
-    },
-    "assets/real_sounds/catalog/everyday_washing_machine.wav": {
-      "bytes": 115244,
-      "sha256": "e6c216eceba83c5435d7b6e4c96b4c9ebe386ee9d81344d66f0eeb5ff860e716"
-    },
-    "models/p10_balanced_prompts.npz": {
-      "bytes": 40982,
-      "sha256": "b234dc20bb791a7b5969496cb18caaedc230244815eb3d2df58ceb22f393cea0"
-    },
-    "bioacoustic/audio_events.py": {
-      "bytes": 15313,
-      "sha256": "9ef648430d0550b468f766ae3a29cdf4c038bc7616eeff8c693e159cc0f2199f"
-    },
-    "docs/AUDIO_EVENT_DETECTION.md": {
-      "bytes": 2484,
-      "sha256": "1ff56ace984cf7fb8550af91a17813acafa4b2d9e3154322ecb831e33b4b5456"
-    },
-    "docs/OBJECT_MODEL_TRAINING.md": {
-      "bytes": 2524,
-      "sha256": "c802eec38299027f3e0d656add908a607a0f94bd155c09f8882450cae410be11"
-    },
-    "assets/audio_events/yamnet.onnx": {
-      "bytes": 25789,
-      "sha256": "970ea63f4dc1aa33c86ef7d61d854319fdfe6bdd078f5b3d674ee1db5dd96471"
-    },
-    "assets/audio_events/yamnet.data": {
-      "bytes": 14915108,
-      "sha256": "1d6dff488da4712190e10f1c841252aa58011381132d0126dcd5ee56a4e7ed31"
-    },
-    "assets/audio_events/labels.txt": {
-      "bytes": 6230,
-      "sha256": "8e1267a120c1932b7273c0d0e0c5529edbb9a35512b437b1c8982baa59047051"
-    },
-    "assets/audio_events/metadata.json": {
-      "bytes": 910,
-      "sha256": "ee4cc52a90680e5f1d9b0bf8c8a74fe3c939aee97fd3b468efe88d57e941649b"
-    },
-    "assets/audio_events/SOURCE_AND_LICENSES.md": {
-      "bytes": 2783,
-      "sha256": "bc5a6ca07e3902c6d2cbb3e6edbcdadecedcf5e26920dfa2fb045e3642428c48"
-    },
-    "assets/audio_events/LICENSE_APACHE_2.0.txt": {
-      "bytes": 11358,
-      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
-    },
-    "bioacoustic/corridor_sensors.py": {
-      "bytes": 7589,
-      "sha256": "e7df889ec2de63cca5c2d5ddd161b5b10cbda1b837f0d7ea16b767e665a44730"
-    },
-    "docs/CORRIDOR_ASSIST.md": {
-      "bytes": 2187,
-      "sha256": "6ecf0327f2bd04984f813602bdd7f1aa38ce08a7f618d01ea2810b6e216a8d03"
     }
   },
   "historical_checks_not_revalidated_after_current_edits": {

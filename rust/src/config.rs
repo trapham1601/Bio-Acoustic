@@ -2,6 +2,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
+    collections::HashSet,
     fs,
     path::{Path, PathBuf},
 };
@@ -157,6 +158,32 @@ pub struct AudioConfig {
     pub real_sounds_dir: Option<PathBuf>,
 }
 
+#[derive(Deserialize, Debug, Clone, Default)]
+#[serde(default)]
+pub struct AudioEventsConfig {
+    pub enabled: bool,
+    pub model: PathBuf,
+    pub labels: PathBuf,
+    pub sample_rate: u32,
+    pub analysis_interval_s: f64,
+    pub window_s: f64,
+    pub cooldown_s: f64,
+    pub min_event_gap_s: f64,
+    pub cpu_threads: usize,
+    pub rules: Vec<AudioEventRule>,
+}
+
+#[derive(Deserialize, Debug, Clone)]
+pub struct AudioEventRule {
+    pub id: String,
+    pub label: String,
+    pub labels: Vec<String>,
+    pub phrase_vi: String,
+    pub threshold: f32,
+    pub confirm_windows: usize,
+    pub cooldown_s: f64,
+}
+
 #[derive(Deserialize, Debug, Clone)]
 pub struct TrackerConfig {
     pub max_age_frames: u64,
@@ -218,6 +245,8 @@ pub struct Profile {
     pub tracker: TrackerConfig,
     pub scene: SceneConfig,
     pub audio: AudioConfig,
+    #[serde(default)]
+    pub audio_events: AudioEventsConfig,
     pub hrtf: HrtfConfig,
     #[serde(default)]
     pub surfaces: Value,
@@ -237,6 +266,12 @@ impl Profile {
         profile.hrtf.file = project_root.join(&profile.hrtf.file);
         if let Some(dir) = profile.audio.real_sounds_dir.as_mut() {
             *dir = project_root.join(&dir);
+        }
+        if !profile.audio_events.model.as_os_str().is_empty() {
+            profile.audio_events.model = project_root.join(&profile.audio_events.model);
+        }
+        if !profile.audio_events.labels.as_os_str().is_empty() {
+            profile.audio_events.labels = project_root.join(&profile.audio_events.labels);
         }
         profile.validate()?;
         Ok(profile)
@@ -296,6 +331,9 @@ impl Profile {
             .all(|seconds| seconds.is_finite() && seconds >= 0.0),
             "Speech intervals must be finite and nonnegative"
         );
+        if self.audio_events.enabled {
+            validate_audio_events(&self.audio_events)?;
+        }
         ensure!(
             self.sensors.i2c_bus <= 7
                 && self.sensors.poll_hz.is_finite()
@@ -360,4 +398,35 @@ impl Profile {
         }
         Ok(())
     }
+}
+
+pub fn validate_audio_events(config: &AudioEventsConfig) -> Result<()> {
+    ensure!(config.model.is_file(), "YAMNet model missing: {}", config.model.display());
+    ensure!(config.labels.is_file(), "YAMNet labels missing: {}", config.labels.display());
+    ensure!(
+        config.sample_rate == 0 || (16_000..=96_000).contains(&config.sample_rate),
+        "Microphone sample rate must be 0 (device default) or between 16 kHz and 96 kHz"
+    );
+    ensure!(
+        config.analysis_interval_s.is_finite() && (0.25..=2.0).contains(&config.analysis_interval_s)
+            && config.window_s.is_finite() && (0.96..=2.0).contains(&config.window_s)
+            && config.cooldown_s.is_finite() && (1.0..=600.0).contains(&config.cooldown_s)
+            && config.min_event_gap_s.is_finite() && (0.0..=60.0).contains(&config.min_event_gap_s)
+            && (1..=8).contains(&config.cpu_threads),
+        "Invalid microphone window, interval, cooldown, or CPU thread count"
+    );
+    ensure!(!config.rules.is_empty(), "At least one microphone event rule is required");
+    let mut ids = HashSet::new();
+    for rule in &config.rules {
+        ensure!(
+            !rule.id.trim().is_empty() && ids.insert(rule.id.to_lowercase())
+                && !rule.label.trim().is_empty() && !rule.phrase_vi.trim().is_empty()
+                && !rule.labels.is_empty() && rule.threshold.is_finite()
+                && (0.0..=1.0).contains(&rule.threshold) && rule.threshold > 0.0
+                && (1..=16).contains(&rule.confirm_windows)
+                && rule.cooldown_s.is_finite() && (1.0..=600.0).contains(&rule.cooldown_s),
+            "Invalid or duplicate microphone event rule: {}", rule.id
+        );
+    }
+    Ok(())
 }
