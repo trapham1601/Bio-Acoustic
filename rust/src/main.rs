@@ -373,7 +373,7 @@ fn main() -> Result<()> {
                 Some(AudioEventMonitor::open(
                     &profile.audio_events,
                     audio_input_device.as_deref(),
-                    playback.as_ref().map(LiveOutput::sender),
+                    playback.as_ref().filter(|_| !profile.audio.speech_front_only).map(LiveOutput::sender),
                 )?)
             } else {
                 None

@@ -108,17 +108,21 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
     tts.volume=cfg["audio"].get("volume",0.35)
     tts.min_silence_s=float(cfg["audio"].get("speech_pause_s",8.0))
     audio_event_cfg=cfg.get("audio_events",{})
+    front_only=bool(cfg["audio"].get("speech_front_only",False))
     audio_event_monitor=None
     audio_event_error=None
     audio_event_track_ids={rule["id"]:-20000-index
                            for index,rule in enumerate(audio_event_cfg.get("rules",[]))}
 
     def queue_audio_event(event):
-        accepted=tts.announce(audio_event_track_ids[event.event_id],event.phrase_vi)
+        accepted=(not front_only and
+                  tts.announce(audio_event_track_ids[event.event_id],event.phrase_vi))
         print("MIC_AUDIO_EVENT",json.dumps({"id":event.event_id,"label":event.label,
               "confidence":round(event.confidence,3),"tts_queued":accepted},ensure_ascii=False),flush=True)
 
     speech_mode=cfg["audio"].get("speech_mode","alerts_only")
+    if front_only:
+        speech_mode="alerts_only"
     speech_modes = ("alerts_only", "objects_and_alerts", "descriptions")
     if speech_mode not in speech_modes:
         raise ValueError(f"audio.speech_mode phải là một trong các giá trị {speech_modes}")
@@ -130,7 +134,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
         stable_s=cfg["audio"].get("speech_stable_s",1.5),
         obstruction_stable_s=cfg["audio"].get("obstruction_stable_s",0.0),
         obstruction_min_gap_s=cfg["audio"].get("obstruction_min_gap_s",2.0),
-        obstruction_repeat_s=cfg["audio"].get("obstruction_repeat_s",15.0))
+        obstruction_repeat_s=cfg["audio"].get("obstruction_repeat_s",15.0),
+        front_only=front_only)
     corridor_speech=CorridorSpeechPolicy(
         stable_s=cfg.get('corridor_assist',{}).get('speech_stable_s',.35),
         repeat_s=cfg.get('corridor_assist',{}).get('speech_repeat_s',60.0),
@@ -438,7 +443,8 @@ def execute(cfg,headless=False,no_audio=False,seconds=0):
             if tts.enabled:
                 prior_speech_key=alert_speech.pending_key
                 phrase=alert_speech.candidate(assessment,system_state,perception_now)
-                corridor_phrase=corridor_speech.candidate(corridor_candidate,perception_now)
+                corridor_phrase=(None if front_only else
+                                 corridor_speech.candidate(corridor_candidate,perception_now))
                 if prior_speech_key != alert_speech.pending_key:
                     cancel=getattr(tts,"cancel",None)
                     if cancel is not None:

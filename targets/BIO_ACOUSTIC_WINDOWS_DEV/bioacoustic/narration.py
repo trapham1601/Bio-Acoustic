@@ -156,7 +156,8 @@ class AlertSpeechPolicy:
 
     def __init__(self, cooldown_s=25.0, repeat_s=90.0, stable_s=1.5,
                  obstruction_stable_s=0.25, obstruction_min_gap_s=2.0,
-                 obstruction_repeat_s=15.0):
+                 obstruction_repeat_s=15.0, front_only=False):
+        self.front_only=bool(front_only)
         self.cooldown_s = float(cooldown_s)
         self.repeat_s = float(repeat_s)
         self.stable_s = float(stable_s)
@@ -177,6 +178,13 @@ class AlertSpeechPolicy:
 
         if now is None:
             now = time.monotonic()
+        if self.front_only:
+            if (assessment.status != "POSSIBLE_OBSTRUCTION" or
+                    assessment.direction != "FRONT" or health_state in
+                    ("BOOT", "CAMERA_MISSING", "CAMERA_DARK", "CAMERA_SLOW")):
+                self.pending_key, self.pending_since = None, None
+                return None
+            health_state="READY"
         failures = {"CAMERA_MISSING", "CAMERA_DARK", "CAMERA_SLOW",
                     "DETECTOR_STALE"}
         if health_state == "BOOT":

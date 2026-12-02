@@ -4,9 +4,14 @@ Bản phát triển dùng mã Rust, thư viện ONNX Runtime gốc và tài nguy
 
 ## Mở bằng một nút
 
+Hồ sơ hiện bật `audio.speech_front_only=true` và `speech_mode=alerts_only`:
+TTS chỉ đọc cảnh báo vật cản hoặc tường phía trước. Tên vật thể, mô tả,
+thông báo hai bên, tình trạng thiết bị và sự kiện YAMNet không được đọc.
+Âm thanh vật thể vẫn hoạt động; YAMNet vẫn có thể phân loại và ghi sự kiện.
+
 - Windows. Mở `MO_RUST_WINDOWS.cmd` trong thư mục `rust/`. Nút gọi hồ sơ P10 CUDA, máy quay và đầu ra mặc định của Windows. Thêm `--check` khi cần xác minh tài nguyên từ dòng lệnh. Chạy `MO_RUST_WINDOWS.cmd --check-camera` để đo riêng hình máy quay qua Media Foundation, không tải mô hình hoặc mở âm thanh. Nhật ký phiên nằm ngoài mã nguồn tại `Documents/BIO-ACOUSTIC/Archive/sessions/windows-rust`.
 - Raspberry Pi OS 64-bit. Thư mục `targets/BIO_ACOUSTIC_PI4_DEV` có sẵn bản ARM64, trình khởi chạy và ONNX Runtime. Chạy `bash scripts/setup_pi4.sh` bằng tài khoản trên môi trường đồ họa để cài mục khởi chạy. Sau đó mở **BIO-ACOUSTIC Rust Pi 4** trong menu ứng dụng hoặc mở tệp `rust/00_MO_BIO_ACOUSTIC_RUST_PI4.desktop`. Có thể tạo lại biểu tượng bằng `bash rust/CAI_NUT_MO_RUST_PI4.sh` sau khi chuyển thư mục.
-- Tệp thực thi ARM64 đóng gói sẵn cần được dựng lại để có YAMNet: từ bản sao kho mã đầy đủ, chạy `bash scripts/build_rust_pi4.sh` trong thư mục đích Pi sau khi cài Rust 1.88 trở lên. Tập lệnh sao lưu tệp hiện tại trước khi thay.
+- Tệp thực thi ARM64 đóng gói sẵn cần được dựng lại để có YAMNet và quy tắc TTS chỉ cảnh báo phía trước: từ bản sao kho mã đầy đủ, chạy `bash scripts/build_rust_pi4.sh` trong thư mục đích Pi sau khi cài Rust 1.88 trở lên. Tập lệnh sao lưu tệp hiện tại trước khi thay.
 - Nhấn Ctrl+C để dừng. `bash rust/MO_RUST_PI4.sh --check` kiểm tra tệp trên AArch64. Bản thử phát âm thanh qua ALSA mặc định và dùng bộ câu Piper có sẵn. Có thể đặt `BIO_RUST_PIPER_EXE` tới chương trình Piper gốc để tạo câu ngoài bộ nhớ đệm.
 
 ## Chạy bằng dòng lệnh trên Windows

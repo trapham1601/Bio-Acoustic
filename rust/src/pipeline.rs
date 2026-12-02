@@ -392,13 +392,15 @@ pub fn run(
         let playback = playback.clone();
         let preview = preview.clone();
         let mut warnings = profile.audio.speech_enabled.then(|| {
-            AlertSpeechPolicy::new(
+            let mut policy = AlertSpeechPolicy::new(
                 profile.audio.speech_cooldown_s,
                 profile.audio.speech_repeat_s,
                 profile.audio.speech_stable_s,
-            )
+            );
+            policy.front_only = profile.audio.speech_front_only;
+            policy
         });
-        let mut corridor_speech=profile.audio.speech_enabled.then(|| {
+        let mut corridor_speech=(profile.audio.speech_enabled && !profile.audio.speech_front_only).then(|| {
             CorridorSpeechPolicy::new(1.5,60.0,2.5)
         });
         thread::spawn(move || {
@@ -859,7 +861,7 @@ pub fn run(
                     detector_ms: last_result_ms, detector_fps: detected as f64 / now_s.max(0.001), objects: overlays });
             }
             let mut candidates = Vec::<Value>::new();
-            if profile.audio.speech_enabled {
+            if profile.audio.speech_enabled && !profile.audio.speech_front_only {
                 match profile.audio.speech_mode {
                     SpeechMode::ObjectsAndAlerts => {
                         speech.observe(&speech_input, now_s);

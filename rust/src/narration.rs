@@ -377,6 +377,7 @@ enum AlertKey {
 /// Yêu cầu bằng chứng ổn định và áp dụng chung thời gian chờ giữa các cảnh báo.
 #[derive(Debug)]
 pub struct AlertSpeechPolicy {
+    pub front_only: bool,
     cooldown_s: f64,
     repeat_s: f64,
     stable_s: f64,
@@ -394,6 +395,7 @@ impl Default for AlertSpeechPolicy {
 impl AlertSpeechPolicy {
     pub fn new(cooldown_s: f64, repeat_s: f64, stable_s: f64) -> Self {
         Self {
+            front_only: false,
             cooldown_s,
             repeat_s,
             stable_s,
@@ -409,6 +411,12 @@ impl AlertSpeechPolicy {
         health: &str,
         now_s: f64,
     ) -> Option<String> {
+        if self.front_only && (hazard.status != "POSSIBLE_OBSTRUCTION" || hazard.direction != "FRONT"
+            || matches!(health, "BOOT" | "CAMERA_MISSING" | "CAMERA_DARK" | "CAMERA_SLOW")) {
+            self.pending = None;
+            return None;
+        }
+        let health = if self.front_only { "READY" } else { health };
         let warning = match health {
             "BOOT" => None,
             "DEPTH_STALE" => Some((
@@ -565,6 +573,32 @@ mod tests {
             (1, "chai, bên trái, chưa xác định được khoảng cách, chiếm vùng lớn trong hình".into()),
         ]);
         assert!(policy.candidates(&[bottle], 2.0).is_empty());
+    }
+
+    #[test]
+    fn front_only_mode_suppresses_sides_and_fault_speech_but_keeps_front_warnings() {
+        for (status, direction, health) in [
+            ("POSSIBLE_OBSTRUCTION", "LEFT", "READY"),
+            ("POSSIBLE_OBSTRUCTION", "RIGHT", "READY"),
+            ("POSSIBLE_OBSTRUCTION", "UNKNOWN", "READY"),
+            ("PERCEPTION_UNAVAILABLE", "UNKNOWN", "CAMERA_MISSING"),
+            ("UNCERTAIN", "UNKNOWN", "DEPTH_STALE"),
+            ("POSSIBLE_OBSTRUCTION", "FRONT", "CAMERA_DARK"),
+        ] {
+            let mut policy = AlertSpeechPolicy::default();
+            policy.front_only = true;
+            let hazard = HazardObservation { status, direction, label: "wall" };
+            assert!(policy.candidate(hazard, health, 0.0).is_none());
+            assert!(policy.candidate(hazard, health, 60.0).is_none());
+        }
+        for label in ["wall", "corner of wall", "chair"] {
+            let mut policy = AlertSpeechPolicy::default();
+            policy.front_only = true;
+            let hazard = HazardObservation { status: "POSSIBLE_OBSTRUCTION", direction: "FRONT", label };
+            assert!(policy.candidate(hazard, "DEPTH_STALE", 0.0).is_none());
+            assert!(policy.candidate(hazard, "DEPTH_STALE", 2.0).is_some());
+            assert!(policy.candidate(hazard, "READY", 2.1).is_none());
+        }
     }
 
     #[test]

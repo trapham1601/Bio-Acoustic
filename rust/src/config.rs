@@ -145,6 +145,8 @@ pub struct AudioConfig {
     pub enabled: bool,
     #[serde(default)]
     pub speech_enabled: bool,
+    #[serde(default)]
+    pub speech_front_only: bool,
     #[serde(default = "speech_output_gain")]
     pub volume: f32,
     #[serde(default)]
