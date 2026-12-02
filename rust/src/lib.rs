@@ -15,3 +15,4 @@ pub mod native_audio;
 pub mod windows_models;
 pub mod engines;
 pub mod semantic;
+pub mod preview;

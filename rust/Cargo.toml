@@ -30,6 +30,7 @@ sha2 = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 nokhwa = { version = "=0.10.11", default-features = false, features = ["input-msmf", "output-threaded"], optional = true }
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 nokhwa = { version = "=0.10.11", default-features = false, features = ["input-v4l", "output-threaded"], optional = true }

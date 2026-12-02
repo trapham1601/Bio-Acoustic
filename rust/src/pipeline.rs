@@ -7,6 +7,7 @@ use crate::{
     engines::Engines,
     hazard::{corridor_candidate as depth_corridor_candidate, Direction, HazardMonitor, HazardState, RelativeSample, observe_depth},
     live_audio::OutputHandle,
+    preview::{PreviewHandle, Capture, ResultFrame, Overlay},
     narration::{
         AlertSpeechPolicy, AnnouncementPolicy, CorridorSpeechPolicy, DistanceBand, HazardObservation, ObjectSpeechPolicy,
         SpeechObservation,
@@ -207,6 +208,7 @@ pub fn run(
     seconds: u64,
     cue_dir: Option<&Path>,
     playback: Option<OutputHandle>,
+    preview: Option<PreviewHandle>,
 ) -> Result<()> {
     let Engines { mut detector, depth, semantics } = models;
     let cue_config = if let Some(dir) = cue_dir {
@@ -222,7 +224,8 @@ pub fn run(
     } else {
         None
     };
-    let stop = Arc::new(AtomicBool::new(false));
+    let stop = preview.as_ref().map(|view| view.stop.clone())
+        .unwrap_or_else(|| Arc::new(AtomicBool::new(false)));
     let requested_stop = stop.clone();
     ctrlc::set_handler(move || requested_stop.store(true, Ordering::Relaxed))?;
     let detector_run = Arc::new(ort::session::RunOptions::new()?);
@@ -296,6 +299,7 @@ pub fn run(
 
     let cam_thread = {
         let (latest, stop, usable) = (latest.clone(), stop.clone(), usable.clone());
+        let preview = preview.clone();
         let config = profile.camera.clone();
         thread::spawn(move || -> Result<()> {
             let mut seq = 0;
@@ -353,6 +357,9 @@ pub fn run(
                 }
                 last_status = status;
                 last_scene.clone_from(&scene);
+                if let Some(view) = &preview {
+                    view.camera(Capture { image: pixels.clone(), epoch, at, fps: usable_fps, status });
+                }
                 latest.write(Frame {
                     seq,
                     at,
@@ -383,6 +390,7 @@ pub fn run(
         let depth_enabled = profile.depth.enabled;
         let depth_gap = Duration::from_millis(profile.depth.max_frame_gap_ms);
         let playback = playback.clone();
+        let preview = preview.clone();
         let mut warnings = profile.audio.speech_enabled.then(|| {
             AlertSpeechPolicy::new(
                 profile.audio.speech_cooldown_s,
@@ -508,6 +516,7 @@ pub fn run(
                     (_, _) => camera_health,
                 };
                 let key = (status, direction, source, label, health, corridor_candidate);
+                if let Some(view) = &preview { view.hazard(status, direction, label, corridor_candidate); }
                 if last_event != Some(key) {
                     println!(
                         "{}",
@@ -777,6 +786,7 @@ pub fn run(
             }
             tracker.advance(detected, detections);
             let mut observations = Vec::new();
+            let mut overlays = Vec::new();
             let mut speech_input = Vec::new();
             for track in tracker
                 .items
@@ -803,6 +813,14 @@ pub fn run(
                                          "elevation_deg":elevation,"relative_depth":closeness,
                     "estimated_m_unverified":depth.as_ref().and_then(|sample| sample.estimated_meters.as_ref())
                         .and_then(|map| map.object_closeness(detection.box_xyxy)), "distance_m":null}));
+                if fresh && (!semantic || cue_captured_at == frame.at) {
+                    let name = crate::narration::name_vi(detection.class_name).unwrap_or(detection.class_name);
+                    let estimate = depth.as_ref().and_then(|sample| sample.estimated_meters.as_ref())
+                        .and_then(|map| map.object_closeness(detection.box_xyxy));
+                    let range = estimate.map(|m| format!(" · ≈{m:.1} m (ước lượng)")).unwrap_or_default();
+                    overlays.push(Overlay { bounds: detection.box_xyxy,
+                        text: format!("{name} · {:.0}%{range}", detection.confidence * 100.0) });
+                }
                 if fresh && detection.class_id >= 0 {
                     if let Some((sender, _)) = &cue_worker {
                         if !queued_cues.contains(&track.id)
@@ -836,6 +854,10 @@ pub fn run(
             }
             queued_cues.retain(|id| tracker.items.iter().any(|track| track.id == *id));
             let now_s = started.elapsed().as_secs_f64();
+            if let Some(view) = &preview {
+                view.result(ResultFrame { image: pixels.clone(), epoch: frame.epoch, at: frame.at,
+                    detector_ms: last_result_ms, detector_fps: detected as f64 / now_s.max(0.001), objects: overlays });
+            }
             let mut candidates = Vec::<Value>::new();
             if profile.audio.speech_enabled {
                 match profile.audio.speech_mode {

@@ -138,8 +138,11 @@ try {
         if ($LASTEXITCODE -ne 0 -or $capabilityText -notmatch '(?m)^\s+--audio-events\s*$') {
             throw 'Tệp chạy Rust chưa có tính năng YAMNet dùng micrô. Chạy powershell -ExecutionPolicy Bypass -File .\rust\build_windows.ps1 để cập nhật tệp chạy.'
         }
+        if ($capabilityText -notmatch '(?m)^\s+--preview\s*$') {
+            throw 'Tệp chạy Rust chưa có cửa sổ xem camera. Chạy rust\build_windows.ps1 để cập nhật.'
+        }
         $cues = Join-Path $run.FullName 'cues'
-        $runArgs = @('run', '--camera', '--seconds', '0', '--audio-device', 'default', '--cues-dir', $cues, '--audio-events')
+        $runArgs = @('run', '--camera', '--preview', '--seconds', '0', '--audio-device', 'default', '--cues-dir', $cues, '--audio-events')
         if (-not [string]::IsNullOrWhiteSpace($env:BIO_RUST_MIC_DEVICE)) {
             $runArgs += @('--audio-input-device', $env:BIO_RUST_MIC_DEVICE)
         }

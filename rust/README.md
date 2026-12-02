@@ -11,6 +11,14 @@ Bản phát triển dùng mã Rust, thư viện ONNX Runtime gốc và tài nguy
 
 ## Chạy bằng dòng lệnh trên Windows
 
+Hai nút mở Rust Windows bật sẵn cửa sổ **Xem trực tiếp camera**. Cửa sổ dùng
+khung hình đã có trong luồng Rust, hiển thị tên vật thể tiếng Việt, độ tin cậy,
+khoảng cách ước lượng khi có dữ liệu, cảnh báo tường và FPS đo được. Khung vật
+thể được vẽ trên ảnh đã dùng để suy luận; khi dữ liệu cũ hoặc camera gián đoạn,
+khung cũ được ẩn. Nhấn **Q**, **Esc** hoặc nút đóng cửa sổ để dừng toàn bộ phiên.
+Khi gọi dòng lệnh trực tiếp, thêm `run --camera --preview`; bỏ `--preview`
+để chạy không có cửa sổ. Cửa sổ gốc này hiện chỉ hỗ trợ Windows.
+
 Mở PowerShell ở thư mục gốc BIO-ACOUSTIC. Bản dựng cần thư viện `onnxruntime.dll` của dự án. Nếu thư viện nằm ở đường dẫn khác, truyền `--ort-lib DUONG_DAN` cho lệnh.
 
 ```powershell

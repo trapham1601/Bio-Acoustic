@@ -57,6 +57,9 @@ enum Command {
         replay: Option<PathBuf>,
         #[arg(long)]
         camera: bool,
+        /// Mở cửa sổ camera với khung nhận diện và cảnh báo tiếng Việt trên Windows.
+        #[arg(long)]
+        preview: bool,
         #[arg(long, default_value = "healthy")]
         scenario: String,
         #[arg(long, default_value_t = 30)]
@@ -309,6 +312,7 @@ fn main() -> Result<()> {
         Command::Run {
             replay,
             camera,
+            preview,
             scenario,
             seconds,
             cues_dir,
@@ -342,8 +346,10 @@ fn main() -> Result<()> {
             } else {
                 bail!("Chỉ chọn --camera hoặc --replay MANIFEST");
             };
+            let preview = if preview { Some(bioacoustic_rust::preview::Preview::open()?) } else { None };
             initialize(&local_ort(cli.ort_lib, &root)?)?;
             let models = Engines::open(&profile, cli.windows_onnx_dir.as_deref())?;
+            if preview.as_ref().is_some_and(|window| window.is_closed()) { return Ok(()); }
             let mut playback = if let Some(device) = audio_device {
                 ensure!(profile.audio.enabled, "Hồ sơ đã tắt âm thanh");
                 let cache = root.join("assets/piper_phrase_cache");
@@ -379,6 +385,7 @@ fn main() -> Result<()> {
                 seconds,
                 cues_dir.as_deref(),
                 playback.as_ref().map(LiveOutput::sender),
+                preview.as_ref().map(|window| window.handle()),
             );
             let microphone_stats = microphone.as_mut().map(AudioEventMonitor::close);
             let statistics = playback.as_mut().map(LiveOutput::close);
