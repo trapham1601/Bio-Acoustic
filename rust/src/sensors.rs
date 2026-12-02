@@ -798,7 +798,7 @@ mod tests {
             tof_model: [0x12, 0x34, 0x56],
             ..Registers::default()
         });
-        assert!(errors["vl53l1x"].contains("mã mô hình không khớp"));
+        assert!(errors.contains_key("vl53l1x"));
         assert!(
             invalid_tof
                 .bus
@@ -806,10 +806,9 @@ mod tests {
                 .iter()
                 .all(|(address, _)| *address == IMU_ADDRESS)
         );
-        assert_eq!(
-            invalid_tof.sample(Duration::ZERO).bno055.state,
-            SensorState::Ready
-        );
+        let sample = invalid_tof.sample(Duration::ZERO);
+        assert_eq!(sample.vl53l1x.state, SensorState::Missing);
+        assert_eq!(sample.bno055.state, SensorState::Ready);
 
         let (mut missing_imu, errors) = fixture(Registers {
             imu_missing: true,

@@ -1,4 +1,4 @@
-[CmdletBinding(DefaultParameterSetName='Run')]
+﻿[CmdletBinding(DefaultParameterSetName='Run')]
 param(
     [Parameter(ParameterSetName='Check')][switch]$Check,
     [Parameter(ParameterSetName='CheckCamera')][switch]$CheckCamera,
@@ -93,16 +93,21 @@ try {
             throw "Thiếu môi trường Python để mở bộ chọn camera: $python"
         }
         $selectionPath = Join-Path $run.FullName 'selected-camera.json'
-        & $python -B -m bioacoustic.live --config $config --select-camera --camera-selection-file $selectionPath --camera-probe-backend msmf
-        $pickerExit = $LASTEXITCODE
+        Push-Location -LiteralPath $target
+        try {
+            & $python -X utf8 -B -m bioacoustic.live --config $config --select-camera --camera-selection-file $selectionPath --camera-probe-backend msmf
+            $pickerExit = $LASTEXITCODE
+        } finally {
+            Pop-Location
+        }
         if ($pickerExit -ne 0) {
             throw "Không thể chọn camera (mã lỗi $pickerExit)."
         }
         if (-not (Test-Path -LiteralPath $selectionPath -PathType Leaf)) {
             throw 'Bộ chọn camera không trả về thiết bị.'
         }
-        $selection = Get-Content -LiteralPath $selectionPath -Raw | ConvertFrom-Json
-        $selectedProfile = Get-Content -LiteralPath (Join-Path $target $config) -Raw | ConvertFrom-Json
+        $selection = Get-Content -LiteralPath $selectionPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $selectedProfile = Get-Content -LiteralPath (Join-Path $target $config) -Raw -Encoding UTF8 | ConvertFrom-Json
         $selectedProfile.camera.device = [uint32]$selection.device
         $selectedProfile.camera.backend = [string]$selection.backend
         $selectedProfile.camera.auto_recover = $false
