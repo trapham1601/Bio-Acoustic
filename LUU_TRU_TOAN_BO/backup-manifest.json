@@ -1,40 +1,109 @@
 {
-  "status": "UPLOADING",
+  "schema_version": 1,
+  "status": "VERIFIED",
+  "verified_at": "2026-12-13T19:15:30+07:00",
+  "repository": "trapham1601/Bio-Acoustic",
   "tag": "backup-complete-2026-12-13",
   "snapshot_source_commit": "036665ac7516536978011018265ec1429d9e3915",
   "total_original_files": 155892,
   "total_original_bytes": 59602966843,
-  "links": 27,
+  "links": 26,
+  "directories": 26526,
+  "archive_parts": 28,
+  "archive_bytes": 36521676223,
+  "inventory": {
+    "name": "inventory.json",
+    "size": 34791024,
+    "sha256": "b6e3eb6e92a77b3abd0d7878362c78310b8461830f597df514bf0768969d731f",
+    "id": 874335346,
+    "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/inventory.json",
+    "server_digest": "sha256:b6e3eb6e92a77b3abd0d7878362c78310b8461830f597df514bf0768969d731f",
+    "status": "VERIFIED"
+  },
+  "audit_asset": {
+    "name": "bang-chung-sao-luu.7z",
+    "size": 13117,
+    "sha256": "af03305cc71794e867d382fa1ef2844398e29196b127bb15acd71acae5699453",
+    "id": 874480787,
+    "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bang-chung-sao-luu.7z",
+    "server_digest": "sha256:af03305cc71794e867d382fa1ef2844398e29196b127bb15acd71acae5699453",
+    "status": "VERIFIED"
+  },
   "groups": [
+    {
+      "group": "Projects",
+      "files": 37242,
+      "bytes": 7108468643,
+      "encrypted": false,
+      "archive_members_verified": 37242,
+      "links": 0,
+      "directories": 4392,
+      "parts": [
+        {
+          "name": "bio-acoustic-projects.7z.001",
+          "size": 1610612736,
+          "sha256": "9138cc93917782779e24f1f0e00cde383d3bc133bccc95f61a1639f33d35935d",
+          "id": 874358054,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-projects.7z.001",
+          "server_digest": "sha256:9138cc93917782779e24f1f0e00cde383d3bc133bccc95f61a1639f33d35935d",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-projects.7z.002",
+          "size": 1610612736,
+          "sha256": "4502dd1e7055d3f1420fccf54cdeda9dcdea0fc774e665cfcfa5afc009364881",
+          "id": 874358065,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-projects.7z.002",
+          "server_digest": "sha256:4502dd1e7055d3f1420fccf54cdeda9dcdea0fc774e665cfcfa5afc009364881",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-projects.7z.003",
+          "size": 849720960,
+          "sha256": "ac0b6a7c312865c0893b58366c881472c176d7f47fb8cd0c04a394bd9586d02f",
+          "id": 874358021,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-projects.7z.003",
+          "server_digest": "sha256:ac0b6a7c312865c0893b58366c881472c176d7f47fb8cd0c04a394bd9586d02f",
+          "status": "VERIFIED"
+        }
+      ],
+      "manifest": {
+        "name": "projects-files.json",
+        "size": 10886405,
+        "sha256": "58d1bdb6bebc095e1cc0e4d2116518d95ae23984608e698181ad4aba8d43efe6",
+        "id": 874368815,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/projects-files.json",
+        "server_digest": "sha256:58d1bdb6bebc095e1cc0e4d2116518d95ae23984608e698181ad4aba8d43efe6",
+        "status": "VERIFIED"
+      }
+    },
     {
       "group": "Reports",
       "files": 174,
       "bytes": 36547732,
       "encrypted": false,
       "archive_members_verified": 174,
+      "links": 0,
+      "directories": 12,
       "parts": [
         {
+          "name": "bio-acoustic-reports.7z.001",
           "size": 19196866,
           "sha256": "712bad63d331635000610910c30cbff4f34f0b21360801e5d7d0f19d36e67050",
-          "status": "VERIFIED",
-          "sent": 19196866,
-          "updated_at": 1797161556.719575,
           "id": 874339291,
-          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-reports.7z.001",
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-reports.7z.001",
           "server_digest": "sha256:712bad63d331635000610910c30cbff4f34f0b21360801e5d7d0f19d36e67050",
-          "name": "bio-acoustic-reports.7z.001"
+          "status": "VERIFIED"
         }
       ],
       "manifest": {
+        "name": "reports-files.json",
         "size": 43899,
         "sha256": "c1303b1d1874d890cd67273564ed22b3b1700720f227ad59b06da35269be87c8",
-        "status": "VERIFIED",
-        "sent": 43899,
-        "updated_at": 1797161558.7037947,
         "id": 874339489,
-        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/reports-files.json",
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/reports-files.json",
         "server_digest": "sha256:c1303b1d1874d890cd67273564ed22b3b1700720f227ad59b06da35269be87c8",
-        "name": "reports-files.json"
+        "status": "VERIFIED"
       }
     },
     {
@@ -43,29 +112,27 @@
       "bytes": 71543003,
       "encrypted": false,
       "archive_members_verified": 31,
+      "links": 0,
+      "directories": 23,
       "parts": [
         {
+          "name": "bio-acoustic-backups.7z.001",
           "size": 37821516,
           "sha256": "621061e3cd87d986d9dc400eaca61f50f9d4035c7f554e8d7eeca5e1eec8176d",
-          "status": "VERIFIED",
-          "sent": 37821516,
-          "updated_at": 1797161566.5281155,
           "id": 874339612,
-          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-backups.7z.001",
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-backups.7z.001",
           "server_digest": "sha256:621061e3cd87d986d9dc400eaca61f50f9d4035c7f554e8d7eeca5e1eec8176d",
-          "name": "bio-acoustic-backups.7z.001"
+          "status": "VERIFIED"
         }
       ],
       "manifest": {
+        "name": "backups-files.json",
         "size": 8584,
         "sha256": "ceca11489c27c2cec1ab19f28f7a11785be91427ee2b95eb4b438fad3ea8297e",
-        "status": "VERIFIED",
-        "sent": 8584,
-        "updated_at": 1797161571.1067743,
         "id": 874340174,
-        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/backups-files.json",
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/backups-files.json",
         "server_digest": "sha256:ceca11489c27c2cec1ab19f28f7a11785be91427ee2b95eb4b438fad3ea8297e",
-        "name": "backups-files.json"
+        "status": "VERIFIED"
       }
     },
     {
@@ -74,29 +141,27 @@
       "bytes": 60995050,
       "encrypted": false,
       "archive_members_verified": 31,
+      "links": 0,
+      "directories": 9,
       "parts": [
         {
+          "name": "bio-acoustic-training.7z.001",
           "size": 56020893,
           "sha256": "322c9ec10e0b6e235cb20ec52023e06616736f946ba774d8257357ac01f96928",
-          "status": "VERIFIED",
-          "sent": 56020893,
-          "updated_at": 1797161577.7857838,
           "id": 874340433,
-          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-training.7z.001",
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-training.7z.001",
           "server_digest": "sha256:322c9ec10e0b6e235cb20ec52023e06616736f946ba774d8257357ac01f96928",
-          "name": "bio-acoustic-training.7z.001"
+          "status": "VERIFIED"
         }
       ],
       "manifest": {
+        "name": "training-files.json",
         "size": 8126,
         "sha256": "c81f03b8fb2dd4b1f9db5538ac69dd536f8b0653d0ea7480b2b73507f5fede14",
-        "status": "VERIFIED",
-        "sent": 8126,
-        "updated_at": 1797161581.2334552,
         "id": 874340903,
-        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/training-files.json",
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/training-files.json",
         "server_digest": "sha256:c81f03b8fb2dd4b1f9db5538ac69dd536f8b0653d0ea7480b2b73507f5fede14",
-        "name": "training-files.json"
+        "status": "VERIFIED"
       }
     },
     {
@@ -105,35 +170,261 @@
       "bytes": 3720181411,
       "encrypted": false,
       "archive_members_verified": 28908,
+      "links": 13,
+      "directories": 4847,
       "parts": [
         {
+          "name": "bio-acoustic-toolchains.7z.001",
           "size": 846727071,
           "sha256": "9f7c04f45f293d5a7df74040d03cf5412bc7e22f54f6f1ba12f02b53fb9ac61b",
-          "status": "VERIFIED",
-          "sent": 846727071,
-          "updated_at": 1797161791.5091293,
           "id": 874351093,
-          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-toolchains.7z.001",
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-toolchains.7z.001",
           "server_digest": "sha256:9f7c04f45f293d5a7df74040d03cf5412bc7e22f54f6f1ba12f02b53fb9ac61b",
-          "name": "bio-acoustic-toolchains.7z.001"
+          "status": "VERIFIED"
         }
       ],
       "manifest": {
+        "name": "toolchains-files.json",
         "size": 8239274,
         "sha256": "cda1fc59ea69946f630ffae6d023add7bb711716ba9e64334c91bbfc0aa50c2e",
-        "status": "VERIFIED",
-        "sent": 8239274,
-        "updated_at": 1797161812.3309295,
         "id": 874354518,
-        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/toolchains-files.json",
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/toolchains-files.json",
         "server_digest": "sha256:cda1fc59ea69946f630ffae6d023add7bb711716ba9e64334c91bbfc0aa50c2e",
-        "name": "toolchains-files.json"
+        "status": "VERIFIED"
+      }
+    },
+    {
+      "group": "Archive",
+      "files": 85459,
+      "bytes": 26579501898,
+      "encrypted": true,
+      "archive_members_verified": 85472,
+      "links": 13,
+      "directories": 17193,
+      "parts": [
+        {
+          "name": "bio-acoustic-archive.7z.001",
+          "size": 1610612736,
+          "sha256": "db7875ced3d6f7dc7c553d693c59c1ed78431ac7d42eef7065918bc149ed5eba",
+          "id": 874400490,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.001",
+          "server_digest": "sha256:db7875ced3d6f7dc7c553d693c59c1ed78431ac7d42eef7065918bc149ed5eba",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.002",
+          "size": 1610612736,
+          "sha256": "9b41afc107540d2dbb7f3a739d6acdc97f1200a7b8020acf401f22fc84952e8d",
+          "id": 874400486,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.002",
+          "server_digest": "sha256:9b41afc107540d2dbb7f3a739d6acdc97f1200a7b8020acf401f22fc84952e8d",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.003",
+          "size": 1610612736,
+          "sha256": "00694a7ced7fc5069e09998e5a25eedd07e292af5c259a08ac11c30771804793",
+          "id": 874400488,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.003",
+          "server_digest": "sha256:00694a7ced7fc5069e09998e5a25eedd07e292af5c259a08ac11c30771804793",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.004",
+          "size": 1610612736,
+          "sha256": "1a4b49b969007ac7e36f25191be3fd1cf0c94a372eec9d9f6d61661bb0450d89",
+          "id": 874421088,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.004",
+          "server_digest": "sha256:1a4b49b969007ac7e36f25191be3fd1cf0c94a372eec9d9f6d61661bb0450d89",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.005",
+          "size": 1610612736,
+          "sha256": "93d75f91c80b297534b1e6e844121fe9c72529cf8be19536195f937cbff23d80",
+          "id": 874421146,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.005",
+          "server_digest": "sha256:93d75f91c80b297534b1e6e844121fe9c72529cf8be19536195f937cbff23d80",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.006",
+          "size": 1610612736,
+          "sha256": "4a89e6bffe05f235084a3159bc1420163eb9f5376153b7e24a67fb05bad6b6eb",
+          "id": 874421951,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.006",
+          "server_digest": "sha256:4a89e6bffe05f235084a3159bc1420163eb9f5376153b7e24a67fb05bad6b6eb",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.007",
+          "size": 1610612736,
+          "sha256": "0dac8385d2945df14ed37e80f27a1a7abcd0ac20c891bcc0e4e195b55d07b9b7",
+          "id": 874438251,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.007",
+          "server_digest": "sha256:0dac8385d2945df14ed37e80f27a1a7abcd0ac20c891bcc0e4e195b55d07b9b7",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-archive.7z.008",
+          "size": 460670550,
+          "sha256": "85313ec0aed2071888527b1f94aa60c106e22383e0745a97230b18d3ea298e2d",
+          "id": 874444364,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-archive.7z.008",
+          "server_digest": "sha256:85313ec0aed2071888527b1f94aa60c106e22383e0745a97230b18d3ea298e2d",
+          "status": "VERIFIED"
+        }
+      ],
+      "manifest": {
+        "name": "archive-files.json",
+        "size": 30080428,
+        "sha256": "3ee520aefa1d26429401364dee2feb5fb358e9c10eb0e4218b7c74c8a6151ca2",
+        "id": 874454685,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/archive-files.json",
+        "server_digest": "sha256:3ee520aefa1d26429401364dee2feb5fb358e9c10eb0e4218b7c74c8a6151ca2",
+        "status": "VERIFIED"
+      }
+    },
+    {
+      "group": "Data",
+      "files": 4060,
+      "bytes": 22025729106,
+      "encrypted": false,
+      "archive_members_verified": 4060,
+      "links": 0,
+      "directories": 50,
+      "parts": [
+        {
+          "name": "bio-acoustic-data.7z.001",
+          "size": 1610612736,
+          "sha256": "f7164c6852b3e459cc86136a17696f833991c296f377ede4dc00e15506d5a9f4",
+          "id": 874410996,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.001",
+          "server_digest": "sha256:f7164c6852b3e459cc86136a17696f833991c296f377ede4dc00e15506d5a9f4",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.002",
+          "size": 1610612736,
+          "sha256": "4fe4ff9958f509b3b6e816926a33a78cecba86fb0d989486f45c99cda283ae74",
+          "id": 874411058,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.002",
+          "server_digest": "sha256:4fe4ff9958f509b3b6e816926a33a78cecba86fb0d989486f45c99cda283ae74",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.003",
+          "size": 1610612736,
+          "sha256": "0a644dde1e748f90d5348030cca7c6590b2874f85567d7c691137f8f1b4b14c8",
+          "id": 874410654,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.003",
+          "server_digest": "sha256:0a644dde1e748f90d5348030cca7c6590b2874f85567d7c691137f8f1b4b14c8",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.004",
+          "size": 1610612736,
+          "sha256": "2675aa82cdf5376fdafd7355da925ef065df31d1e64a279e9d4880dfe6e8353d",
+          "id": 874430261,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.004",
+          "server_digest": "sha256:2675aa82cdf5376fdafd7355da925ef065df31d1e64a279e9d4880dfe6e8353d",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.005",
+          "size": 1610612736,
+          "sha256": "11ab32158c2dc780110c9ba9bf1e57110501d87214cfb964f4695b2b28dcbf5e",
+          "id": 874434483,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.005",
+          "server_digest": "sha256:11ab32158c2dc780110c9ba9bf1e57110501d87214cfb964f4695b2b28dcbf5e",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.006",
+          "size": 1610612736,
+          "sha256": "352d7a5f19ffc8843f571bedbf86aa01e5538c2c52fc935c32122362058430e9",
+          "id": 874435871,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.006",
+          "server_digest": "sha256:352d7a5f19ffc8843f571bedbf86aa01e5538c2c52fc935c32122362058430e9",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.007",
+          "size": 1610612736,
+          "sha256": "604d9dd46125425f0906c87d4f8d3c61c011d28b904b5d043f6dc8465cd5071c",
+          "id": 874444704,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.007",
+          "server_digest": "sha256:604d9dd46125425f0906c87d4f8d3c61c011d28b904b5d043f6dc8465cd5071c",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.008",
+          "size": 1610612736,
+          "sha256": "4bf8e03a22eb2cf388320e66d4a49deaa01b3dc120c87964c7f27af1e74a902b",
+          "id": 874447664,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.008",
+          "server_digest": "sha256:4bf8e03a22eb2cf388320e66d4a49deaa01b3dc120c87964c7f27af1e74a902b",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.009",
+          "size": 1610612736,
+          "sha256": "2dbbe17633eff9c56b31a77032d622aa29faae856947638da7ecd312cf9a0b23",
+          "id": 874448585,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.009",
+          "server_digest": "sha256:2dbbe17633eff9c56b31a77032d622aa29faae856947638da7ecd312cf9a0b23",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.010",
+          "size": 1610612736,
+          "sha256": "bcfd4273e8c5bab4fb7b81109f09ede60756ce157df4c81746247738643fee56",
+          "id": 874455032,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.010",
+          "server_digest": "sha256:bcfd4273e8c5bab4fb7b81109f09ede60756ce157df4c81746247738643fee56",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.011",
+          "size": 1610612736,
+          "sha256": "106eb96368138838ee6d6d8ad91700018a37d0e63ba05b912dc5bfd148761c23",
+          "id": 874457821,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.011",
+          "server_digest": "sha256:106eb96368138838ee6d6d8ad91700018a37d0e63ba05b912dc5bfd148761c23",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.012",
+          "size": 1610612736,
+          "sha256": "170a63aac6f6a22b7dc993fa77b66e100ada7feb97fa1b25ebe513d2ffeaedc4",
+          "id": 874462661,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.012",
+          "server_digest": "sha256:170a63aac6f6a22b7dc993fa77b66e100ada7feb97fa1b25ebe513d2ffeaedc4",
+          "status": "VERIFIED"
+        },
+        {
+          "name": "bio-acoustic-data.7z.013",
+          "size": 428650911,
+          "sha256": "792e7c284daf55846e5e4a5ccb0253748c83dbec6bdf3b1ecc8ff857443d1c58",
+          "id": 874470060,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/bio-acoustic-data.7z.013",
+          "server_digest": "sha256:792e7c284daf55846e5e4a5ccb0253748c83dbec6bdf3b1ecc8ff857443d1c58",
+          "status": "VERIFIED"
+        }
+      ],
+      "manifest": {
+        "name": "data-files.json",
+        "size": 958224,
+        "sha256": "7f60350299a048f7eeb93955e321a17eb953333b422bcda6a8ebfbc31091d455",
+        "id": 874479195,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/backup-complete-2026-12-13/data-files.json",
+        "server_digest": "sha256:7f60350299a048f7eeb93955e321a17eb953333b422bcda6a8ebfbc31091d455",
+        "status": "VERIFIED"
       }
     }
   ],
-  "pending_groups": [
-    "Archive",
-    "Data",
-    "Projects"
-  ]
+  "pending_groups": [],
+  "scope_note": "Bản sao toàn bộ dữ liệu gốc; loại trừ chính thư mục điều khiển của lượt sao lưu để tránh lặp vô hạn.",
+  "encryption_note": "Chỉ nhóm Archive được mã hóa vì chứa khóa SSH máy ảo cũ. Mật khẩu cấp riêng cho chủ dự án, không có trên GitHub.",
+  "acceptance_note": "Xác nhận tính toàn vẹn dữ liệu sao lưu; không phải chứng nhận nghiệm thu phần mềm hoặc phần cứng."
 }

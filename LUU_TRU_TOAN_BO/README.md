@@ -6,7 +6,7 @@ Bản sao phục vụ lưu trữ và khôi phục toàn bộ dữ liệu dự á
 ## Phạm vi
 
 Nguồn: `Documents/BIO-ACOUSTIC`. Kiểm kê ban đầu có **155.892 tệp**, **59.602.966.843 byte**
-và 27 liên kết tượng trưng. Bao gồm cả tệp ẩn, môi trường Python, tệp thực thi,
+và 26 liên kết tượng trưng. Bao gồm cả tệp ẩn, môi trường Python, tệp thực thi,
 mô hình, dữ liệu, ảnh/video/âm thanh, máy ảo, lịch sử Git, báo cáo và bản sao cũ.
 
 | Nhóm gốc | Số tệp | Dung lượng gốc (byte) |
@@ -28,17 +28,29 @@ Trong lúc tải, số phần và trạng thái có thể còn chưa đầy đ�
 
 ## Khôi phục đầy đủ
 
-Cần Python 3.10 trở lên, 7-Zip và đủ dung lượng cho dữ liệu gốc cùng các gói tải.
-Tải hoặc clone kho mã vào một thư mục khác với thư mục đích khôi phục. Ví dụ:
+Cần Python 3.10 trở lên, 7-Zip và tối thiểu khoảng 100 GB trống cho dữ liệu gốc
+cùng các gói tải. Có thể tải hai tệp nhỏ `khoi_phuc.py` và `backup-manifest.json`
+từ trang Releases, đặt cạnh nhau trong một thư mục rồi chạy:
 
 ```powershell
+python khoi_phuc.py --destination "C:\BIO-ACOUSTIC-PHUC-HOI"
+```
+
+Nếu đã có Git và muốn clone mã nguồn, có thể bỏ qua tải LFS ở bước clone vì
+công cụ khôi phục sẽ tải các gói đầy đủ từ Releases:
+
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
 git clone https://github.com/trapham1601/Bio-Acoustic.git Bio-Acoustic-restore
+Remove-Item Env:\GIT_LFS_SKIP_SMUDGE
 cd Bio-Acoustic-restore
 python LUU_TRU_TOAN_BO/khoi_phuc.py --destination "C:\BIO-ACOUSTIC-PHUC-HOI"
 ```
 
 Thư mục đích phải trống. Công cụ tải đủ các phần, kiểm tra SHA-256, giải nén,
 tạo lại thư mục rỗng, kiểm tra lại SHA-256 của từng tệp và kiểm tra các liên kết.
+Clone hoặc tải ZIP mã nguồn riêng lẻ không bao gồm toàn bộ dữ liệu lưu trữ;
+cần chạy công cụ trên để lấy cả môi trường, mô hình, dữ liệu và bản sao cũ.
 
 Gói `Archive` được mã hóa vì chứa khóa SSH của máy ảo cũ. Mật khẩu được cấp
 riêng cho chủ dự án trong cuộc trò chuyện khi hoàn tất sao lưu; mật khẩu
