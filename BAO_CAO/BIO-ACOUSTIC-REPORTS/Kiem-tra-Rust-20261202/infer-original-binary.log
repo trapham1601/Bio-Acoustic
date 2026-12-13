@@ -1,0 +1,93 @@
+{
+  "depth_ms": 731.664,
+  "depth_provider": "CUDAExecutionProvider",
+  "detector_ms": 2119.6075,
+  "detector_provider": "CUDAExecutionProvider",
+  "height": 720,
+  "objects": [
+    {
+      "detection": {
+        "box_xyxy": [
+          0.3138517439365387,
+          0.0,
+          0.6892526745796204,
+          0.992297351360321
+        ],
+        "class_id": 72,
+        "class_name": "refrigerator",
+        "confidence": 0.9386042952537537
+      },
+      "distance_m": null,
+      "estimated_m_unverified": 1.7144262790679932,
+      "relative_depth": 0.9162464737892151
+    },
+    {
+      "detection": {
+        "box_xyxy": [
+          0.5020232200622559,
+          0.04860653355717659,
+          0.546998143196106,
+          0.333564430475235
+        ],
+        "class_id": 39,
+        "class_name": "bottle",
+        "confidence": 0.8902310729026794
+      },
+      "distance_m": null,
+      "estimated_m_unverified": 1.8428452014923096,
+      "relative_depth": 0.9073899984359741
+    },
+    {
+      "detection": {
+        "box_xyxy": [
+          0.5470349192619324,
+          0.050589922815561295,
+          0.5949786305427551,
+          0.33605295419692993
+        ],
+        "class_id": 39,
+        "class_name": "bottle",
+        "confidence": 0.8866112232208252
+      },
+      "distance_m": null,
+      "estimated_m_unverified": 1.7995187044143677,
+      "relative_depth": 0.9103780388832092
+    },
+    {
+      "detection": {
+        "box_xyxy": [
+          0.4067623019218445,
+          0.12988001108169556,
+          0.45284414291381836,
+          0.33324676752090454
+        ],
+        "class_id": 39,
+        "class_name": "bottle",
+        "confidence": 0.8790128827095032
+      },
+      "distance_m": null,
+      "estimated_m_unverified": 1.6343927383422852,
+      "relative_depth": 0.9217660427093506
+    },
+    {
+      "detection": {
+        "box_xyxy": [
+          0.4535146653652191,
+          0.049288347363471985,
+          0.49952030181884766,
+          0.3313581645488739
+        ],
+        "class_id": 39,
+        "class_name": "bottle",
+        "confidence": 0.8749064207077026
+      },
+      "distance_m": null,
+      "estimated_m_unverified": 1.833902359008789,
+      "relative_depth": 0.9080067276954651
+    }
+  ],
+  "semantic_provider": "CUDAExecutionProvider",
+  "semantic_regions": [],
+  "source": "IMAGE",
+  "width": 1280
+}

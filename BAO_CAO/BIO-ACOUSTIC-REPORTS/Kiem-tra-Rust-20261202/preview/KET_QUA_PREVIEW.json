@@ -1,0 +1,105 @@
+{
+  "thoi_gian": "2026-12-02T13:26:12.379339+07:00",
+  "pham_vi": "Bổ sung cửa sổ xem trực tiếp cho bản Rust Windows.",
+  "commit": "9dc0acb8da837d2cf4b592366701a0178d432b45",
+  "tep_chay": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Projects\\Bio-Acoustic\\rust\\bin\\bioacoustic-rust.exe",
+  "sha256_tep_chay": "6687705da7fd7fea9ffbc973004c3e4fdbbbf0199fa85c1a30e1e00b85dedb6c",
+  "sao_luu": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Backups\\repairs\\rust-preview-20261202",
+  "phep_thu": [
+    {
+      "ten": "Dựng bản release và cập nhật tệp chạy thật",
+      "ket_qua": "PASS"
+    },
+    {
+      "ten": "Bộ kiểm thử Rust",
+      "ket_qua": "PASS",
+      "so_dat": 30,
+      "so_loi": 0,
+      "bang_chung": "cargo-test.log"
+    },
+    {
+      "ten": "Hình thật, chữ tiếng Việt, khung vật thể và cảnh báo",
+      "ket_qua": "PASS",
+      "bang_chung": [
+        "native-preview.png",
+        "native-preview-maximized.png"
+      ]
+    },
+    {
+      "ten": "Đổi kích thước, phóng to, giữ tỷ lệ hình và khung",
+      "ket_qua": "PASS"
+    },
+    {
+      "ten": "Không hiện khung từ kết quả cũ hoặc phiên camera khác",
+      "ket_qua": "PASS",
+      "bang_chung": "Kiểm thử preview::tests::stale_or_previous_camera_results_never_draw_boxes_on_the_live_image."
+    },
+    {
+      "ten": "Esc dừng cửa sổ và luồng suy luận",
+      "ket_qua": "PASS",
+      "bang_chung": "live-preview-visible.log"
+    },
+    {
+      "ten": "Nút mở mặc định tự bật cửa sổ; Q dừng toàn bộ phiên",
+      "ket_qua": "PASS",
+      "ma_thoat": 0,
+      "thu_muc_phien": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Archive\\sessions\\windows-rust\\20261202-132301-34275d80fc844d20a9ea2788e8edfee1"
+    },
+    {
+      "ten": "Người dùng nhìn được cửa sổ và hình camera",
+      "ket_qua": "PASS",
+      "xac_nhan": "Đã thấy cửa sổ và hình camera"
+    },
+    {
+      "ten": "Đầu ra detector ổn định 30 FPS",
+      "ket_qua": "FAIL",
+      "ghi_chu": "Phiên mở mặc định đo khoảng 25.67 FPS đầu ra detector. Chưa nghiệm thu chạy dài hạn."
+    },
+    {
+      "ten": "Cửa sổ Rust trên Raspberry Pi 4",
+      "ket_qua": "CHUA_THUC_HIEN",
+      "ghi_chu": "Phần hiển thị gốc trong thay đổi này chỉ dành cho Windows."
+    }
+  ],
+  "thong_ke_phien": {
+    "camera_fps": 29.969586452015484,
+    "camera_frames": 1922,
+    "camera_meets_30_fps": false,
+    "depth_frames": 315,
+    "detector_fps": 25.66594136317247,
+    "detector_frames": 1646,
+    "detector_last_ms": 36.312799999999996,
+    "detector_meets_30_fps": false,
+    "elapsed_s": 64.1316824,
+    "event": "session_stats",
+    "physical_camera_rate_eligible": true,
+    "semantic_frames": 126,
+    "skipped_frames": 274,
+    "source": "NATIVE_CAMERA"
+  },
+  "micro": {
+    "event": "audio_events_stats",
+    "stats": {
+      "audio_persisted": false,
+      "emitted_events": 0,
+      "error": null,
+      "input_device": "Microphone (5- ME6S)",
+      "last_event": null,
+      "processed_windows": 131,
+      "provider": "CPUExecutionProvider",
+      "sample_rate": 48000
+    }
+  },
+  "am_thanh": {
+    "event": "playback_stats",
+    "stats": {
+      "cues_played": 15,
+      "dropped": 5,
+      "expired": 32,
+      "failures": 0,
+      "phrases_played": 5
+    }
+  },
+  "gioi_han": "Khi Camo trả màn hình xám có biểu tượng camera, cửa sổ Rust sẽ thấy nguồn đó. Đã thấy và ghi lại hình camera thật trước khi nguồn thay đổi. Không chứng nhận độ chính xác nhận diện hay an toàn di chuyển.",
+  "khong_day_bao_cao_hinh_anh_len_github": true
+}

@@ -1,0 +1,14 @@
+{
+  "asset_paths": "PASS",
+  "camera_requested": [
+    1280,
+    720,
+    30
+  ],
+  "hardware_720p30": "NOT_TESTED",
+  "native_vision_supported": true,
+  "platform": "windows",
+  "profile": "P10_BENCHMARK_BALANCED_EXPERIMENTAL",
+  "release_gate": "BLOCKED",
+  "unsupported_reason": null
+}

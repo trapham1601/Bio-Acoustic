@@ -1,0 +1,4 @@
+{"device":0,"event":"camera_recovering","reason":"CAMERA_DARK"}
+{"backend":"MediaFoundation","device":1,"error":"Mở máy quay 1 qua Media Foundation: Could not open device 1: No device","event":"camera_open_failed"}
+{"backend":"MediaFoundation","device":2,"error":"Mở máy quay 2 qua Media Foundation: Could not open device 2: No device","event":"camera_open_failed"}
+Error: Không có khung hình máy quay hoặc kết quả bộ nhận diện dùng được

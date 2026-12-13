@@ -6,3 +6,12 @@
 
 Nhật ký Rust Windows của phiên mới nằm trong `rust/runs`. Dùng `rust/MO_RUST_WINDOWS.cmd --check-camera` khi cần kiểm tra máy quay riêng.
 "# BIO_ACOUSTIC_2_0" 
+
+
+## Bản sao toàn bộ trên GitHub
+
+- [Báo cáo và bằng chứng kiểm thử](BAO_CAO/).
+- [Hướng dẫn khôi phục toàn bộ dữ liệu, mô hình, môi trường và bản lưu trữ](LUU_TRU_TOAN_BO/).
+- [Trạng thái đối chiếu và SHA-256 từng gói](LUU_TRU_TOAN_BO/backup-manifest.json).
+
+Chỉ xem bản sao đầy đủ là hoàn tất khi biên nhận ghi VERIFIED.

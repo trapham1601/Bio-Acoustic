@@ -1,0 +1,4 @@
+PASS rust\launcher\start_windows.ps1
+PASS rust\build_windows.ps1
+PASS tools\open_project_windows.ps1
+PASS camera-selection-preserves-audio-config

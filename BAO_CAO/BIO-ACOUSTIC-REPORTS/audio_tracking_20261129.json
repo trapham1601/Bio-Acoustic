@@ -1,0 +1,175 @@
+{
+  "project": "BIO-ACOUSTIC 2.0",
+  "report": "Audio tracking verification",
+  "date_local": "2026-11-29",
+  "implementation": {
+    "windows_python": "tracking mode enabled in the balanced profile",
+    "pi4_python": "tracking mode enabled in the Raspberry Pi 4 profile",
+    "behavior": "Recorded auditory icons repeat with class-specific quiet gaps while the track is active, use onset-aligned playback, follow the current track direction, and fade out after the track disappears.",
+    "tts": "Python Windows and Pi queues now retain accepted utterances, play one complete sentence at a time, place urgent warnings ahead of waiting object names without interrupting active speech, and apply the configured 1.35 second pause. Rust uses the same serial completion and 1.35 second gap policy; queue capacity is 8.",
+    "rust_pi4": "Restored and tracked Rust source, updated the shared native playback queue, cross-built the full-feature release with V4L2 for aarch64-unknown-linux-gnu using Cortex-A72 code generation, and replaced the Pi 4 packaged ELF after making an external backup.",
+    "rust_windows_prompts": "Fixed validation for the known append-only prompt bundle: the exported ONNX receipt remains bound to the original 17 prompt names, and the active 21-prompt NPZ is accepted only with its recorded SHA-256, matching base hash, prompt counts, and explicit four-name extension. Exact first-17 names and float32 vectors were compared with the original NPZ from the parent revision. The Windows Rust ONNX remains static 17 classes; the four appended prompts need a new ONNX export before Rust can detect them."
+  },
+  "verification": {
+    "python_compileall_windows_and_pi_packages": "PASS",
+    "git_diff_check": "PASS",
+    "transfer_manifest_hashes": "PASS",
+    "windows_python_audio_catalog": {
+      "status": "PASS",
+      "detector_labels": 96,
+      "labels_with_recordings": 96,
+      "catalog_provenance_and_format": "PASS",
+      "first_block_playback": "PASS"
+    },
+    "pi4_python_audio_catalog": {
+      "status": "PASS",
+      "detector_labels": 80,
+      "labels_with_recordings": 80,
+      "catalog_provenance_and_format": "PASS",
+      "first_block_playback": "PASS"
+    },
+    "windows_python_tracking_simulation": {
+      "status": "PASS",
+      "class": "car",
+      "first_block_peak": 0.0107843578,
+      "repeat_peak": 0.0152523313,
+      "repeat_interval_seconds": 4.066,
+      "retained_after_single_cue_length": true,
+      "spatial_direction_updated": true,
+      "stops_after_track_loss": true
+    },
+    "pi4_python_tracking_simulation": {
+      "status": "PASS",
+      "execution_host": "Windows x64 Python environment loading the Pi 4 Python code, configuration, and sound assets",
+      "class": "car",
+      "first_block_peak": 0.0107843578,
+      "repeat_peak": 0.0152523313,
+      "repeat_interval_seconds": 4.066,
+      "retained_after_single_cue_length": true,
+      "spatial_direction_updated": true,
+      "stops_after_track_loss": true
+    },
+    "windows_python_tts_queue_contract": {
+      "status": "PASS",
+      "sequence": [
+        "Câu đầu.",
+        "Cảnh báo.",
+        "Câu kế."
+      ],
+      "simulated_gap_s": 0.12,
+      "observed_gaps_s": [
+        0.125,
+        0.125
+      ],
+      "overlap": false,
+      "dropped_requests": 0,
+      "physical_audio": false
+    },
+    "pi_python_tts_queue_contract_on_windows_host": {
+      "status": "PASS",
+      "execution_host": "Windows Python venv loading Pi 4 source and config",
+      "sequence": [
+        "Câu đầu.",
+        "Cảnh báo.",
+        "Câu kế."
+      ],
+      "simulated_gap_s": 0.12,
+      "observed_gaps_s": [
+        0.125,
+        0.125
+      ],
+      "overlap": false,
+      "dropped_requests": 0,
+      "physical_audio": false
+    },
+    "configured_speech_pause": {
+      "status": "PASS",
+      "windows_s": 1.35,
+      "pi4_s": 1.35
+    },
+    "rust_unit_tests_default_features_windows_host": {
+      "status": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    "rust_unit_tests_no_default_features_windows_host": {
+      "status": "PASS",
+      "passed": 25,
+      "failed": 0
+    },
+    "rust_pi4_full_feature_cross_check": "PASS",
+    "rust_pi4_release_cross_build": {
+      "status": "PASS",
+      "target": "aarch64-unknown-linux-gnu",
+      "features": "default native-camera/V4L2 enabled",
+      "cpu_codegen": "cortex-a72"
+    },
+    "rust_pi4_elf": {
+      "status": "PASS",
+      "format": "ELF64 little-endian PIE",
+      "machine": "AArch64",
+      "interpreter": "/lib/ld-linux-aarch64.so.1",
+      "bytes": 5803400,
+      "sha256": "1045681102a80400c36e9ecdc2c1458337de4e9bea04ae1dad261a3368735b87",
+      "runtime_executed": false
+    },
+    "pi4_launcher_bash_syntax": "PASS_4_SCRIPTS",
+    "transfer_manifests": {
+      "status": "PASS",
+      "windows_entries": 284,
+      "windows_storage_bytes": 199951205,
+      "pi4_entries": 668,
+      "pi4_storage_bytes": 275103196,
+      "storage_limit_bytes": 120000000000,
+      "hash_basis": "Git blob bytes for tracked files; materialized LFS and ignored transfer assets use actual packaged bytes"
+    },
+    "windows_rust_prompt_hash_check": {
+      "status": "PASS",
+      "command": "rust/MO_RUST_WINDOWS.cmd --check",
+      "exit_code": 0,
+      "asset_paths": "PASS",
+      "native_vision_supported": true,
+      "unsupported_reason": null,
+      "base_prompt_count": 17,
+      "active_prompt_count": 21,
+      "base_npz_sha256": "ec04921ccdc98247881fad6088f02e09bb9b03c4dbe08c33af6167541e425ccf",
+      "active_npz_sha256": "b234dc20bb791a7b5969496cb18caaedc230244815eb3d2df58ceb22f393cea0",
+      "appended_prompts": [
+        "doorbell",
+        "electric kettle",
+        "vacuum cleaner",
+        "washing machine"
+      ],
+      "first_17_names_and_embeddings_equal": true
+    },
+    "rust_unit_tests_windows_host_after_prompt_fix": {
+      "status": "PASS",
+      "passed": 28,
+      "failed": 0
+    },
+    "windows_rust_release_build": {
+      "status": "PASS",
+      "bytes": 13644981,
+      "sha256": "9b635fa590087f0c638cd083b1cbfd4b09843bcbc389e538c38fed0510b4f911"
+    }
+  },
+  "not_tested": [
+    "Physical headset or speaker playback was not repeated during this turn; user previously confirmed two short Vietnamese labels were audible.",
+    "Raspberry Pi 4 hardware is offline: the ARM64 executable has not run on the board, and ALSA, V4L2 camera, sensors, thermal load, and 720p30 throughput remain untested.",
+    "Rust ARM64 runtime emulation was not performed; no QEMU AArch64 user-mode executable is available in this Windows session.",
+    "Live detector/TTS integration and long-duration load were not performed in this turn.",
+    "The successful Windows Rust --check validates assets and prompt compatibility; it does not initialize CUDA sessions, run live inference, or prove camera throughput."
+  ],
+  "release_gate": "BLOCKED: Windows Rust prompt compatibility and asset check now pass. Hardware performance and live camera/audio verification remain outstanding.",
+  "github": {
+    "this_report_file_uploaded": false,
+    "tracked_reports_removed_from_project": 3,
+    "code_pushed": true,
+    "commits": [
+      "29d229a Fix serialized TTS and build Pi 4 Rust",
+      "6efd11b Align transfer hashes with Git content",
+      "ab2d4c3 Fix Windows Rust prompt bundle validation"
+    ]
+  },
+  "known_existing_failures": []
+}

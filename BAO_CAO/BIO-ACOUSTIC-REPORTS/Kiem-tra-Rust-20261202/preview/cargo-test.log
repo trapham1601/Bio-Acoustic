@@ -1,0 +1,50 @@
+   Compiling bioacoustic-rust v0.1.0 (C:\Users\Administrator\Documents\BIO-ACOUSTIC\Projects\Bio-Acoustic\rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.58s
+     Running unittests src\lib.rs (C:\Users\Administrator\Documents\BIO-ACOUSTIC\Toolchains\Build\rust-windows\debug\build\bioacoustic-rust/a6924eb19a6b233d\out\bioacoustic_rust-a6924eb19a6b233d.exe)
+
+running 30 tests
+test camera::tests::blank_and_lit_frames_are_separated ... ok
+test detector::tests::nms_is_class_aware_and_ambiguous_labels_are_not_confident ... ok
+test depth::tests::flat_depth_is_rejected_and_direction_is_encoded ... ok
+test engines::tests::accepts_exact_export_prompt_pack ... ok
+test engines::tests::accepts_only_receipted_append_only_prompt_pack ... ok
+test engines::tests::rejects_extension_with_wrong_base_or_count ... ok
+test hazard::tests::needs_distinct_fresh_depth_samples_after_each_camera_fault ... ok
+test hazard::tests::replaying_the_same_result_cannot_extend_hold_or_freshness ... ok
+test live_audio::tests::speech_uses_configured_gain ... ok
+test live_audio::tests::priority_replaces_latest_nonurgent_when_full ... ok
+test live_audio::tests::urgent_speech_waits_for_current_sentence_and_preserves_fifo ... ok
+test narration::tests::description_does_not_treat_image_footprint_as_distance ... ok
+test narration::tests::prolonged_dropout_restarts_confirmation ... ok
+test narration::tests::static_identity_is_confirmed_only_on_distinct_samples_and_rearms ... ok
+test narration::tests::warning_waits_and_observes_shared_cooldown ... ok
+test native_piper::tests::writes_mono_pcm16_wav_with_exact_samples ... ok
+test pipeline::supplementary_tests::combines_yoloe_objects_and_suppresses_overlapping_primary_labels ... ok
+test preview::tests::image_and_boxes_keep_their_geometry_when_the_window_resizes ... ok
+test preview::tests::stale_or_previous_camera_results_never_draw_boxes_on_the_live_image ... ok
+test semantic::tests::flat_near_metric_surface_is_unverified_and_missing_data_is_unknown ... ok
+test sensors::tests::initializes_both_sensors_and_decodes_raw_range_orientation_and_calibration ... ok
+test sensors::tests::never_ready_tof_stops_and_leaves_imu_operational ... ok
+test semantic::tests::wall_and_narrow_corner_qualify_only_in_the_walking_field ... ok
+test sensors::tests::raw_range_expiration_and_independent_errors ... ok
+test sensors::tests::sampling_clock_rebases_after_long_gap ... ok
+test sensors::tests::wrong_tof_model_gets_no_writes_and_missing_imu_reports_missing ... ok
+test spatial::tests::validates_pcm_without_panicking ... ok
+test hazard::tests::flat_out_of_range_and_invalid_maps_remain_unknown ... ok
+test spatial::tests::filter_direction_changes_stereo_response ... ok
+test hazard::tests::checks_center_before_side_and_excludes_floor ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (C:\Users\Administrator\Documents\BIO-ACOUSTIC\Toolchains\Build\rust-windows\debug\build\bioacoustic-rust/4dfa017cecbd1cf6\out\bioacoustic_rust-4dfa017cecbd1cf6.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bioacoustic_rust
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

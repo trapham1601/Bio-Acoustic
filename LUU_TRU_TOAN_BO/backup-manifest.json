@@ -1,0 +1,139 @@
+{
+  "status": "UPLOADING",
+  "tag": "backup-complete-2026-12-13",
+  "snapshot_source_commit": "036665ac7516536978011018265ec1429d9e3915",
+  "total_original_files": 155892,
+  "total_original_bytes": 59602966843,
+  "links": 27,
+  "groups": [
+    {
+      "group": "Reports",
+      "files": 174,
+      "bytes": 36547732,
+      "encrypted": false,
+      "archive_members_verified": 174,
+      "parts": [
+        {
+          "size": 19196866,
+          "sha256": "712bad63d331635000610910c30cbff4f34f0b21360801e5d7d0f19d36e67050",
+          "status": "VERIFIED",
+          "sent": 19196866,
+          "updated_at": 1797161556.719575,
+          "id": 874339291,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-reports.7z.001",
+          "server_digest": "sha256:712bad63d331635000610910c30cbff4f34f0b21360801e5d7d0f19d36e67050",
+          "name": "bio-acoustic-reports.7z.001"
+        }
+      ],
+      "manifest": {
+        "size": 43899,
+        "sha256": "c1303b1d1874d890cd67273564ed22b3b1700720f227ad59b06da35269be87c8",
+        "status": "VERIFIED",
+        "sent": 43899,
+        "updated_at": 1797161558.7037947,
+        "id": 874339489,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/reports-files.json",
+        "server_digest": "sha256:c1303b1d1874d890cd67273564ed22b3b1700720f227ad59b06da35269be87c8",
+        "name": "reports-files.json"
+      }
+    },
+    {
+      "group": "Backups",
+      "files": 31,
+      "bytes": 71543003,
+      "encrypted": false,
+      "archive_members_verified": 31,
+      "parts": [
+        {
+          "size": 37821516,
+          "sha256": "621061e3cd87d986d9dc400eaca61f50f9d4035c7f554e8d7eeca5e1eec8176d",
+          "status": "VERIFIED",
+          "sent": 37821516,
+          "updated_at": 1797161566.5281155,
+          "id": 874339612,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-backups.7z.001",
+          "server_digest": "sha256:621061e3cd87d986d9dc400eaca61f50f9d4035c7f554e8d7eeca5e1eec8176d",
+          "name": "bio-acoustic-backups.7z.001"
+        }
+      ],
+      "manifest": {
+        "size": 8584,
+        "sha256": "ceca11489c27c2cec1ab19f28f7a11785be91427ee2b95eb4b438fad3ea8297e",
+        "status": "VERIFIED",
+        "sent": 8584,
+        "updated_at": 1797161571.1067743,
+        "id": 874340174,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/backups-files.json",
+        "server_digest": "sha256:ceca11489c27c2cec1ab19f28f7a11785be91427ee2b95eb4b438fad3ea8297e",
+        "name": "backups-files.json"
+      }
+    },
+    {
+      "group": "Training",
+      "files": 31,
+      "bytes": 60995050,
+      "encrypted": false,
+      "archive_members_verified": 31,
+      "parts": [
+        {
+          "size": 56020893,
+          "sha256": "322c9ec10e0b6e235cb20ec52023e06616736f946ba774d8257357ac01f96928",
+          "status": "VERIFIED",
+          "sent": 56020893,
+          "updated_at": 1797161577.7857838,
+          "id": 874340433,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-training.7z.001",
+          "server_digest": "sha256:322c9ec10e0b6e235cb20ec52023e06616736f946ba774d8257357ac01f96928",
+          "name": "bio-acoustic-training.7z.001"
+        }
+      ],
+      "manifest": {
+        "size": 8126,
+        "sha256": "c81f03b8fb2dd4b1f9db5538ac69dd536f8b0653d0ea7480b2b73507f5fede14",
+        "status": "VERIFIED",
+        "sent": 8126,
+        "updated_at": 1797161581.2334552,
+        "id": 874340903,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/training-files.json",
+        "server_digest": "sha256:c81f03b8fb2dd4b1f9db5538ac69dd536f8b0653d0ea7480b2b73507f5fede14",
+        "name": "training-files.json"
+      }
+    },
+    {
+      "group": "Toolchains",
+      "files": 28895,
+      "bytes": 3720181411,
+      "encrypted": false,
+      "archive_members_verified": 28908,
+      "parts": [
+        {
+          "size": 846727071,
+          "sha256": "9f7c04f45f293d5a7df74040d03cf5412bc7e22f54f6f1ba12f02b53fb9ac61b",
+          "status": "VERIFIED",
+          "sent": 846727071,
+          "updated_at": 1797161791.5091293,
+          "id": 874351093,
+          "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/bio-acoustic-toolchains.7z.001",
+          "server_digest": "sha256:9f7c04f45f293d5a7df74040d03cf5412bc7e22f54f6f1ba12f02b53fb9ac61b",
+          "name": "bio-acoustic-toolchains.7z.001"
+        }
+      ],
+      "manifest": {
+        "size": 8239274,
+        "sha256": "cda1fc59ea69946f630ffae6d023add7bb711716ba9e64334c91bbfc0aa50c2e",
+        "status": "VERIFIED",
+        "sent": 8239274,
+        "updated_at": 1797161812.3309295,
+        "id": 874354518,
+        "url": "https://github.com/trapham1601/Bio-Acoustic/releases/download/untagged-acc88584249b1eed4bae/toolchains-files.json",
+        "server_digest": "sha256:cda1fc59ea69946f630ffae6d023add7bb711716ba9e64334c91bbfc0aa50c2e",
+        "name": "toolchains-files.json"
+      }
+    }
+  ],
+  "pending_groups": [
+    "Archive",
+    "Data",
+    "Projects"
+  ]
+}

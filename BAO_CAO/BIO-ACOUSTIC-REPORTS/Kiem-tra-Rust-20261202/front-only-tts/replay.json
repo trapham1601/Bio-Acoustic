@@ -1,0 +1,31 @@
+{
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "scenes": {
+    "kitchen": {
+      "file": "kitchen.png",
+      "sha256": "b2e86a9b38a81f3fedfc9900176748e13191e6bc43f167357abf4a178503c5dc"
+    },
+    "street": {
+      "file": "street.png",
+      "sha256": "e674c11534b3f3a941511ed724b4522967f17ad5bfdf2d7d929db3a726dbf998"
+    }
+  },
+  "scenarios": {
+    "healthy": [
+      {
+        "seconds": 6,
+        "scene": "kitchen"
+      },
+      {
+        "seconds": 6,
+        "scene": "street"
+      },
+      {
+        "seconds": 3,
+        "event": "dark"
+      }
+    ]
+  }
+}

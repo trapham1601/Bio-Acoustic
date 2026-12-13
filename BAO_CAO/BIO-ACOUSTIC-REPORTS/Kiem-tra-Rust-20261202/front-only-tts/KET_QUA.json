@@ -1,0 +1,79 @@
+{
+  "thoi_gian": "2026-12-02T21:24:44.411016+07:00",
+  "commit": "036665ac7516536978011018265ec1429d9e3915",
+  "quy_tac": "TTS chỉ nhận cảnh báo POSSIBLE_OBSTRUCTION hướng FRONT. Không đọc tên, mô tả, hành lang hai bên, trạng thái thiết bị hoặc sự kiện micrô.",
+  "am_vat_the": "Giữ nguyên; không phải lời nói TTS.",
+  "cau_hinh": {
+    "audio.speech_mode": "alerts_only",
+    "audio.speech_front_only": true,
+    "audio.speech_enabled": true
+  },
+  "kiem_thu": {
+    "rust": {
+      "ket_qua": "PASS",
+      "so_dat": 31
+    },
+    "python_chung_windows_va_pi": {
+      "ket_qua": "PASS",
+      "so_phuong_thuc": 2,
+      "so_truong_hop": 18
+    },
+    "kiem_thu_python_hien_co": {
+      "ket_qua": "PASS",
+      "so_dat": 7
+    },
+    "phat_lai": {
+      "ket_qua": "PASS",
+      "ma_thoat": 0,
+      "canh_bao": [
+        {
+          "event": "speech_candidate",
+          "kind": "warning",
+          "playback_queued": true,
+          "t_s": 7.9761672,
+          "text": "Có thể có xe đạp phía trước."
+        }
+      ],
+      "so_khung_co_vat_the": 248,
+      "so_cau_doc_ten_mo_ta": 0,
+      "am_thanh": {
+        "event": "playback_stats",
+        "stats": {
+          "cues_played": 2,
+          "dropped": 0,
+          "expired": 9,
+          "failures": 0,
+          "phrases_played": 1
+        }
+      },
+      "micro": {
+        "event": "audio_events_stats",
+        "stats": {
+          "audio_persisted": false,
+          "emitted_events": 0,
+          "error": null,
+          "input_device": "Microphone (5- ME6S)",
+          "last_event": null,
+          "processed_windows": 30,
+          "provider": "CPUExecutionProvider",
+          "sample_rate": 48000
+        }
+      }
+    },
+    "camera_that": {
+      "ket_qua": "FAIL",
+      "ma_thoat": 1,
+      "ly_do": "Camo trả hình tối/lỗi đọc; không có khung hình dùng được. Không chứng nhận âm thanh cảnh báo mới trên hình thật ở lượt này.",
+      "bang_chung": "live.log"
+    }
+  },
+  "da_cap_nhat_tep_chay_windows": true,
+  "sha256_tep_chay_windows": "680b3462b287e21b1f0e62a85433be1848e326f906a89ec336a5636267867192",
+  "pi4": {
+    "python_va_ma_rust": "Đã cập nhật mã nguồn và cấu hình.",
+    "tep_chay_arm64": "Chưa dựng lại; cần chạy scripts/build_rust_pi4.sh từ bản sao đầy đủ trên Pi để có bộ lọc mới.",
+    "phan_cung_that": "CHUA_THUC_HIEN"
+  },
+  "sao_luu": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Backups\\repairs\\front-only-tts-20261202",
+  "bao_cao_ngoai_github": true
+}

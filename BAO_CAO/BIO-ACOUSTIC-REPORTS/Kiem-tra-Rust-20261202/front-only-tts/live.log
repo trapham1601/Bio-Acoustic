@@ -1,0 +1,13 @@
+{"backend":"WIN32_GDI","camera_shared":true,"event":"preview_opened"}
+{"analysis_interval_s":0.48,"audio_persisted":false,"event":"audio_events_started","input_device":"Microphone (5- ME6S)","model":"YAMNet","provider":"CPUExecutionProvider","sample_rate":48000,"window_s":0.96}
+{"camera_requested":[1280,720,30],"cue_output":"C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Reports\\BIO-ACOUSTIC-REPORTS\\Kiem-tra-Rust-20261202\\front-only-tts\\cues-212049","depth_provider":"CUDAExecutionProvider","detector_provider":"CUDAExecutionProvider","event":"session_started","semantic_provider":"CUDAExecutionProvider","source":"NATIVE_CAMERA","speech":"native_output"}
+{"corridor_candidate":false,"corridor_sensor_sample":null,"device_health":"CAMERA_MISSING","direction":"UNKNOWN","event":"hazard","label":"unknown","source":"CAMERA","status":"PERCEPTION_UNAVAILABLE","t_s":0.0008397}
+{"backend":"MediaFoundation","device":0,"event":"camera_opened","format":"YUYV","fps_driver":30,"height":720,"width":1280}
+{"event":"camera_state","sequence":1,"state":"CAMERA_DARK","t_s":0.2005057}
+{"corridor_candidate":false,"corridor_sensor_sample":null,"device_health":"CAMERA_DARK","direction":"UNKNOWN","event":"hazard","label":"unknown","source":"CAMERA","status":"PERCEPTION_UNAVAILABLE","t_s":0.2035519}
+{"event":"camera_state","sequence":5,"state":"CAMERA_READ_ERROR","t_s":0.3713016}
+{"corridor_candidate":false,"corridor_sensor_sample":null,"device_health":"CAMERA_MISSING","direction":"UNKNOWN","event":"hazard","label":"unknown","source":"CAMERA","status":"PERCEPTION_UNAVAILABLE","t_s":0.4061743}
+{"camera_fps":0.0,"camera_frames":0,"camera_meets_30_fps":false,"depth_frames":0,"detector_fps":0.0,"detector_frames":0,"detector_last_ms":0.0,"detector_meets_30_fps":false,"elapsed_s":12.0145589,"event":"session_stats","physical_camera_rate_eligible":true,"semantic_frames":0,"skipped_frames":0,"source":"NATIVE_CAMERA"}
+{"event":"preview_closed"}
+{"event":"audio_events_stats","stats":{"audio_persisted":false,"emitted_events":0,"error":null,"input_device":"Microphone (5- ME6S)","last_event":null,"processed_windows":23,"provider":"CPUExecutionProvider","sample_rate":48000}}
+{"event":"playback_stats","stats":{"cues_played":0,"dropped":0,"expired":0,"failures":0,"phrases_played":0}}

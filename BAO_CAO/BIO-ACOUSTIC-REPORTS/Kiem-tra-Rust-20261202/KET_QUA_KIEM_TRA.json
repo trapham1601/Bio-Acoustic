@@ -1,0 +1,170 @@
+{
+  "thoi_gian": "2026-12-02T13:08:49.154839+07:00",
+  "pham_vi": "Kiểm tra và sửa lỗi mở Rust Windows; không phải báo cáo nghiệm thu toàn bộ hệ thống.",
+  "ma_nguon": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Projects\\Bio-Acoustic",
+  "commit": "d3c3a76baa0ab7cdd507b2010af8de74becdc87e",
+  "tep_chay": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Projects\\Bio-Acoustic\\rust\\bin\\bioacoustic-rust.exe",
+  "sha256_tep_chay": "a808d4f87beef99898020ca7ffe36d78c7b80eff50d01831221cf9476aeebb26",
+  "thay_doi": "Thêm BOM UTF-8 cho PowerShell; đặt đúng thư mục khi gọi bộ chọn camera; đọc JSON UTF-8 rõ ràng; thêm kiểm thử hồi quy và sửa kiểm thử cảm biến phụ thuộc câu lỗi.",
+  "sao_luu": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Backups\\repairs\\rust-launcher-20261202-125932",
+  "khong_phat_hanh_chinh_thuc": true,
+  "phep_thu": [
+    {
+      "phep_thu": "Windows PowerShell 5.1 giải mã và phân tích tập lệnh",
+      "ket_qua": "PASS",
+      "bang_chung": "windows-scripts-test.log",
+      "truoc_sua": "FAIL do UTF-8 thiếu BOM."
+    },
+    {
+      "phep_thu": "Nút mở Rust --check từ ngoài thư mục dự án",
+      "ket_qua": "PASS",
+      "ma_thoat": 0,
+      "bang_chung": "asset-check.log"
+    },
+    {
+      "phep_thu": "Chọn camera từ thư mục C:\\ và khởi động camera/CUDA/YAMNet",
+      "ket_qua": "PASS",
+      "bang_chung": "launcher-selected-camera.log",
+      "ghi_chu": "Phiên kiểm tra này được dừng chủ động sau 15 giây; không dùng mã dừng cưỡng bức để kết luận chương trình tự lỗi."
+    },
+    {
+      "phep_thu": "Cấu hình sau chọn camera giữ nguyên câu tiếng Việt và quy tắc YAMNet",
+      "ket_qua": "PASS",
+      "bang_chung": "windows-scripts-test.log",
+      "truoc_sua": "FAIL; câu tiếng Việt bị giải mã sai bởi Get-Content của PowerShell 5.1."
+    },
+    {
+      "phep_thu": "Bộ kiểm thử Rust cargo test --locked --offline",
+      "ket_qua": "PASS",
+      "so_dat": 28,
+      "so_loi": 0,
+      "bang_chung": "cargo-test.log",
+      "truoc_sua": "27 PASS, 1 FAIL ở sensors::tests::wrong_tof_model_gets_no_writes_and_missing_imu_reports_missing; kiểm thử so khớp câu lỗi cũ sau Việt hóa. Đã kiểm tra lỗi cảm biến được báo, cảm biến sai mã không nhận lệnh ghi và IMU còn hoạt động."
+    },
+    {
+      "phep_thu": "Suy luận ảnh 1280x720 qua detector, depth và YOLOE CUDA",
+      "ket_qua": "PASS",
+      "bang_chung": "infer-original-binary.log",
+      "ghi_chu": "Ảnh kiểm tra có kết quả tủ lạnh và chai; đây không phải phép đo độ chính xác trên bộ dữ liệu hay tốc độ duy trì."
+    },
+    {
+      "phep_thu": "Camera thực có khung 1280x720",
+      "ket_qua": "PASS",
+      "bang_chung": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Archive\\sessions\\windows-rust\\20261202-130135-541cac56eb82418a9c3a0d1acf8983fe\\console.log",
+      "chi_tiet": {
+        "active_camera_fps": 29.998550238982542,
+        "camera_fps": 29.007465896645087,
+        "camera_meets_target_fps": false,
+        "camera_requested": [
+          1280,
+          720,
+          30
+        ],
+        "camera_usable": true,
+        "dark_frames": 1,
+        "elapsed_s": 10.2387434,
+        "error": null,
+        "event": "camera_probe_summary",
+        "nominal_seconds": 10,
+        "observed_dimensions": [
+          1280,
+          720
+        ],
+        "read_errors": 0,
+        "source": "NATIVE_CAMERA",
+        "valid_frames": 297,
+        "wrong_size_frames": 0
+      },
+      "luot_dau_khi_nguon_hinh_chua_san_sang": {
+        "active_camera_fps": null,
+        "camera_fps": 0.0,
+        "camera_meets_target_fps": false,
+        "camera_requested": [
+          1280,
+          720,
+          30
+        ],
+        "camera_usable": false,
+        "dark_frames": 4,
+        "elapsed_s": 10.0026278,
+        "error": "No non-dark 1280 × 720 frames within the camera probe",
+        "event": "camera_probe_summary",
+        "nominal_seconds": 10,
+        "observed_dimensions": [
+          1280,
+          720
+        ],
+        "read_errors": 195,
+        "source": "NATIVE_CAMERA",
+        "valid_frames": 0,
+        "wrong_size_frames": 0
+      }
+    },
+    {
+      "phep_thu": "Camera đạt tối thiểu 30 FPS tính cả khởi động trong lượt đo 10 giây",
+      "ket_qua": "FAIL",
+      "ghi_chu": "Lượt đo có khoảng 29.01 FPS toàn phiên và 30 FPS khi đã hoạt động; không ghi đạt 30 FPS liên tục."
+    },
+    {
+      "phep_thu": "Tích hợp native Rust camera/CUDA/micrô/âm thanh 12 giây",
+      "ket_qua": "PASS",
+      "ma_thoat": 0,
+      "khoi_dong": {
+        "camera_requested": [
+          1280,
+          720,
+          30
+        ],
+        "cue_output": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Reports\\BIO-ACOUSTIC-REPORTS\\Kiem-tra-Rust-20261202\\cues-native-130246",
+        "depth_provider": "CUDAExecutionProvider",
+        "detector_provider": "CUDAExecutionProvider",
+        "event": "session_started",
+        "semantic_provider": "CUDAExecutionProvider",
+        "source": "NATIVE_CAMERA",
+        "speech": "native_output"
+      },
+      "am_thanh": {
+        "event": "playback_stats",
+        "stats": {
+          "cues_played": 5,
+          "dropped": 2,
+          "expired": 6,
+          "failures": 0,
+          "phrases_played": 2
+        }
+      },
+      "micro": {
+        "event": "audio_events_stats",
+        "stats": {
+          "audio_persisted": false,
+          "emitted_events": 0,
+          "error": null,
+          "input_device": "Microphone (5- ME6S)",
+          "last_event": null,
+          "processed_windows": 24,
+          "provider": "CPUExecutionProvider",
+          "sample_rate": 48000
+        }
+      },
+      "bang_chung": "native-integration.log"
+    },
+    {
+      "phep_thu": "Người dùng nghe âm vật thể và câu nói thật",
+      "ket_qua": "PASS",
+      "xac_nhan_nguoi_dung": "Nghe rõ cả âm vật thể và câu nói"
+    },
+    {
+      "phep_thu": "Detector ổn định 30 FPS trong phiên tích hợp",
+      "ket_qua": "FAIL",
+      "fps_toan_bo_dau_ra": 25.732896400464885,
+      "fps_tu_giay_thu_3": 25.82503040980817,
+      "ghi_chu": "Phiên ngắn, có khởi động mô hình; chưa nghiệm thu thông lượng hay độ ổn định dài hạn."
+    },
+    {
+      "phep_thu": "Chạy lâu liên tục, độ chính xác cảnh báo tường, phần cứng Pi 4 và cảm biến thật",
+      "ket_qua": "CHUA_THUC_HIEN"
+    }
+  ],
+  "cau_hinh_camera_da_kiem": "C:\\Users\\Administrator\\Documents\\BIO-ACOUSTIC\\Archive\\sessions\\windows-rust\\20261202-130638-28388015dc5c42af96480d773ab10e3b\\selected-camera-config.json",
+  "bao_cao_ngoai_github": true
+}
